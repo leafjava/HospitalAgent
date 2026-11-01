@@ -2,24 +2,24 @@
 
 按你这套 PPT 的顺序讲，不是夜间分诊那一版。赛道是 **AI + Super Agents Track · University Division · Final Pitch**。产品是 YiXiao Hospital Agent：多智能体临床思维训练平台。
 
-上台只说每一段的 **English**。上面的 **中文** 用来记意思。全稿大约 **5 分钟**（英文约 640 词，每分钟 130 词左右）。第 6–8 页指着幻灯片上已经录好的这一次运行讲，不要切到 `patient_ui/index.html`，那个页面是另一个命题。
+上台只说每一段的 **English**。中文是完整意思，不念。英文已收成大约 **450 词**。按每分钟 100 词来说，约 **4 分 30 秒**，剩下的时间用来指屏幕。第 6–8 页指着幻灯片上这一次运行讲，不要切到 `patient_ui/index.html`。
 
-| 页 | 屏幕标题 | 建议时长 |
+幻灯片上已经有的数字、四个买家、人名职务，能指就不要再念一遍。
+
+| 页 | 只讲这一句 | 建议时长 |
 | --- | --- | --- |
-| 1 | 封面 YiXiao Hospital Agent | 20 秒 |
-| 2 | 01 · The Need | 30 秒 |
-| 3 | 02 · Solution | 30 秒 |
-| 4 | 03 · Architecture | 25 秒 |
-| 5 | 04 · Knowledge & Safety | 25 秒 |
-| 6 | 05 · Live Demo ① 问诊 | 30 秒 |
-| 7 | 06 · Live Demo ② 安全闸门 | 35 秒 |
-| 8 | 07 · Live Demo ③ 报告与回放 | 25 秒 |
-| 9 | 08 · Evaluation | 30 秒 |
-| 10 | 09 · Market | 20 秒 |
-| 11 | 10 · Team & Roadmap | 20 秒 |
-| 12 | 结束页 | 15 秒 |
-
-超时就砍第 10 页的四个客户，只留最后那句蓝框；第 11 页中间期和长期并成一句。
+| 1 | 一句主诉、八个智能体、可回放的报告 | 15 秒 |
+| 2 | 三个卡点，过程本身要变成产品 | 25 秒 |
+| 3 | 八个角色，安全闸门最多驳回两次 | 20 秒 |
+| 4 | 不是提示词堆叠，交接都是事件 | 15 秒 |
+| 5 | 安全闸门能拦下结论 | 20 秒 |
+| 6 | 胸痛这一跑：急症，检查由人录入 | 20 秒 |
+| 7 | 硝酸酯第一轮驳回、第二轮通过 | 35 秒 |
+| 8 | 报告和日志都能回放 | 15 秒 |
+| 9 | 最好 0.90，平均 0.62；0.28 是有意保守 | 25 秒 |
+| 10 | 四个买家，一套角色、权限、审计 | 12 秒 |
+| 11 | 团队名字，以及已经在跑的三件事 | 18 秒 |
+| 12 | 只用于教学，谢谢 | 15 秒 |
 
 ## 读音
 
@@ -46,7 +46,7 @@
 
 人名按幻灯片朗读。如果你不是领队，不要说 “I am Lin Haoxiang”。
 
-## Slide 1 · 封面（约 20 秒）
+## Slide 1 · 封面（约 15 秒）
 
 **中文**
 
@@ -54,11 +54,11 @@
 
 **English**
 
-Good afternoon. We are Team DeX. This is YiXiao Hospital Agent, a multi-agent clinical reasoning training platform, in the AI plus Super Agents track, university division.
+Good afternoon. We are Team DeX, Taiyuan University of Technology. This is YiXiao, a clinical reasoning training platform.
 
-One chief complaint goes in. Eight agents take the case in relay. A replayable clinical report comes out. Behind it: eight agents, nineteen departments, five hundred eighty-four disease skills, and eight hundred thirty-seven exam items.
+One complaint goes in. Eight agents take the case. A replayable report comes out.
 
-## Slide 2 · 需求（约 30 秒）
+## Slide 2 · 需求（约 25 秒）
 
 **中文**
 
@@ -68,15 +68,15 @@ One chief complaint goes in. Eight agents take the case in relay. A replayable c
 
 Clinical reasoning training is stuck in three places.
 
-First, mentorship is scarce. Training depends on one-on-one time with a senior doctor. Students rarely run an interview, or order tests, themselves.
+Mentorship is scarce. Students rarely run the interview themselves.
 
-Second, the answer is visible, and the process is hidden. Against a model answer, a student cannot tell whether they missed a question, failed to ground the differential, or ordered too many tests.
+They see the answer, not the process.
 
-Third, a generic chatbot cannot be assessed. It returns a conclusion, hides the process, and has no safety boundary a teacher can enforce.
+A chatbot gives a conclusion a teacher cannot grade, and it has no safety boundary.
 
-Our view: the teaching process itself has to become the product.
+The teaching process itself has to become the product.
 
-## Slide 3 · 方案（约 30 秒）
+## Slide 3 · 方案（约 20 秒）
 
 **中文**
 
@@ -86,12 +86,12 @@ Our view: the teaching process itself has to become the product.
 
 A complaint goes in. A replayable report comes out.
 
-Eight roles, in order: Triage, Interview, Differential, Exams and more
+Eight roles, from Triage to Audit. They are on the screen.
 
-The interview is gap-driven. Only two or three key questions each round, and it stops once the picture is complete.
+Each round asks only two or three questions, then it stops.
 
-Safety holds a veto. A problem triggers a rejection and a forced revision, at most twice.
-## Slide 4 · 架构（约 25 秒）
+Safety can reject the plan and force a revision, at most twice.
+## Slide 4 · 架构（约 15 秒）
 
 **中文**
 
@@ -99,13 +99,13 @@ Safety holds a veto. A problem triggers a rejection and a forced revision, at mo
 
 **English**
 
-This is real multi-agent collaboration, not a stack of prompts.
+This is real collaboration, not a stack of prompts.
 
-An orchestrator holds one CaseState: symptoms, history, exams, the plan, and the stage. Agents return structured patches only. Patches merge by write permission, and a failed call retries.
+One CaseState holds the case. Agents return structured patches only.
 
-Every handoff is an event: who sent it, who receives it, the task, the risk, and the evidence. History is never overwritten.
+Every handoff is an event. We never overwrite the history.
 
-## Slide 5 · 知识与安全（约 25 秒）
+## Slide 5 · 知识与安全（约 20 秒）
 
 **中文**
 
@@ -115,13 +115,11 @@ Every handoff is an event: who sent it, who receives it, the task, the risk, and
 
 Knowledge bounds the medicine. The Safety Gate bounds the risk.
 
-Nineteen clinical departments. Five hundred eighty-four disease skills, each with presentation, an interview guide, an exam strategy, and treatment points. Eight hundred thirty-seven exam items ground the orders and curb over-testing.
+It can stop a plan for an allergy, a missed emergency, an unsafe drug, or too many tests.
 
-The Safety Gate holds a veto on four things: allergies and contraindications, missed emergencies, medication preconditions, and over-testing.
+The conclusion stays blocked until that passes. Safety is a process, not a prompt.
 
-Any problem blocks the conclusion and sends it back to the attending for a forced revision. Safety is not a prompt. It is a process.
-
-## Slide 6 · 现场这一跑 · 问诊（约 30 秒）
+## Slide 6 · 现场这一跑 · 问诊（约 20 秒）
 
 指着左侧对话和右侧四行。患者回答来自固定病例，由模型扮演，幻灯片底部写了这一点，被问到就承认。
 
@@ -131,15 +129,13 @@ Any problem blocks the conclusion and sends it back to the attending for a force
 
 **English**
 
-This is one real run: a chest-pain case.
+One real run. A man, 56. Chest pain and shortness of breath for 30 minutes. Hypertension.
 
-The complaint: male, fifty-six. Chest pain with shortness of breath for thirty minutes, and a history of hypertension.
+Triage marks an emergency, to cardiology and respiratory.
 
-Triage marks it an emergency, and routes the case to cardiology and respiratory.
+Three short interview rounds, then stop.
 
-The interview runs three gap-driven rounds, two or three questions each, then it stops. On screen, this round checks whether the pain is still there at rest, whether a recent infection could explain it, and whether the legs are swelling.
-
-Exam results are entered by a person. The system never invents them. The patient's replies are role-played by a model, from a fixed case.
+A person enters the exam results. The system does not invent them.
 
 ## Slide 7 · 现场这一跑 · 安全闸门（约 35 秒）
 
@@ -151,17 +147,15 @@ Exam results are entered by a person. The system never invents them. The patient
 
 **English**
 
-The safety gate is not a diagram. It is a recorded run.
+This safety gate is a recorded run, not a diagram.
 
-Round one was rejected. The plan included a nitrate, but it had not ruled out a PDE-5 inhibitor in the last twenty-four to forty-eight hours: sildenafil, vardenafil, or tadalafil. Combined, those drugs can cause severe hypotension.
+Round one was rejected. The plan used a nitrate, but it had not ruled out a PDE-5 inhibitor, such as sildenafil, in the last day or two. Together, they can cause a dangerous drop in blood pressure.
 
-The case went back to the attending. Round two was approved, only after that precondition was handled.
+Round two was approved only after that was fixed.
 
-Real numbers from this run: forty-seven events, thirteen model calls, about sixty-five thousand tokens, and two safety reviews. The base model was DeepSeek, through an OpenAI-compatible API.
+Forty-seven events. Two safety reviews. The check happens before the report is released.
 
-The constraint acts before the conclusion is released. It is not a reminder added afterwards.
-
-## Slide 8 · 现场这一跑 · 报告与回放（约 25 秒）
+## Slide 8 · 现场这一跑 · 报告与回放（约 15 秒）
 
 指三块：左边报告、中间审计、右边绿框。不要念时间戳。
 
@@ -171,15 +165,13 @@ The constraint acts before the conclusion is released. It is not a reminder adde
 
 **English**
 
-Every step is logged. The report can be checked, and it can be replayed.
+The teaching report is on the left. The audit trail is in the middle.
 
-On the left is the teaching report. In the plan, nitrates are withheld. The report asks whether a PDE-5 inhibitor was used in the last twenty-four to forty-eight hours. Until that is ruled out, nitrates stay on the list only as an option.
+One event per handoff, through to "clinical report delivered."
 
-The middle is the audit trail: one event for each handoff, and one event for each model call. Attending, Safety, Audit, then "clinical report delivered."
+These states come from the real log. There is no fake timer.
 
-Every state on this page comes from the backend case and the live event stream. There is no timer faking the progress.
-
-## Slide 9 · 评估（约 30 秒）
+## Slide 9 · 评估（约 25 秒）
 
 数字要说完整：最好 0.90，平均 0.62，不是「准确率达到 90%」。检查精确率低，要主动解释成有意保守。
 
@@ -189,15 +181,13 @@ Every state on this page comes from the backend case and the live event stream. 
 
 **English**
 
-We ran fifteen iterative batches in our own evaluation environment. The virtual patients come from the five-hundred-eighty-four-disease catalog: seventy-five cases across those batches, plus a two-hundred-ninety-six-case check of the pipeline.
+Fifteen batches, in our own evaluation environment.
 
-Diagnostic accuracy starts at zero in batch one. The best batch reaches zero point nine zero. The mean across fifteen batches is zero point six two.
+Best diagnostic accuracy: 0.90. The average is 0.62.
 
-Treatment safety averages zero point eight nine, and the best batch is one point zero.
+Exam precision is 0.28 on purpose. The system avoids invasive and high-radiation tests.
 
-Exam precision stays low: a mean of zero point two eight, a best of zero point four three. That is deliberate. Invasive tests and high-radiation tests are avoided. The next metric is a benefit-risk score for ordering, not "more tests."
-
-## Slide 10 · 市场（约 20 秒）
+## Slide 10 · 市场（约 12 秒）
 
 **中文**
 
@@ -205,25 +195,11 @@ Exam precision stays low: a mean of zero point two eight, a best of zero point f
 
 **English**
 
-From one training lab, to a lane we can replicate.
+Four buyers are on the slide: schools, hospitals, students, and publishers.
 
-Medical schools: an annual per-seat license, with the case library and a teacher workbench.
+What we can reuse is roles, permissions, and the audit trail.
 
-Teaching hospitals and residency bases: a subscription plus customization, built on de-identified cases.
-
-Individual students: a monthly plan, for practice and for review reports.
-
-Education publishers: a license and a revenue share, co-building structured clinical knowledge.
-
-What carries over is the framework: many roles, permissions, and an audit trail. That is how one-on-one teaching scales at software cost.
-
-时间紧，这一页改说这一句：
-
-English: Four buyers, one framework: roles, permissions, and audit. That is what scales one-on-one teaching at software cost.
-
-中文：四个买家，同一套框架：角色、权限、审计。一对一教学用软件成本来放大。
-
-## Slide 11 · 团队与路线（约 20 秒）
+## Slide 11 · 团队与路线（约 18 秒）
 
 **中文**
 
@@ -231,19 +207,9 @@ English: Four buyers, one framework: roles, permissions, and audit. That is what
 
 **English**
 
-We are a small team, and we ship.
+Team DeX. Lin Haoxiang leads. Liu Yuxuan and Gao Yuanbo build the product. Wang Zeyu and Wu Jiaqing run operations. Professor Liu Xueyu advises us.
 
-Lin Haoxiang leads, and owns coordination and the pitch. Liu Yuxuan and Gao Yuanbo build the product. Wang Zeyu and Wu Jiaqing run operations. Our advisor is Professor Liu Xueyu.
-
-Over the next one to three months: the exam-precision work, the teacher workbench, and cases for all five hundred eighty-four diseases.
-
-Already running today: Docker deployment, twenty-six automated tests, and the full evaluation framework.
-
-时间紧，路线图补一句即可：
-
-English: Further out, we add school-system integration, an assessment mode, and a low-risk primary-care pilot.
-
-中文：再往后是对接学校系统、考核模式，以及一个低风险的基层问诊试点。
+Already running: Docker, 26 automated tests, and this evaluation.
 
 ## Slide 12 · 收束（约 15 秒）
 
@@ -255,9 +221,9 @@ English: Further out, we add school-system integration, an assessment mode, and 
 
 Every medical student deserves a digital clinical team, on call at all times.
 
-YiXiao is for teaching, and for clinical-reasoning support. It is not a substitute for a real diagnosis, a prescription, or emergency care. The cases you saw are de-identified sandbox data.
+YiXiao is for teaching only. It does not replace a diagnosis, a prescription, or emergency care.
 
-Thank you. Questions are welcome.
+Thank you.
 
 ## 卡壳时只用这四句
 
