@@ -115,7 +115,7 @@ Every handoff is an event. We never overwrite the history.
 
 Knowledge bounds the medicine. The Safety Gate bounds the risk.
 
-It can stop a plan for an allergy, a missed emergency, an unsafe drug, or too many tests.
+It can stop a plan for a drug the patient cannot take, a missed emergency, an unsafe drug, or too many tests.
 
 The conclusion stays blocked until that passes. Safety is a process, not a prompt.
 
@@ -129,9 +129,9 @@ The conclusion stays blocked until that passes. Safety is a process, not a promp
 
 **English**
 
-One real run. A man, 56. Chest pain and shortness of breath for 30 minutes. Hypertension.
+One real run. A man, 56. Chest pain and shortness of breath for 30 minutes. He has high blood pressure.
 
-Triage marks an emergency, to cardiology and respiratory.
+Triage marks an emergency, to the heart team and the lung team.
 
 Three short interview rounds, then stop.
 
@@ -139,7 +139,7 @@ A person enters the exam results. The system does not invent them.
 
 ## Slide 7 · 现场这一跑 · 安全闸门（约 35 秒）
 
-这是全场最重要的一页。先指左侧红框 “Round 1 · rejected”，再指中间绿框 “Round 2 · approved”，最后点右侧四个数字。药名按读音表慢慢说。
+这是全场最重要的一页。先指左侧红框 “Round 1 · rejected”，再指中间绿框 “Round 2 · approved”，最后点右侧四个数字。药名不用念，手指屏幕上的英文。
 
 **中文**
 
@@ -149,7 +149,7 @@ A person enters the exam results. The system does not invent them.
 
 This safety gate is a recorded run, not a diagram.
 
-Round one was rejected. The plan used a nitrate, but it had not ruled out a PDE-5 inhibitor, such as sildenafil, in the last day or two. Together, they can cause a dangerous drop in blood pressure.
+Round one was rejected. The plan used a heart drug, but it had not checked the other drug on the screen, in the last day or two. Together, blood pressure can fall too low.
 
 Round two was approved only after that was fixed.
 
@@ -183,9 +183,9 @@ These states come from the real log. There is no fake timer.
 
 Fifteen batches, in our own evaluation environment.
 
-Best diagnostic accuracy: 0.90. The average is 0.62.
+Best score for naming the illness right: 0.90. The average is 0.62.
 
-Exam precision is 0.28 on purpose. The system avoids invasive and high-radiation tests.
+Exam precision is 0.28 on purpose. The system avoids tests that go inside the body, and high-radiation tests.
 
 ## Slide 10 · 市场（约 12 秒）
 
@@ -221,7 +221,7 @@ Already running: Docker, 26 automated tests, and this evaluation.
 
 Every medical student deserves a digital clinical team, on call at all times.
 
-YiXiao is for teaching only. It does not replace a diagnosis, a prescription, or emergency care.
+YiXiao is for teaching only. It does not name the illness, give a prescription, or replace emergency care.
 
 Thank you.
 
@@ -237,19 +237,19 @@ English: YiXiao trains clinical reasoning. One complaint goes in, eight agents t
 
 中文：安全闸门有否决权。这一跑里，硝酸酯计划因为没排除西地那非这一类药物，第一轮被驳回，第二轮才通过。
 
-English: The Safety Gate has a veto. In this run, a nitrate plan was rejected until a PDE-5 inhibitor was ruled out. Round two was the one that passed.
+English: The Safety Gate has a veto. In this run, a heart-drug plan did not pass until the other drug on the screen was checked. Round two was the one that passed.
 
 **3**
 
 中文：诊断准确率最好一轮是 0.90，十五轮平均是 0.62。这是我们自己的评估环境，不是外部考试。
 
-English: The best batch reached zero point nine zero diagnostic accuracy. The mean is zero point six two. That is our own evaluation environment, not an external exam.
+English: The best round got 0.90 for naming the illness right. The average is 0.62. That is our own evaluation environment, not an external exam.
 
 **4**
 
 中文：它是教学工具。不代替诊断、处方或急救。检查结果由人录入，系统不编造。
 
-English: It is a teaching tool. It does not replace a diagnosis, a prescription, or emergency care. A person enters exam results. The system does not invent them.
+English: It is a teaching tool. It does not name the illness, give a prescription, or replace emergency care. A person enters exam results. The system does not invent them.
 
 ## 不要说的话
 
