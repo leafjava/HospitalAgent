@@ -2,21 +2,21 @@
 
 按你这套 PPT 的顺序讲，不是夜间分诊那一版。赛道是 **AI + Super Agents Track · University Division · Final Pitch**。产品是 YiXiao Hospital Agent：多智能体临床思维训练平台。
 
-上台只说每一段的 **English**。中文是完整意思，不念。英文已收成大约 **450 词**。按每分钟 100 词来说，约 **4 分 30 秒**，剩下的时间用来指屏幕。第 6–8 页指着幻灯片上这一次运行讲，不要切到 `patient_ui/index.html`。
+上台只说每一段的 **English**。中文是完整意思，不念。英文大约 **560 词**。按你现在的语速，口播约 **5 分钟**。新加的句子都是短词。第 6–8 页指着幻灯片上这一次运行讲，不要切到 `patient_ui/index.html`。
 
 幻灯片上已经有的数字、四个买家、人名职务，能指就不要再念一遍。
 
 | 页 | 只讲这一句 | 建议时长 |
 | --- | --- | --- |
 | 1 | 一句主诉、八个智能体、可回放的报告 | 15 秒 |
-| 2 | 三个卡点，过程本身要变成产品 | 25 秒 |
+| 2 | 三个卡点，学生看不出自己错在哪 | 32 秒 |
 | 3 | 八个角色，安全闸门最多驳回两次 | 20 秒 |
-| 4 | 不是提示词堆叠，交接都是事件 | 15 秒 |
+| 4 | 不是提示词堆叠；失败会重试，模型可换 | 22 秒 |
 | 5 | 安全闸门能拦下结论 | 20 秒 |
-| 6 | 胸痛这一跑：急症，检查由人录入 | 20 秒 |
-| 7 | 硝酸酯第一轮驳回、第二轮通过 | 35 秒 |
-| 8 | 报告和日志都能回放 | 15 秒 |
-| 9 | 最好 0.90，平均 0.62；0.28 是有意保守 | 25 秒 |
+| 6 | 胸痛这一跑：点出一个具体问题 | 28 秒 |
+| 7 | 心脏药第一轮没通过，退回后再通过 | 42 秒 |
+| 8 | 报告里这种心脏药只作为选项 | 22 秒 |
+| 9 | 0.90 / 0.62，用药安全 0.89，是自己测的 | 32 秒 |
 | 10 | 四个买家，一套角色、权限、审计 | 12 秒 |
 | 11 | 团队名字，以及已经在跑的三件事 | 18 秒 |
 | 12 | 只用于教学，谢谢 | 15 秒 |
@@ -58,7 +58,7 @@ Good afternoon. We are Team DeX, Taiyuan University of Technology. This is YiXia
 
 One complaint goes in. Eight agents take the case. A replayable report comes out.
 
-## Slide 2 · 需求（约 25 秒）
+## Slide 2 · 需求（约 32 秒）
 
 **中文**
 
@@ -70,7 +70,7 @@ Clinical reasoning training is stuck in three places.
 
 Mentorship is scarce. Students rarely run the interview themselves.
 
-They see the answer, not the process.
+They see the answer, not the process. They cannot tell if they missed a question, missed the possible diseases, or ordered too many tests.
 
 A chatbot gives a conclusion a teacher cannot grade, and it has no safety boundary.
 
@@ -91,11 +91,11 @@ Eight roles, from Triage to Audit. They are on the screen.
 Each round asks only two or three questions, then it stops.
 
 Safety can reject the plan and force a revision, at most twice.
-## Slide 4 · 架构（约 15 秒）
+## Slide 4 · 架构（约 22 秒）
 
 **中文**
 
-这是真正的多智能体协作，不是把提示词堆在一起。编排器持有一份病例状态：症状、病史、检查、计划和当前阶段。智能体只返回结构化补丁，按写权限合并，失败就重试。每一次交接都是一条事件：谁交给谁、任务、风险、证据。历史不会被覆盖。
+这是真正的多智能体协作，不是把提示词堆在一起。编排器持有一份病例状态：症状、病史、检查、计划和当前阶段。智能体只返回结构化补丁，按写权限合并，失败就重试。每一次交接都是一条事件：谁交给谁、任务、风险、证据。历史不会被覆盖。学校可以更换基座模型，以符合自己的规则。
 
 **English**
 
@@ -104,6 +104,8 @@ This is real collaboration, not a stack of prompts.
 One CaseState holds the case. Agents return structured patches only.
 
 Every handoff is an event. We never overwrite the history.
+
+If a call fails, it tries again. A school can change the base model to follow its own rules.
 
 ## Slide 5 · 知识与安全（约 20 秒）
 
@@ -119,7 +121,7 @@ It can stop a plan for a drug the patient cannot take, a missed emergency, an un
 
 The conclusion stays blocked until that passes. Safety is a process, not a prompt.
 
-## Slide 6 · 现场这一跑 · 问诊（约 20 秒）
+## Slide 6 · 现场这一跑 · 问诊（约 28 秒）
 
 指着左侧对话和右侧四行。患者回答来自固定病例，由模型扮演，幻灯片底部写了这一点，被问到就承认。
 
@@ -133,11 +135,11 @@ One real run. A man, 56. Chest pain and shortness of breath for 30 minutes. He h
 
 Triage marks an emergency, to the heart team and the lung team.
 
-Three short interview rounds, then stop.
+Three short interview rounds, then stop. One question on the screen: is the pain still there, and did rest help?
 
-A person enters the exam results. The system does not invent them.
+The patient answers come from a fixed case. A person enters the exam results. The system does not invent them.
 
-## Slide 7 · 现场这一跑 · 安全闸门（约 35 秒）
+## Slide 7 · 现场这一跑 · 安全闸门（约 42 秒）
 
 这是全场最重要的一页。先指左侧红框 “Round 1 · rejected”，再指中间绿框 “Round 2 · approved”，最后点右侧四个数字。药名不用念，手指屏幕上的英文。
 
@@ -151,11 +153,11 @@ This safety gate is a recorded run, not a diagram.
 
 Round one was rejected. The plan used a heart drug, but it had not checked the other drug on the screen, in the last day or two. Together, blood pressure can fall too low.
 
-Round two was approved only after that was fixed.
+The case went back to the senior doctor. Round two was approved only after that was fixed.
 
-Forty-seven events. Two safety reviews. The check happens before the report is released.
+Forty-seven events. Thirteen model calls. Two safety reviews. The check happens before the report is released.
 
-## Slide 8 · 现场这一跑 · 报告与回放（约 15 秒）
+## Slide 8 · 现场这一跑 · 报告与回放（约 22 秒）
 
 指三块：左边报告、中间审计、右边绿框。不要念时间戳。
 
@@ -167,11 +169,13 @@ Forty-seven events. Two safety reviews. The check happens before the report is r
 
 The teaching report is on the left. The audit trail is in the middle.
 
+In that report, the heart drug is held back. It is only a choice, not a sure order.
+
 One event per handoff, through to "clinical report delivered."
 
 These states come from the real log. There is no fake timer.
 
-## Slide 9 · 评估（约 25 秒）
+## Slide 9 · 评估（约 32 秒）
 
 数字要说完整：最好 0.90，平均 0.62，不是「准确率达到 90%」。检查精确率低，要主动解释成有意保守。
 
@@ -183,9 +187,11 @@ These states come from the real log. There is no fake timer.
 
 Fifteen batches, in our own evaluation environment.
 
-Best score for naming the illness right: 0.90. The average is 0.62.
+Best score for naming the illness right: 0.90. The average is 0.62. Drug safety is 0.89 on average.
 
 Exam precision is 0.28 on purpose. The system avoids tests that go inside the body, and high-radiation tests.
+
+These numbers are from our own tests, not an outside exam.
 
 ## Slide 10 · 市场（约 12 秒）
 
