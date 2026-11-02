@@ -76,7 +76,7 @@ A chatbot gives a conclusion a teacher cannot grade, and it has no safety bounda
 
 The teaching process itself has to become the product.
 
-## Slide 3 · 方案（约 20 秒）
+## Slide 3 · 方案（从这里开始讲。第 3–12 页合计约 2 分 30 秒）
 
 **中文**
 
@@ -91,7 +91,7 @@ Eight roles, from Triage to Audit. They are on the screen.
 Each round asks only two or three questions, then it stops.
 
 Safety can reject the plan and force a revision, at most twice.
-## Slide 4 · 架构（约 22 秒）
+## Slide 4 · 架构（约 12 秒）
 
 **中文**
 
@@ -101,13 +101,9 @@ Safety can reject the plan and force a revision, at most twice.
 
 This is real collaboration, not a stack of prompts.
 
-One CaseState holds the case. Agents return structured patches only.
-
 Every handoff is an event. We never overwrite the history.
 
-If a call fails, it tries again. A school can change the base model to follow its own rules.
-
-## Slide 5 · 知识与安全（约 20 秒）
+## Slide 5 · 知识与安全（约 15 秒）
 
 **中文**
 
@@ -115,13 +111,11 @@ If a call fails, it tries again. A school can change the base model to follow it
 
 **English**
 
-Knowledge bounds the medicine. The Safety Gate bounds the risk.
-
 It can stop a plan for a drug the patient cannot take, a missed emergency, an unsafe drug, or too many tests.
 
-The conclusion stays blocked until that passes. Safety is a process, not a prompt.
+Safety is a process, not a prompt.
 
-## Slide 6 · 现场这一跑 · 问诊（约 28 秒）
+## Slide 6 · 现场这一跑 · 问诊（约 15 秒）
 
 指着左侧对话和右侧四行。患者回答来自固定病例，由模型扮演，幻灯片底部写了这一点，被问到就承认。
 
@@ -131,15 +125,13 @@ The conclusion stays blocked until that passes. Safety is a process, not a promp
 
 **English**
 
-One real run. A man, 56. Chest pain and shortness of breath for 30 minutes. He has high blood pressure.
+One real run. A man, 56, with chest pain and high blood pressure.
 
 Triage marks an emergency, to the heart team and the lung team.
 
-Three short interview rounds, then stop. One question on the screen: is the pain still there, and did rest help?
+A person enters the exam results. The system does not invent them.
 
-The patient answers come from a fixed case. A person enters the exam results. The system does not invent them.
-
-## Slide 7 · 现场这一跑 · 安全闸门（约 42 秒）
+## Slide 7 · 现场这一跑 · 安全闸门（约 28 秒）
 
 这是全场最重要的一页。先指左侧红框 “Round 1 · rejected”，再指中间绿框 “Round 2 · approved”，最后点右侧四个数字。药名不用念，手指屏幕上的英文。
 
@@ -149,15 +141,13 @@ The patient answers come from a fixed case. A person enters the exam results. Th
 
 **English**
 
-This safety gate is a recorded run, not a diagram.
-
-Round one was rejected. The plan used a heart drug, but it had not checked the other drug on the screen, in the last day or two. Together, blood pressure can fall too low.
+Round one was rejected. The plan used a heart drug, but it had not checked the other drug on the screen. Together, blood pressure can fall too low.
 
 The case went back to the senior doctor. Round two was approved only after that was fixed.
 
-Forty-seven events. Thirteen model calls. Two safety reviews. The check happens before the report is released.
+Forty-seven events. Two safety reviews. The check happens before the report is released.
 
-## Slide 8 · 现场这一跑 · 报告与回放（约 22 秒）
+## Slide 8 · 现场这一跑 · 报告与回放（约 10 秒）
 
 指三块：左边报告、中间审计、右边绿框。不要念时间戳。
 
@@ -167,15 +157,9 @@ Forty-seven events. Thirteen model calls. Two safety reviews. The check happens 
 
 **English**
 
-The teaching report is on the left. The audit trail is in the middle.
-
 In that report, the heart drug is held back. It is only a choice, not a sure order.
 
-One event per handoff, through to "clinical report delivered."
-
-These states come from the real log. There is no fake timer.
-
-## Slide 9 · 评估（约 32 秒）
+## Slide 9 · 评估（约 20 秒）
 
 数字要说完整：最好 0.90，平均 0.62，不是「准确率达到 90%」。检查精确率低，要主动解释成有意保守。
 
@@ -185,15 +169,11 @@ These states come from the real log. There is no fake timer.
 
 **English**
 
-Fifteen batches, in our own evaluation environment.
-
 Best score for naming the illness right: 0.90. The average is 0.62. Drug safety is 0.89 on average.
 
-Exam precision is 0.28 on purpose. The system avoids tests that go inside the body, and high-radiation tests.
+Exam precision is 0.28 on purpose. These numbers are from our own tests.
 
-These numbers are from our own tests, not an outside exam.
-
-## Slide 10 · 市场（约 12 秒）
+## Slide 10 · 市场（约 8 秒）
 
 **中文**
 
@@ -201,11 +181,9 @@ These numbers are from our own tests, not an outside exam.
 
 **English**
 
-Four buyers are on the slide: schools, hospitals, students, and publishers.
+Four buyers are on the slide. What we can reuse is roles, permissions, and the audit trail.
 
-What we can reuse is roles, permissions, and the audit trail.
-
-## Slide 11 · 团队与路线（约 18 秒）
+## Slide 11 · 团队与路线（约 10 秒）
 
 **中文**
 
@@ -213,19 +191,15 @@ What we can reuse is roles, permissions, and the audit trail.
 
 **English**
 
-Team DeX. Lin Haoxiang leads. Liu Yuxuan and Gao Yuanbo build the product. Wang Zeyu and Wu Jiaqing run operations. Professor Liu Xueyu advises us.
+The names are on the slide. Already running: Docker, 26 automated tests, and this evaluation.
 
-Already running: Docker, 26 automated tests, and this evaluation.
-
-## Slide 12 · 收束（约 15 秒）
+## Slide 12 · 收束（约 12 秒）
 
 **中文**
 
 每一个医学生，都应该有一支随时在岗的数字临床团队。医晓只用于教学和临床思维支持。它不能代替真实的诊断、处方或急救。刚才的演示病例都是脱敏的沙盒数据。谢谢。欢迎提问。
 
 **English**
-
-Every medical student deserves a digital clinical team, on call at all times.
 
 YiXiao is for teaching only. It does not name the illness, give a prescription, or replace emergency care.
 
