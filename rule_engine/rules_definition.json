@@ -1,13 +1,13 @@
 {
-  "version": "SG-RULES v2.5",
-  "date": "2026-10-08",
-  "description": "医晓夜间分诊规则单一事实源。Python 引擎与本文件驱动，前端 patient_ui/engine.js 由 generate_frontend_engine.py 从本文件自动生成，禁止手改。v2.3：否定窗口 12 字符 + 后向停止词；生命体征危象拆分为'否定豁免的事实陈述'与'可被否定的症状'；新增过敏-药物冲突规则；新增 unresponsive/collapsed/gasping/单次呕吐。 v2.4：跌倒三档细分（复杂受伤→high/未说明→medium/明确无伤→low）；呼吸词收窄；否定作用域以'否定词+虚词+症状'计算并在标点/but/however处截断；vomited once 用代码覆盖机制防回溯；过敏史支持否定与耐受表达。 v2.5：跌倒撞头表达补充（hit/banged/磕到/头先着地等）；抗凝药从跌倒头伤正则移出，改为规则级条件（任何跌倒+抗凝药→high，头伤+抗凝药仍→emergency）；bleeding 收窄为严重出血表达。",
+  "version": "CN-QZ-RULES v1.0",
+  "date": "2026-12-07",
+  "description": "《医晓 YiXiao》适老化夜间急救分诊与就医导航规则单一事实源（中国/衢州本地化版）。Python 后端引擎由本文件驱动，前端 patient_ui/engine.js 由 generate_frontend_engine.py 自动生成，禁止手改。覆盖生命体征危象（否定豁免）、心脑血管红旗、药物过量三档分级、跌倒三档细分与抗凝药跌倒专项、否定作用域截断、后向停止词与过敏-药物冲突拦截。",
   "tiers": {
-    "emergency": "call_995",
-    "high": "nursefirst_confirm_or_ucc_tonight",
-    "medium": "gp_or_polyclinic",
-    "low": "telemedicine_or_self_monitor",
-    "insufficient_info": "nursefirst_6262_6262"
+    "emergency": "call_120",
+    "high": "tertiary_er_tonight",
+    "medium": "community_clinic_24_48h",
+    "low": "online_consult_or_self_monitor",
+    "insufficient_info": "health_hotline_or_er_check"
   },
   "symptom_patterns": [
     {

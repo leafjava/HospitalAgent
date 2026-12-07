@@ -1,27 +1,26 @@
 # -*- coding: utf-8 -*-
 """
-YiXiao Night Triage — Emergency Risk Rule Engine (Singapore, v2.2)
+医晓 YiXiao — 适老化夜间急救分诊确定性规则引擎（CN-QZ-RULES v1.0）
 ==================================================================
 
-v2.2 变更（对应评审 P0-1 / P0-2）：
-1. 规则单一事实源：全部症状模式、药物模式、判级规则改由 rules_definition.json 驱动；
-   前端 patient_ui/engine.js 由 generate_frontend_engine.py 从同一 JSON 自动生成，杜绝两套规则漂移。
-2. 急症漏判修复：
-   - 新增生命体征危象规则 R02-EM-00（not breathing / no pulse / blue lips / choking / 不呼吸 /
-     摸不到脉搏 / 嘴唇发紫 / 被噎），该组模式 negation_exempt=true，否定词不再误杀；
-   - 新增 R02-EM-01a：突发剧烈/压榨样胸痛（任何年龄）直接 emergency，不再因 <50 岁降为 high。
-3. 输入 Schema 校验：age 类型/范围、symptoms/meds 必须为数组、symptom_text 必须为字符串；
-   非法输入安全降级（记录 input_errors，症状文本强制转字符串），绝不抛出未捕获异常。
-4. 真超时控制：ENGINE_TIMEOUT_S 通过 deadline 在模式匹配与规则评估循环中实际执行，
-   超时走保守回退（high + fallback_used）。
-5. 回归测试覆盖以上全部反例（见 rules_test_cases.json E39-E50）。
+核心工程约束：
+1. 规则单一事实源：全部症状模式、药物模式、判级规则均由 rules_definition.json 驱动；
+   前端 patient_ui/engine.js 由 generate_frontend_engine.py 从同一 JSON 自动生成，杜绝跨端规则漂移。
+2. 高危急症零漏判：
+   - 生命体征危象规则 R02-EM-00（呼吸停止 / 无脉搏 / 嘴唇发紫 / 气道梗阻等）采用否定豁免机制，避免误杀；
+   - 突发剧烈/压榨样胸痛（任何年龄）直接触发 emergency（120 急救）。
+3. 输入 Schema 校验：age 类型/范围、symptoms/meds 数组、symptom_text 字符串非法时安全降级并记录
+   input_errors，绝不抛出未捕获异常。
+4. 确定性超时控制：ENGINE_TIMEOUT_S 通过 deadline 在模式匹配与规则评估循环中实际执行，
+   超时自动走保守回退（high + fallback_used）。
+5. 全量回归测试：覆盖 93 例边界与反例场景（见 rules_test_cases.json）。
 
-规则版本：SG-RULES v2.2（2026-10-08）
-本引擎是分级唯一事实来源；LLM 节点不得覆盖 tier，只能提交升级线索回传复评。
+规则版本：CN-QZ-RULES v1.0（2026-12-07）
+本引擎是分级唯一事实来源；LLM 节点不得覆盖或降级 tier，只能提交升级线索回传复评。
 
 用法：
     from rule_engine import assess_text, assess
-    result = assess_text("He is not breathing")
+    result = assess_text("我父亲72岁，胸口像压了块石头，出汗很多", age=72)
 命令行自测：python run_tests.py
 """
 
@@ -261,8 +260,8 @@ def _evaluate(symptoms: Set[str], meds: Set[str], age: Optional[int],
 
 def allergy_check(cleaned: Dict[str, Any]) -> List[Dict[str, Any]]:
     """过敏-药物冲突（JSON 驱动，本地即可拦截）。
-    与 WorkBuddy 端 MedicationCheckAgent 同一份 allergy_rules 定义；触发时输出
-    allergy_conflict=true 与 findings，供患者端行动卡显示"停用该计划"指引。"""
+    与企业智能体平台端 MedicationCheckAgent 共享同一份 allergy_rules 定义；触发时输出
+    allergy_conflict=true 与 findings，供患者端行动卡显示“停用该计划”指引。"""
     findings: List[Dict[str, Any]] = []
     allergy_text = (cleaned.get("allergies", "") or "") + " " + (cleaned.get("symptom_text", "") or "")
     trigger_text = (cleaned.get("symptom_text", "") or "") + " " + (cleaned.get("planned_med", "") or "")
@@ -341,7 +340,7 @@ def assess(payload: Any) -> Dict[str, Any]:
 
     result = {
         "tier": tier,
-        "navigation": NAVIGATION.get(tier, "nursefirst_6262_6262"),
+        "navigation": NAVIGATION.get(tier, "health_hotline_or_er_check"),
         "triggered_rules": hits,
         "llm_override_allowed": False,
         "llm_may_escalate_only": True,

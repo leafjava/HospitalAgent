@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>E-医晓YiXiao-项目一页纸</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 210mm; height: 297mm; margin: 0 auto; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: #ffffff; color: #162433;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 297mm; padding: 10mm 12mm 9mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .header {
+    background: linear-gradient(135deg, #061c2e 0%, #0d3550 62%, #0e525f 100%);
+    color: #fff; border-radius: 10px; padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .badge-row { display: flex; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 8.5pt; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(46, 230, 214, 0.18); color: #6ef7eb; border: 1px solid rgba(46,230,214,0.45);
+  }
+  .badge.gold { background: rgba(255, 200, 87, 0.18); color: #ffd980; border-color: rgba(255,200,87,0.45); }
+  .title { font-size: 18pt; font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; }
+  .subtitle { font-size: 9.2pt; color: #d5e8f5; margin-top: 3px; }
+  .kpis { display: flex; gap: 8px; flex-shrink: 0; }
+  .kpi {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; padding: 6px 10px; text-align: center; min-width: 68px;
+  }
+  .kpi .v { font-size: 13pt; font-weight: 800; color: #5bf2e3; line-height: 1.1; }
+  .kpi .l { font-size: 7.4pt; color: #cce2f0; margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .box {
+    border: 1px solid #d5e2ec; border-radius: 8px; padding: 8px 10px; background: #fbfdff;
+  }
+  .box.accent { border-left: 4px solid #0d8a8a; }
+  .box.red { border-left: 4px solid #d93848; background: #fffafa; }
+  .sec-title {
+    font-size: 10pt; font-weight: 800; color: #0a3652; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sec-num {
+    display: inline-block; background: #0a3652; color: #fff; font-size: 7.8pt;
+    padding: 1px 6px; border-radius: 4px; font-weight: 700;
+  }
+  p, li { font-size: 8.5pt; line-height: 1.46; color: #2a3c4d; }
+  ul { padding-left: 14px; }
+  li { margin-bottom: 2.5px; }
+  strong { color: #0c263b; }
+
+  .arch-flow {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 4px;
+  }
+  .node {
+    background: #eef6fb; border: 1px solid #bdd6e8; border-radius: 6px; padding: 5px 4px; text-align: center;
+  }
+  .node.core { background: #fff1f2; border-color: #f3a1ab; }
+  .node .nt { font-size: 8.2pt; font-weight: 800; color: #0b334f; }
+  .node.core .nt { color: #b91c2c; }
+  .node .nd { font-size: 7.2pt; color: #476278; margin-top: 2px; line-height: 1.25; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; margin-top: 3px; }
+  th, td { border: 1px solid #d5e2ec; padding: 4px 6px; text-align: left; }
+  th { background: #eef5fa; color: #0b334f; font-weight: 700; }
+  .tag-ok { color: #0f766e; font-weight: 700; }
+  .tag-next { color: #b45309; font-weight: 700; }
+
+  .footer {
+    border-top: 1px solid #d5e2ec; padding-top: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 7.6pt; color: #5b7285;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- 顶部标题栏 -->
+  <div class="header">
+    <div>
+      <div class="badge-row">
+        <span class="badge">赛道 E · AI+ 自由命题</span>
+        <span class="badge gold">网易智企帝王蟹黑客松（衢州站）</span>
+        <span class="badge">中国 / 衢州适老化 120 版</span>
+      </div>
+      <div class="title">医晓 YiXiao：适老化夜间急救分诊与就医导航智能体</div>
+      <div class="subtitle">用确定性代码护栏守护大模型温度 · 把深夜慌乱搜索变成一张大字、可朗读、不降级的就医行动卡</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">93/93</div><div class="l">跨端实测通过</div></div>
+      <div class="kpi"><div class="v">&lt;0.1ms</div><div class="l">规则引擎耗时</div></div>
+      <div class="kpi"><div class="v">120</div><div class="l">急症秒级直通</div></div>
+    </div>
+  </div>
+
+  <!-- 1 & 2: 拟解决的问题 + 目标用户 -->
+  <div class="grid-2">
+    <div class="box red">
+      <div class="sec-title"><span class="sec-num">01</span> 拟解决的核心问题</div>
+      <ul>
+        <li><strong>深夜决策盲区</strong>：老人夜间突发胸痛、卒中、跌倒或误服降压药，家属最急的是“现在安不安全、要不要叫 120、去哪家医院”，网络搜索越看越慌。</li>
+        <li><strong>通用大模型幻觉与降级风险</strong>：普通对话模型易被家属一句“好像没那么痛”诱导，把高危急症错误降级为“居家观察”，酿成严重后果。</li>
+        <li><strong>适老化鸿沟与沟通遗漏</strong>：长篇医学科普老年人看不清、听不懂；慌乱就医时常漏带药盒或说不清起病时间，延误接诊与溶栓时间窗。</li>
+      </ul>
+    </div>
+    <div class="box accent">
+      <div class="sec-title"><span class="sec-num">02</span> 目标用户与衢州康养场景</div>
+      <ul>
+        <li><strong>核心用户</strong>：60 岁以上高龄老人（尤其社区独居老人）及夜间照护子女/家属。</li>
+        <li><strong>机构协同用户</strong>：衢州及全国基层社区卫生服务中心、康养养老驿站、社区网格服务与医疗机构急诊预检导诊团队。</li>
+        <li><strong>路径本土化对齐</strong>：全面贴合中国与衢州分级诊疗体系——<strong>120 急救 / 衢州市人民医院等三甲急诊 / 社区卫生服务中心（浙里办预约）/ 互联网医院线上问诊</strong>与 12320 卫生热线。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3: 核心创意与工程亮点 -->
+  <div class="box">
+    <div class="sec-title"><span class="sec-num">03</span> 核心创意与工程亮点（确定性安全护栏 × 六智能体协同）</div>
+    <div class="grid-3" style="margin-bottom:6px;">
+      <div style="background:#f4f9fc;border:1px solid #d5e4ef;border-radius:6px;padding:6px 8px;">
+        <p><strong>① 规则单一事实源，LLM 只升不降</strong></p>
+        <p style="margin-top:2px;">纯 Python 代码引擎（<code>CN-QZ-RULES v1.0</code>）内置 16 组红旗规则、生命体征否定豁免、药物过量/跌倒三档分级及过敏拦截。强制 <code>llm_override_allowed=false</code>，大模型永无权降级；前端 <code>engine.js</code> 同源自动生成并校验 SHA-256 指纹。</p>
+      </div>
+      <div style="background:#f4f9fc;border:1px solid #d5e4ef;border-radius:6px;padding:6px 8px;">
+        <p><strong>② 双库物理隔离 + 药物修订回环</strong></p>
+        <p style="margin-top:2px;">含 584 项疾病结构的临床参考库彻底隔离在后台，严禁流入患者回答；患者端仅检索安全库与本地导航库。发现青霉素过敏或降压药重复服用时自动拦截并触发导航二次修订。</p>
+      </div>
+      <div style="background:#f4f9fc;border:1px solid #d5e4ef;border-radius:6px;padding:6px 8px;">
+        <p><strong>③ 适老化行动卡 + PIPL 零落盘</strong></p>
+        <p style="margin-top:2px;">顶栏常驻大号红色 <strong>120 急救按钮</strong>、两步“一步一问”、中文语音输入与 0.9x 慢速朗读；严格依据《个人信息保护法》设独立同意门，不收姓名身份证号、内存即弃并支持一键撤回。</p>
+      </div>
+    </div>
+    <div class="arch-flow">
+      <div class="node"><div class="nt">1. 症状采集</div><div class="nd">适老一步一问<br>语音结构化</div></div>
+      <div class="node core"><div class="nt">2. 确定性引擎</div><div class="nd">16组红旗代码<br>只升不降/秒级</div></div>
+      <div class="node"><div class="nt">3. 分诊建议</div><div class="nd">仅检患者安全库<br>禁止确诊表述</div></div>
+      <div class="node"><div class="nt">4. 就医导航</div><div class="nd">大字行动卡<br>支持二次修订</div></div>
+      <div class="node"><div class="nt">5. 药物核查</div><div class="nd">过敏/重复拦截<br>触发导航修订</div></div>
+      <div class="node"><div class="nt">6. 证据审核</div><div class="nd">七项硬约束<br>驳回权+留痕</div></div>
+    </div>
+  </div>
+
+  <!-- 4: 使用的 AI 工具与技术栈 -->
+  <div class="box accent">
+    <div class="sec-title"><span class="sec-num">04</span> 使用的 AI 工具与工程技术栈</div>
+    <div class="grid-2">
+      <ul>
+        <li><strong>企业智能体编排与大模型</strong>：支持通过标准 JSON 契约无缝接入<strong>网易智企 ClawHive</strong> 及主流中文大语言模型（用于温和口语采集、行动卡生成与七项安全审核）。</li>
+        <li><strong>确定性规则引擎</strong>：Python 标准库（零三方依赖）+ <code>rules_definition.json</code> 单一事实源 + 跨端 JS 自动编译器（<code>generate_frontend_engine.py</code>）。</li>
+      </ul>
+      <ul>
+        <li><strong>前端与语音交互</strong>：原生 HTML5 / CSS3 适老化响应式设计 + 浏览器原生 Web Speech API（<code>zh-CN</code> 中文语音识别与 0.90x 慢速语音合成朗读）。</li>
+        <li><strong>AI 辅助研发与验证</strong>：使用 AI 编程助手完成 93 例边界对抗测试矩阵构建、Python/JS 跨端一致性自动化对拍与项目文档生成。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5: 当前完成度与决赛阶段目标 -->
+  <div class="box">
+    <div class="sec-title"><span class="sec-num">05</span> 当前完成程度与决赛阶段计划目标</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">模块 / 阶段</th>
+          <th style="width:14%;">当前状态</th>
+          <th style="width:64%;">已完成实测成果 &amp; 决赛阶段推进计划</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>确定性规则引擎与双端测试</strong></td>
+          <td><span class="tag-ok">已完成 100%</span></td>
+          <td><code>CN-QZ-RULES v1.0</code> 完成；Python <code>run_tests.py</code> 实测 <strong>93/93 通过</strong>（均值 &lt;0.1ms，异常保守回退通过）；Node <code>parity_test.js</code> 跨端对拍 <strong>93/93 零差异</strong>。</td>
+        </tr>
+        <tr>
+          <td><strong>适老化患者端交互原型</strong></td>
+          <td><span class="tag-ok">已可演示 95%</span></td>
+          <td><code>patient_ui/index.html</code> 零构建即开即用，涵盖 PIPL 知情同意门、常驻 120 按钮、4 条衢州典型病例快捷演示、语音输入/慢速朗读与一键内存撤回。</td>
+        </tr>
+        <tr>
+          <td><strong>六节点提示词与双库知识库</strong></td>
+          <td><span class="tag-ok">已完成 90%</span></td>
+          <td>六件套标准 JSON 提示词、患者端安全库、中国/衢州导航规则库及后台 584 疾病临床参考库物理隔离方案全部定稿。</td>
+        </tr>
+        <tr>
+          <td><strong>决赛目标：云端联调与试点</strong></td>
+          <td><span class="tag-next">决赛阶段冲刺</span></td>
+          <td>① 接入网易智企 ClawHive 完成六节点云端工作流部署与 A01–A12 对抗越狱实测；② 上线扫码即用公网演示端；③ 对接衢州基层社区与急诊临床专家复核规则库并形成康养试点方案。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 底部团队与声明 -->
+  <div class="footer">
+    <div><strong>团队成员</strong>：刘宇轩（产品与全栈）· Quantum（规则与算法）· leaf（生态落地）· gaoyuanbo（工程研发） ｜ 日期：2026-12-07</div>
+    <div><strong>安全声明</strong>：仅提供夜间分诊与就医指引，不构成医学诊断或处方，急症请直拨 120</div>
+  </div>
+</div>
+</body>
+</html>
