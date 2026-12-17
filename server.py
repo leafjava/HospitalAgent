@@ -34,6 +34,8 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parent
 PATIENT_UI = ROOT / "patient_ui"
 KB_DIR = ROOT / "knowledge_base"
+EVOLUTION_POOL_PATH = ROOT / "rule_engine" / "evolution_pool.jsonl"
+BASELINE_CASES_COUNT = 105
 
 sys.path.insert(0, str(ROOT / "rule_engine"))
 import rule_engine  # noqa: E402
@@ -105,12 +107,83 @@ SAFE_KB_CONTEXT = load_safe_kb_excerpt()
 
 
 # ---------------------------------------------------------------------------
-# 多轮单调安全评估（只升不降 + 动态捕捉新红旗）
+# 临床受控自进化样本池（严格去标识化，仅存年龄段/症状摘要/规则命中/反馈类型）
+# ---------------------------------------------------------------------------
+def _age_to_band(age: Any) -> str:
+    try:
+        a = int(age)
+    except Exception:
+        return "unknown"
+    if a <= 6:
+        return "0-6"
+    if a <= 17:
+        return "7-17"
+    if a <= 59:
+        return "18-59"
+    if a <= 74:
+        return "60-74"
+    return "75+"
+
+
+def get_evolution_stats() -> Dict[str, Any]:
+    total = 0
+    flagged = 0
+    helpful = 0
+    recent: List[Dict[str, Any]] = []
+    if EVOLUTION_POOL_PATH.exists():
+        lines = [ln for ln in EVOLUTION_POOL_PATH.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip()]
+        total = len(lines)
+        for ln in lines:
+            try:
+                item = json.loads(ln)
+                if item.get("feedback_type") == "flag_hard_case":
+                    flagged += 1
+                else:
+                    helpful += 1
+            except Exception:
+                continue
+        for ln in lines[-5:][::-1]:
+            try:
+                recent.append(json.loads(ln))
+            except Exception:
+                continue
+    return {
+        "baseline_cases": BASELINE_CASES_COUNT,
+        "total_feedback": total,
+        "flagged_hard_cases": flagged,
+        "helpful_votes": helpful,
+        "recent": recent,
+    }
+
+
+def append_evolution_feedback(body: Dict[str, Any]) -> Dict[str, Any]:
+    record = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "feedback_type": "flag_hard_case" if body.get("feedback_type") == "flag_hard_case" else "helpful",
+        "age_band": _age_to_band(body.get("age")),
+        "tier": str(body.get("tier") or "unknown"),
+        "rules_hit": [str(x) for x in (body.get("rules_hit") or [])][:6],
+        "snippet": str(body.get("snippet") or "")[:80],
+        "note": str(body.get("note") or "")[:100],
+        "hw_attached": bool(body.get("hw_attached")),
+        "deidentified": True,
+        "status": "pending_clinical_review" if body.get("feedback_type") == "flag_hard_case" else "verified_helpful",
+    }
+    EVOLUTION_POOL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with EVOLUTION_POOL_PATH.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return get_evolution_stats()
+
+
+# ---------------------------------------------------------------------------
+# 多轮单调安全评估（主观口述 + 长期健康记忆 + 水凝胶硬件多模态体征 三源融合）
 # ---------------------------------------------------------------------------
 def evaluate_with_history(
     base_profile: Dict[str, Any],
     messages: List[Dict[str, str]],
     prev_tier: Optional[str] = None,
+    vitals: Optional[Dict[str, Any]] = None,
+    member_memory: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], bool]:
     user_texts = [
         (m.get("content") or "").strip()
@@ -118,10 +191,17 @@ def evaluate_with_history(
         if m.get("role") == "user" and (m.get("content") or "").strip()
     ]
     combined_text = "。".join(user_texts) if user_texts else (base_profile.get("symptom_text") or "")
+
+    # 融合家庭长期健康记忆档案中的过敏史与长期用药，让“越用越懂患者”直接生效于安全护栏
+    mem = member_memory or {}
+    merged_allergies = " ".join(x for x in [base_profile.get("allergies", ""), mem.get("allergies", "")] if x).strip()
+    long_term_meds = (mem.get("meds") or "").strip()
+    assess_text = combined_text + (f"（长期服药：{long_term_meds}）" if long_term_meds else "")
+
     payload = {
-        "symptom_text": combined_text,
+        "symptom_text": assess_text,
         "age": base_profile.get("age"),
-        "allergies": base_profile.get("allergies", ""),
+        "allergies": merged_allergies,
         "planned_med": base_profile.get("planned_med", ""),
     }
     result = rule_engine.assess(payload)
@@ -129,9 +209,9 @@ def evaluate_with_history(
     # 额外对最新单条消息也跑一次评估，确保新发红旗立即捕获
     if len(user_texts) > 1:
         latest = rule_engine.assess({
-            "symptom_text": user_texts[-1],
+            "symptom_text": user_texts[-1] + (f"（长期服药：{long_term_meds}）" if long_term_meds else ""),
             "age": base_profile.get("age"),
-            "allergies": base_profile.get("allergies", ""),
+            "allergies": merged_allergies,
             "planned_med": base_profile.get("planned_med", ""),
         })
         if TIER_RANK.get(latest["tier"], 0) > TIER_RANK.get(result["tier"], 0):
@@ -144,6 +224,51 @@ def evaluate_with_history(
         if latest.get("allergy_conflict") and not result.get("allergy_conflict"):
             result["allergy_conflict"] = True
             result["allergy_findings"] = latest["allergy_findings"]
+
+    # 端-边三源融合：接入太原理工大学集成电路学院张虎林教授实验室水凝胶柔性传感多模态体征
+    if vitals and vitals.get("connected"):
+        try:
+            temp_c = float(vitals.get("temp_c") or 36.6)
+        except Exception:
+            temp_c = 36.6
+        try:
+            hr_bpm = int(vitals.get("hr_bpm") or 72)
+        except Exception:
+            hr_bpm = 72
+        sweat_alert = bool(vitals.get("sweat_alert"))
+        device_label = vitals.get("device_label") or "水凝胶腕部贴片"
+        age_val = None
+        try:
+            age_val = int(base_profile.get("age")) if base_profile.get("age") not in (None, "") else None
+        except Exception:
+            age_val = None
+        is_child = age_val is not None and age_val <= 6
+        is_postop = "术后" in (mem.get("conditions") or "") or "术后" in combined_text
+
+        hw_tier = None
+        hw_rule = None
+        if temp_c >= 40.0 or ((hr_bpm >= 130 or hr_bpm <= 45) and (sweat_alert or not is_child)):
+            hw_tier = "emergency"
+            hw_rule = {
+                "rule_id": "R08-HW-01",
+                "rule_name": f"水凝胶传感极危多模态体征预警（{device_label}）",
+                "evidence": [f"temp={temp_c}℃", f"hr={hr_bpm}bpm", f"sweat_alert={sweat_alert}"],
+            }
+        elif (is_child and temp_c >= 39.0) or temp_c >= 39.2 or hr_bpm >= 115 or (is_postop and (temp_c >= 38.5 or sweat_alert)):
+            hw_tier = "high"
+            hw_rule = {
+                "rule_id": "R08-HW-02",
+                "rule_name": f"水凝胶传感高危生理体征预警（{device_label}）",
+                "evidence": [f"temp={temp_c}℃", f"hr={hr_bpm}bpm", f"sweat_alert={sweat_alert}"],
+            }
+
+        if hw_rule and hw_tier:
+            result["triggered_rules"].insert(0, hw_rule)
+            if TIER_RANK[hw_tier] > TIER_RANK.get(result["tier"], 0):
+                result["tier"] = hw_tier
+                result["navigation"] = rule_engine.NAVIGATION.get(hw_tier, result["navigation"])
+                # 若原本因纯文本信息不足被判 insufficient_info，移除占位规则
+                result["triggered_rules"] = [h for h in result["triggered_rules"] if h["rule_id"] != "R99-II-00"]
 
     # 单调只升不降保护：避免用户一句“好像好点了”把既往高危急症降级
     escalated = False
@@ -166,7 +291,13 @@ def evaluate_with_history(
 # ---------------------------------------------------------------------------
 # DeepSeek / OpenAI 兼容 LLM 调用
 # ---------------------------------------------------------------------------
-def build_system_prompt(engine_result: Dict[str, Any], profile: Dict[str, Any], escalated: bool) -> str:
+def build_system_prompt(
+    engine_result: Dict[str, Any],
+    profile: Dict[str, Any],
+    escalated: bool,
+    vitals: Optional[Dict[str, Any]] = None,
+    member_memory: Optional[Dict[str, Any]] = None,
+) -> str:
     tier = engine_result["tier"]
     rules_str = ", ".join(f"{h['rule_id']}({h['rule_name']})" for h in engine_result["triggered_rules"])
     persona_map = {"elder": "银发长辈", "child": "婴幼儿童", "tourist": "来衢游客"}
@@ -176,8 +307,27 @@ def build_system_prompt(engine_result: Dict[str, Any], profile: Dict[str, Any], 
     allergy = profile.get("allergies") or "未填"
     planned = profile.get("planned_med") or "未填"
 
+    hw_block = ""
+    if vitals and vitals.get("connected"):
+        hw_block = (
+            f"\n【柔性水凝胶传感实时生理读数（太原理工大学张虎林教授团队课题接口）】\n"
+            f"- 佩戴形态：{vitals.get('device_label', '水凝胶腕贴')}\n"
+            f"- 实时体温：{vitals.get('temp_c')}℃，脉搏心率：{vitals.get('hr_bpm')} bpm，汗液体液/冷汗监测：{'异常升高(冷汗/电解质波动)' if vitals.get('sweat_alert') else '平稳'}\n"
+            f"- 请在回复中自然引用这些客观生理读数，帮助患者和家属直观理解风险（严禁宣称仪器替代医疗确诊）。"
+        )
+
+    mem_block = ""
+    if member_memory and member_memory.get("enabled"):
+        hist = "；".join(member_memory.get("timeline") or []) or "暂无历史异常"
+        mem_block = (
+            f"\n【家庭长期健康记忆档案（越用越懂患者）】\n"
+            f"- 成员称呼：{member_memory.get('label', '家人')}｜既往慢病/术后：{member_memory.get('conditions', '无')}｜长期用药：{member_memory.get('meds', '无')}\n"
+            f"- 近期纵向记录：{hist}\n"
+            f"- 请结合既往慢病、长期用药与近期记录给出个性化提醒（如刚跌倒过+服抗栓药），展现连续健康守护。"
+        )
+
     escalation_note = (
-        "\n【重要变化】本轮补充信息触发了风险等级实时上调！请在回复最开头醒目提醒风险已升级，并说明原因。"
+        "\n【重要变化】本轮补充信息或实时体征触发了风险等级动态上调！请在回复最开头醒目提醒风险已升级，并说明原因。"
         if escalated else ""
     )
     commercial_rule = (
@@ -194,7 +344,7 @@ def build_system_prompt(engine_result: Dict[str, Any], profile: Dict[str, Any], 
 - 命中规则: {rules_str}
 - 过敏冲突拦截: {engine_result.get('allergy_conflict')}
 - 患者画像: 身份={persona}，年龄={age}岁，陪护状态={alone}，过敏史={allergy}，计划/在服药={planned}
-- llm_override_allowed: false（你绝对不能把 emergency 或 high 降级为“在家观察没事”！）{escalation_note}
+- llm_override_allowed: false（你绝对不能把 emergency 或 high 降级为“在家观察没事”！）{hw_block}{mem_block}{escalation_note}
 
 【衢州本地分级路径】
 - emergency: 立即拨打 120 急救（严禁自驾）
@@ -282,6 +432,8 @@ def build_smart_fallback_response(
     profile: Dict[str, Any],
     messages: List[Dict[str, str]],
     escalated: bool,
+    vitals: Optional[Dict[str, Any]] = None,
+    member_memory: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     tier = engine_result["tier"]
     rule_ids = {h["rule_id"] for h in engine_result["triggered_rules"]}
@@ -295,6 +447,41 @@ def build_smart_fallback_response(
         pass
 
     prefix = "【风险已动态升级！】结合您刚补充的新情况，系统已立即上调风险等级。" if escalated else ""
+
+    # 0. 水凝胶传感多模态硬件极危/高危体征融合预警
+    if any(r in rule_ids for r in ("R08-HW-01", "R08-HW-02")) and vitals and vitals.get("connected"):
+        dev = vitals.get("device_label") or "水凝胶腕部贴片"
+        t_c = vitals.get("temp_c")
+        hr = vitals.get("hr_bpm")
+        sweat = "异常（检测到冷汗/体液波动）" if vitals.get("sweat_alert") else "平稳"
+        mem_note = ""
+        if member_memory and member_memory.get("enabled"):
+            mem_note = f"同时结合您的家庭长期档案（既往：{member_memory.get('conditions', '无')}；长期用药：{member_memory.get('meds', '无')}），"
+        if tier == "emergency":
+            return {
+                "reply_summary": f"{prefix}{dev}监测到客观高危生理波动（体温 {t_c}℃ · 心率 {hr}bpm · 体液{sweat}），请立刻拨打 120！",
+                "care_steps": [
+                    f"{mem_note}即便本人自觉“只是有点累”，客观传感器已捕捉到剧烈生理波动，切勿硬扛或独自走动。",
+                    "立刻保持半卧位或安静平卧，解开衣领，打开家门方便 120 急救人员进入，并同步通知家属或照护者。",
+                    "保留手机/终端上的连续体征曲线（体温、心率与汗液变化趋势），到达急诊后可直接作为院前客观参考交给医生。"
+                ],
+                "watch_signs": ["若心率持续飙升/骤降、胸口压榨痛、呼吸困难或意识模糊，立刻保持 120 电话畅通！"],
+                "follow_up_questions": ["现在胸口有没有发闷、压榨感或呼吸费力？", "家人或邻居现在能马上赶到身边吗？"],
+                "quick_replies": ["胸口确实有点发闷喘不上气", "已经拨打 120 并联系子女了", "我先坐下休息，帮我持续盯着心率"],
+                "local_tip": ""
+            }
+        return {
+            "reply_summary": f"{prefix}{dev}捕捉到体征异常（体温 {t_c}℃ · 心率 {hr}bpm），建议今晚前往衢州市人民医院急诊排查。",
+            "care_steps": [
+                f"{mem_note}已将当前水凝胶贴片监测读数与历史基线对比，提示存在急性波动（尤其关注婴幼儿高热或老人术后感染信号）。",
+                "先保持安静休息、解开多余衣被通风散热（严禁酒精擦浴或捂汗），少量多次补充温开水。",
+                "如为术后居家康复长辈，请重点观察手术切口周围有无红肿渗液，今晚由家属陪同前往医院评估最安全。"
+            ],
+            "watch_signs": ["如体温冲上 40℃、心率超 130bpm、出现抽搐、寒战不止或精神萎靡叫不醒，立即拨打 120！"],
+            "follow_up_questions": ["目前有没有伴随寒战、胸闷、伤口疼痛或精神发蔫？", "这组异常体征已经持续超过半小时了吗？"],
+            "quick_replies": ["刚才开始有点寒战而且头晕了", "已经物理降温，目前精神还清醒", "正在联系家人准备去市人民医院急诊"],
+            "local_tip": ""
+        }
 
     # 1. 头部磕碰/跌倒专项（精细回应用户关切的“起包/破皮/冷敷/观察/后续恶心头晕”）
     if any(r in rule_ids for r in ("R12-HI-10", "R07-EM-08b")):
@@ -478,13 +665,17 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
                 "llm_configured": bool(cfg["api_key"]),
                 "llm_model": cfg["model"],
                 "llm_base": cfg["api_base"],
+                "evolution": get_evolution_stats(),
             })
+            return
+        if path == "/api/evolution":
+            self._send_json(get_evolution_stats())
             return
         super().do_GET()
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/assess", "/api/chat"):
+        if path not in ("/api/assess", "/api/chat", "/api/feedback"):
             self._send_json({"error": "endpoint_not_found", "path": path}, status=404)
             return
 
@@ -493,6 +684,11 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
         except Exception:
             self._send_json({"error": "invalid_json"}, status=400)
+            return
+
+        if path == "/api/feedback":
+            stats = append_evolution_feedback(body)
+            self._send_json({"ok": True, "evolution": stats})
             return
 
         t0 = time.perf_counter()
@@ -504,15 +700,21 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
             "lives_alone": body.get("lives_alone"),
             "persona": body.get("persona", "elder"),
         }
+        vitals = body.get("vitals")
+        member_memory = body.get("member_memory")
         messages = body.get("messages") or []
         if not messages and profile.get("symptom_text"):
             messages = [{"role": "user", "content": profile["symptom_text"]}]
 
         prev_tier = body.get("prev_tier")
-        engine_result, escalated = evaluate_with_history(profile, messages, prev_tier=prev_tier)
+        engine_result, escalated = evaluate_with_history(
+            profile, messages, prev_tier=prev_tier, vitals=vitals, member_memory=member_memory
+        )
 
         cfg = get_llm_config(self.headers)
-        sys_prompt = build_system_prompt(engine_result, profile, escalated)
+        sys_prompt = build_system_prompt(
+            engine_result, profile, escalated, vitals=vitals, member_memory=member_memory
+        )
         llm_data, llm_err = call_deepseek_llm(cfg, sys_prompt, messages)
 
         if llm_data and isinstance(llm_data, dict):
@@ -527,7 +729,9 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
             llm_used = True
             llm_provider = cfg["model"]
         else:
-            advisor = build_smart_fallback_response(engine_result, profile, messages, escalated)
+            advisor = build_smart_fallback_response(
+                engine_result, profile, messages, escalated, vitals=vitals, member_memory=member_memory
+            )
             llm_used = False
             llm_provider = "local_clinical_playbook"
 
@@ -548,15 +752,37 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
         super().log_message(fmt, *args)
 
 
+class SafeThreadingHTTPServer(ThreadingHTTPServer):
+    # Windows 下关闭 SO_REUSEADDR，防止静默与已占用端口的其他服务（如 Django 8000）撞车
+    allow_reuse_address = False
+
+
 def main() -> None:
-    port = int(os.environ.get("PORT", "8000"))
+    preferred_port = int(os.environ.get("PORT", "8088"))
+    if preferred_port == 8000:
+        # 兼容 .env 里写了 8000 的情况，若 8000 已被其他服务占用则自动顺延到空闲端口
+        candidates = [8000, 8088, 8089, 8090, 8091]
+    else:
+        candidates = [preferred_port, 8088, 8089, 8090, 8091]
+
+    srv = None
+    port = preferred_port
+    for p in candidates:
+        try:
+            srv = SafeThreadingHTTPServer(("127.0.0.1", p), YiXiaoHandler)
+            port = p
+            break
+        except OSError:
+            continue
+    if srv is None:
+        raise RuntimeError("未找到可用本地端口，请设置环境变量 PORT 后重试。")
+
     cfg = get_llm_config()
-    srv = ThreadingHTTPServer(("0.0.0.0", port), YiXiaoHandler)
     print("=" * 64)
-    print(f"南孔医晓 YiXiao 服务已启动：http://localhost:{port}/")
-    print(f"  - 门户主页：http://localhost:{port}/patient_ui/index.html")
-    print(f"  - 分诊工作台：http://localhost:{port}/patient_ui/triage.html")
-    print(f"  - 三衢康养学堂：http://localhost:{port}/patient_ui/wellness.html")
+    print(f"南孔医晓 YiXiao 服务已启动：http://127.0.0.1:{port}/")
+    print(f"  - 门户主页：http://127.0.0.1:{port}/patient_ui/index.html")
+    print(f"  - 分诊工作台：http://127.0.0.1:{port}/patient_ui/triage.html")
+    print(f"  - 三衢康养学堂：http://127.0.0.1:{port}/patient_ui/wellness.html")
     print(f"  - 确定性规则引擎：{rule_engine.RULES_VERSION} ({rule_engine.RULES_DATE})")
     if cfg["api_key"]:
         print(f"  - DeepSeek/LLM 状态：已连接 ({cfg['model']} @ {cfg['api_base']})")

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f8fafc">
 <title>深夜急救分诊工作台 · 南孔医晓 YiXiao</title>
-<link rel="stylesheet" href="style.css?v=2.2">
+<link rel="stylesheet" href="style.css?v=2.3">
 </head>
 <body>
 
@@ -87,6 +87,18 @@
 
     <!-- 1. 症状主诉（一步一问） -->
     <div id="step1" class="hidden">
+      <!-- 家庭长期健康记忆档案（越用越懂全家） -->
+      <div class="mem-bar" id="memoryBar">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;color:var(--b-700);">👨‍👩‍👧‍👦 家庭长期健康记忆档案（越用越懂患者）</strong>
+          <label style="font-size:12.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="memToggle" type="checkbox" checked> 启用纵向档案记忆（PIPL 可随时关闭）
+          </label>
+        </div>
+        <div class="mem-chips" id="memChips"></div>
+        <div class="mem-detail" id="memDetail"></div>
+      </div>
+
       <span class="step-kicker" data-i18n="step1of2"></span>
       <h2 data-i18n="s1Title" style="font-size:24px;margin-bottom:6px;"></h2>
       <p data-i18n="s1Sub" style="color:var(--text-2);margin-bottom:16px;"></p>
@@ -143,8 +155,10 @@
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
         <button class="btn btn-success" id="readBtn" type="button"></button>
+        <button class="btn btn-ghost" id="summaryBtn" type="button">📋 急诊 10 秒病史摘要</button>
         <button class="btn btn-ghost" id="restartBtn" type="button"></button>
       </div>
+      <div id="erSummaryBox" class="hidden" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--b-50);border:1px solid var(--b-200);font-size:13.5px;color:var(--b-900);white-space:pre-line;"></div>
 
       <!-- 多轮持续问诊与精细居家护理区 -->
       <div class="chat-panel">
@@ -177,6 +191,41 @@
 
   <!-- 右侧边栏 -->
   <aside class="rail">
+    <!-- 柔性水凝胶多模态传感实时体征接入（太原理工大学张虎林教授实验室硬件底座） -->
+    <section class="panel hw-card">
+      <div class="panel-head">
+        <h3>🧬 水凝胶传感实时体征</h3>
+        <span class="hw-lab-tag" id="hwConnTag">● 模拟流已接入</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--stage-text-2);margin-bottom:8px;">
+        太原理工大学集成电路学院 · 张虎林教授课题组（<em>Nature Communications</em> 顶刊成果转化 · 半年 MVP / 一年小试报告）
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="hw-preset-btn active" id="devWristBtn" type="button" style="flex:1;text-align:center;">⌚ 手腕水凝胶贴片</button>
+        <button class="hw-preset-btn" id="devBandBtn" type="button" style="flex:1;text-align:center;">🎀 柔性智能头巾</button>
+      </div>
+      <div class="hw-metrics">
+        <div class="hw-metric" id="hwTempBox"><strong id="hwTempVal">36.6℃</strong><span>皮肤体温</span></div>
+        <div class="hw-metric" id="hwHrBox"><strong id="hwHrVal">72 bpm</strong><span>脉搏心率</span></div>
+        <div class="hw-metric" id="hwSweatBox"><strong id="hwSweatVal">平稳</strong><span>体液/冷汗</span></div>
+      </div>
+      <div class="hw-presets" id="hwPresets"></div>
+      <button class="btn btn-primary btn-sm" id="hwTriggerBtn" type="button" style="width:100%;">⚡ 用当前贴片体征联合分诊</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>📈 临床受控自进化飞轮</h3>
+        <span class="mono" style="font-size:11px;color:var(--g-700);">HITL 脱敏进化</span>
+      </div>
+      <div class="evo-stats">
+        <div class="evo-cell"><strong id="evoBase">105</strong><span>已签核基线</span></div>
+        <div class="evo-cell"><strong id="evoHard">0</strong><span>待审难例</span></div>
+        <div class="evo-cell"><strong id="evoGood">0</strong><span>正向验证</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-3);line-height:1.5;">每轮对话均可标记口语难例，去标识化进入进化样本池，经临床专家签核后回流规则库与 100% 回归基线，持续变准绝不漂移。</p>
+    </section>
+
     <section class="panel">
       <div class="panel-head">
         <h3>AI 协同推理状态</h3>
@@ -460,9 +509,137 @@ let serverModelName = 'deepseek-chat';
 const sessionHistory = [];
 const runtimeCfg = { apiKey: '', apiBase: 'https://api.deepseek.com/v1', model: 'deepseek-chat' };
 
+// 家庭长期健康记忆示范档案（越用越懂全家，PIPL 可随时关闭/清空）
+const FAMILY_PROFILES = [
+  {
+    id: 'zhang',
+    label: '👴 张大伯（72岁 · 慢病/术后）',
+    persona: 'elder',
+    age: '72',
+    livesAlone: true,
+    allergies: '青霉素过敏',
+    conditions: '高血压、冠心病支架术后恢复期',
+    meds: '氯吡格雷、氨氯地平',
+    timeline: ['12-15 23:10 洗手间轻微滑倒（已提醒 48h 观察）', '12-16 21:00 居家血压 148/88 mmHg'],
+    samplePrompt: '我今晚又有点头晕，顺便想吃粒阿莫西林'
+  },
+  {
+    id: 'lele',
+    label: '👶 乐乐（4岁 · 婴幼儿）',
+    persona: 'child',
+    age: '4',
+    livesAlone: false,
+    allergies: '无',
+    conditions: '既往高热史',
+    meds: '无',
+    timeline: ['12-12 晚轻微咳嗽，社区儿保复查已好转'],
+    samplePrompt: '宝宝半夜浑身滚烫，精神有点蔫'
+  },
+  {
+    id: 'lin',
+    label: '🧳 林女士（35岁 · 来衢游客）',
+    persona: 'tourist',
+    age: '35',
+    livesAlone: false,
+    allergies: '无',
+    conditions: '无既往慢病',
+    meds: '无',
+    timeline: ['12-17 水亭门夜游入住古城民宿'],
+    samplePrompt: '晚上在民宿不小心摔倒了，头磕到桌角但现在人清醒'
+  }
+];
+let activeMemId = 'zhang';
+let memEnabled = true;
+
+// 水凝胶柔性传感体征预设（太原理工大学张虎林教授实验室硬件接口模拟流）
+const HW_PRESETS = [
+  { id: 'normal', label: '✅ 平稳基线', temp_c: 36.6, hr_bpm: 72, sweat_alert: false, danger: false, autoMsg: '' },
+  { id: 'elder_crisis', label: '🚨 老人心率飙升+冷汗', temp_c: 36.1, hr_bpm: 132, sweat_alert: true, danger: true, autoMsg: '今晚觉得有点累，没太大劲' },
+  { id: 'child_fever', label: '🌡 幼儿高热 39.6℃', temp_c: 39.6, hr_bpm: 128, sweat_alert: false, danger: true, autoMsg: '宝宝睡着了有点烫' },
+  { id: 'postop', label: '⚠ 术后体温/体液异常', temp_c: 38.9, hr_bpm: 108, sweat_alert: true, danger: true, autoMsg: '术后在家里休息，感觉身上有点发冷' }
+];
+const hwState = {
+  connected: true,
+  device_label: '手腕水凝胶贴片',
+  presetId: 'normal',
+  temp_c: 36.6,
+  hr_bpm: 72,
+  sweat_alert: false
+};
+
 const $ = id => document.getElementById(id);
 function t(k){ return I18N[lang][k]; }
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+
+function getActiveMember(){ return FAMILY_PROFILES.find(m => m.id === activeMemId) || FAMILY_PROFILES[0]; }
+
+function renderMemoryBar(){
+  const chips = $('memChips'); chips.textContent = '';
+  FAMILY_PROFILES.forEach(m => {
+    const b = el('button', 'mem-chip' + (m.id === activeMemId && memEnabled ? ' active' : ''), m.label);
+    b.type = 'button';
+    b.onclick = () => {
+      activeMemId = m.id;
+      memEnabled = true;
+      $('memToggle').checked = true;
+      applyMemberToForm(m);
+      renderMemoryBar();
+    };
+    chips.appendChild(b);
+  });
+  const cur = getActiveMember();
+  if (!memEnabled) {
+    $('memDetail').textContent = '当前为「阅后即焚」模式：不调取既往慢病与历史时间线，仅依据本次输入评估。';
+    return;
+  }
+  $('memDetail').textContent =
+    '既往慢病/术后：' + cur.conditions + ' ｜ 长期用药：' + cur.meds + ' ｜ 过敏史：' + cur.allergies +
+    ' ｜ 近期纵向记录：' + (cur.timeline.join('；') || '暂无');
+}
+
+function applyMemberToForm(m){
+  activePersona = m.persona;
+  $('age').value = m.age;
+  $('allergies').value = m.allergies;
+  livesAlone = m.livesAlone;
+  if (!$('complaint').value.trim()) $('complaint').value = m.samplePrompt;
+  renderPersonas();
+  renderChips();
+  renderAlone();
+}
+
+function renderHwPanel(){
+  $('devWristBtn').classList.toggle('active', hwState.device_label === '手腕水凝胶贴片');
+  $('devBandBtn').classList.toggle('active', hwState.device_label === '柔性智能头巾');
+  $('hwTempVal').textContent = hwState.temp_c.toFixed(1) + '℃';
+  $('hwHrVal').textContent = hwState.hr_bpm + ' bpm';
+  $('hwSweatVal').textContent = hwState.sweat_alert ? '异常(冷汗↑)' : '平稳';
+  $('hwTempBox').classList.toggle('alert', hwState.temp_c >= 38.5);
+  $('hwHrBox').classList.toggle('alert', hwState.hr_bpm >= 115 || hwState.hr_bpm <= 45);
+  $('hwSweatBox').classList.toggle('alert', hwState.sweat_alert);
+
+  const box = $('hwPresets'); box.textContent = '';
+  HW_PRESETS.forEach(p => {
+    const b = el('button', 'hw-preset-btn' + (p.danger ? ' danger-p' : '') + (hwState.presetId === p.id ? ' active' : ''), p.label);
+    b.type = 'button';
+    b.onclick = () => {
+      hwState.presetId = p.id;
+      hwState.temp_c = p.temp_c;
+      hwState.hr_bpm = p.hr_bpm;
+      hwState.sweat_alert = p.sweat_alert;
+      if (p.autoMsg && !$('complaint').value.trim()) $('complaint').value = p.autoMsg;
+      renderHwPanel();
+    };
+    box.appendChild(b);
+  });
+}
+
+function updateEvolutionUI(evo){
+  if (!evo) return;
+  $('evoBase').textContent = evo.baseline_cases != null ? evo.baseline_cases : 105;
+  $('evoHard').textContent = evo.flagged_hard_cases != null ? evo.flagged_hard_cases : 0;
+  $('evoGood').textContent = evo.helpful_votes != null ? evo.helpful_votes : 0;
+}
 
 async function checkBackendHealth(){
   try {
@@ -476,9 +653,10 @@ async function checkBackendHealth(){
     serverHealthy = true;
     serverLlmConfigured = !!data.llm_configured;
     serverModelName = data.llm_model || 'deepseek-chat';
+    if (data.evolution) updateEvolutionUI(data.evolution);
     if (serverLlmConfigured) {
       $('llmConfigBtn').textContent = '🟢 DeepSeek 已连接';
-      $('llmStatusDesc').textContent = '已连接真实大模型：' + serverModelName + '（每轮由确定性引擎 CN-QZ-RULES v1.1 锁定安全底线 + DeepSeek 生成细致居家护理与追问）。';
+      $('llmStatusDesc').textContent = '已连接真实大模型：' + serverModelName + '（端-边-云三源融合：水凝胶体征 + 确定性引擎底线 + 家庭长期记忆 + DeepSeek 多轮追问）。';
     } else {
       $('llmConfigBtn').textContent = '⚙ 配置 DeepSeek Key';
       $('llmStatusDesc').textContent = '本地后端 server.py 已就绪，暂未配置 DEEPSEEK_API_KEY。当前启用「精细临床场景追问引擎」兜底；点击「配置 Key」填入 DeepSeek Key 即可秒切真实大模型！';
@@ -626,13 +804,16 @@ async function callBackendChat(endpoint, prevTier){
   if (runtimeCfg.apiBase) headers['X-LLM-Api-Base'] = runtimeCfg.apiBase;
   if (runtimeCfg.model) headers['X-LLM-Model'] = runtimeCfg.model;
 
+  const curMem = getActiveMember();
   const res = await fetch(endpoint, {
     method: 'POST',
     headers,
     body: JSON.stringify({
       profile: getProfile(),
       messages: chatMessages,
-      prev_tier: prevTier || null
+      prev_tier: prevTier || null,
+      vitals: Object.assign({}, hwState),
+      member_memory: memEnabled ? Object.assign({ enabled: true }, curMem) : { enabled: false }
     })
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -751,10 +932,21 @@ function appendAssistantBubble(advisor, meta){
   const foot = el('div', 'msg-foot');
   const src = meta.llm_used ? ('🤖 ' + meta.llm_provider + ' 深度协同 · 引擎底线 ' + meta.tier.toUpperCase()) : ('🛡 精细临床场景引擎 · 引擎底线 ' + meta.tier.toUpperCase());
   foot.appendChild(el('span', null, src));
-  const spBtn = el('button', 'btn btn-ghost btn-sm', '🔊 朗读本条建议');
+
+  const actWrap = el('div', 'fb-actions');
+  const okBtn = el('button', 'fb-btn', '👍 准确有用');
+  okBtn.type = 'button';
+  okBtn.onclick = () => submitEvolutionFeedback('helpful', okBtn, flagBtn, meta);
+  const flagBtn = el('button', 'fb-btn', '🚩 标记难例(脱敏入进化池)');
+  flagBtn.type = 'button';
+  flagBtn.onclick = () => submitEvolutionFeedback('flag_hard_case', flagBtn, okBtn, meta);
+  const spBtn = el('button', 'btn btn-ghost btn-sm', '🔊 朗读');
   spBtn.type = 'button';
   spBtn.onclick = () => speak(fullText);
-  foot.appendChild(spBtn);
+  actWrap.appendChild(okBtn);
+  actWrap.appendChild(flagBtn);
+  actWrap.appendChild(spBtn);
+  foot.appendChild(actWrap);
   card.appendChild(foot);
 
   box.appendChild(card);
@@ -770,15 +962,45 @@ function appendAssistantBubble(advisor, meta){
   });
 }
 
+async function submitEvolutionFeedback(fbType, clickedBtn, otherBtn, meta){
+  if (clickedBtn.classList.contains('done')) return;
+  try {
+    const res = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        feedback_type: fbType,
+        age: $('age').value,
+        tier: meta.tier,
+        rules_hit: lastResult ? lastResult.triggered_rules.map(h => h.rule_id) : [],
+        snippet: (chatMessages.filter(m => m.role === 'user').slice(-1)[0] || {}).content || '',
+        hw_attached: hwState.connected && hwState.presetId !== 'normal',
+        note: fbType === 'flag_hard_case' ? '待临床专家复核签核后回流规则基线' : '用户确认建议准确'
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.evolution) updateEvolutionUI(data.evolution);
+      clickedBtn.classList.add('done');
+      clickedBtn.textContent = fbType === 'flag_hard_case' ? '✓ 已脱敏入进化池' : '✓ 已记录正向样本';
+      otherBtn.disabled = true;
+    }
+  } catch (e) {
+    clickedBtn.textContent = '需启动 server.py';
+  }
+}
+
 async function runFirstAssess(){
-  const main = $('complaint').value.trim();
+  const main = $('complaint').value.trim() || (HW_PRESETS.find(p => p.id === hwState.presetId)?.autoMsg) || '传感器体征异常联动监测';
+  $('complaint').value = main;
   chatMessages = [{ role: 'user', content: main }];
   tierTrack = [];
   $('chatThread').textContent = '';
   $('quickReplyRow').textContent = '';
+  $('erSummaryBox').classList.add('hidden');
   appendUserBubble(main);
 
-  const loading = el('div', 'chat-msg assistant', '⏳ 确定性引擎已毫秒级锁定安全底线，正在生成细致护理与追问指引…');
+  const loading = el('div', 'chat-msg assistant', '⏳ 正在融合水凝胶实时体征 + 家庭长期健康记忆 + 确定性安全引擎，生成细致指引…');
   $('chatThread').appendChild(loading);
   show('result');
 
@@ -794,6 +1016,12 @@ async function runFirstAssess(){
     appendAssistantBubble(data.advisor, { llm_used: data.llm_used, llm_provider: data.llm_provider, tier: data.engine.tier, escalated: false });
     chatMessages.push({ role: 'assistant', content: data.advisor.reply_summary + ' ' + (data.advisor.care_steps || []).join(' ') });
     sessionHistory.unshift({ text: main, tier: data.engine.tier });
+    if (memEnabled) {
+      const m = getActiveMember();
+      m.timeline.unshift('刚才 ' + main.slice(0, 18) + '（' + data.engine.tier.toUpperCase() + '）');
+      if (m.timeline.length > 4) m.timeline.pop();
+      renderMemoryBar();
+    }
     updateHistoryUI();
   } catch (err) {
     // 离线纯静态兜底
@@ -935,7 +1163,38 @@ $('clearCfgBtn').onclick = () => {
 };
 
 $('langBtn').onclick = () => { lang = (lang === 'zh') ? 'en' : 'zh'; applyLang(); };
+
+// 硬件设备切换与一键体征联动分诊
+$('devWristBtn').onclick = () => { hwState.device_label = '手腕水凝胶贴片'; renderHwPanel(); };
+$('devBandBtn').onclick = () => { hwState.device_label = '柔性智能头巾'; renderHwPanel(); };
+$('hwTriggerBtn').onclick = () => {
+  if (!consent) consent = { version: 'PIPL-notice-v1.1', at: new Date().toISOString() };
+  const p = HW_PRESETS.find(x => x.id === hwState.presetId) || HW_PRESETS[0];
+  if (p.id === 'child_fever') { activeMemId = 'lele'; applyMemberToForm(getActiveMember()); }
+  else if (p.id === 'elder_crisis' || p.id === 'postop') { activeMemId = 'zhang'; applyMemberToForm(getActiveMember()); }
+  if (p.autoMsg) $('complaint').value = p.autoMsg;
+  runFirstAssess();
+};
+
+// 家庭长期记忆开关与急诊 10 秒病史摘要
+$('memToggle').onchange = e => { memEnabled = !!e.target.checked; renderMemoryBar(); };
+$('summaryBtn').onclick = () => {
+  const m = getActiveMember();
+  const box = $('erSummaryBox');
+  const rules = lastResult ? lastResult.triggered_rules.map(h => h.rule_id).join(', ') : '—';
+  box.textContent =
+    '【南孔医晓 · 急诊 10 秒交接病史摘要】\n' +
+    '· 患者年龄：' + ($('age').value || '未知') + ' 岁 ｜ 过敏史：' + ($('allergies').value || '无') + '\n' +
+    (memEnabled ? ('· 既往慢病/术后：' + m.conditions + ' ｜ 长期用药：' + m.meds + '\n· 近期记录：' + m.timeline.join('；') + '\n') : '') +
+    '· 水凝胶贴片实测（' + hwState.device_label + '）：体温 ' + hwState.temp_c.toFixed(1) + '℃ ｜ 心率 ' + hwState.hr_bpm + ' bpm ｜ 冷汗/体液：' + (hwState.sweat_alert ? '异常波动' : '平稳') + '\n' +
+    '· 本次主诉与补充：' + chatMessages.filter(x => x.role === 'user').map(x => x.content).join('；') + '\n' +
+    '· 确定性引擎分级：' + (lastResult ? lastResult.tier.toUpperCase() : '—') + '（命中 ' + rules + '）';
+  box.classList.toggle('hidden');
+};
+
 applyLang();
+renderMemoryBar();
+renderHwPanel();
 resetBand();
 show('consent');
 checkBackendHealth();

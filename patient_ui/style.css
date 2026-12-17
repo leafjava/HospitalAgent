@@ -1104,3 +1104,75 @@ code {
 @media (max-width: 820px) {
   .classic-grid { grid-template-columns: 1fr; }
 }
+
+/* --------------------------------------------------------------------------
+   Hydrogel Hardware Telemetry, Family Memory & Evolution Pool
+   -------------------------------------------------------------------------- */
+.hw-card {
+  background: linear-gradient(165deg, #0e1a2b, #0a1220 65%, #08101c);
+  color: var(--stage-text);
+  border: 1px solid rgba(148, 174, 214, 0.22);
+}
+.hw-card .panel-head { border-bottom-color: rgba(148, 174, 214, 0.16); }
+.hw-card .panel-head h3 { color: #fff; }
+.hw-lab-tag {
+  font-size: 11px; color: #7ff0c4; background: rgba(31, 198, 137, 0.14);
+  border: 1px solid rgba(31, 198, 137, 0.32); padding: 2px 8px; border-radius: var(--r-full);
+}
+.hw-metrics {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px;
+}
+.hw-metric {
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(148, 174, 214, 0.16);
+  border-radius: 10px; padding: 9px 8px; text-align: center;
+}
+.hw-metric.alert {
+  background: rgba(229, 57, 53, 0.22); border-color: rgba(255, 138, 128, 0.55);
+}
+.hw-metric strong { display: block; font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+.hw-metric span { display: block; font-size: 11px; color: var(--stage-text-2); margin-top: 2px; }
+.hw-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.hw-preset-btn {
+  background: rgba(148, 174, 214, 0.1); border: 1px solid rgba(148, 174, 214, 0.22);
+  color: #dbe8f8; border-radius: 8px; padding: 6px 8px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; text-align: left; transition: all 130ms;
+}
+.hw-preset-btn:hover, .hw-preset-btn.active {
+  background: rgba(46, 230, 214, 0.18); border-color: rgba(46, 230, 214, 0.55); color: #fff;
+}
+.hw-preset-btn.danger-p.active {
+  background: rgba(229, 57, 53, 0.28); border-color: rgba(255, 138, 128, 0.65);
+}
+
+.mem-bar {
+  margin-bottom: 16px; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--b-50), #fff 78%);
+  border: 1px solid var(--b-200);
+}
+.mem-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mem-chip {
+  padding: 6px 12px; border-radius: var(--r-full);
+  border: 1px solid var(--line-strong); background: var(--surface);
+  font-size: 13px; font-weight: 620; color: var(--text-2); cursor: pointer;
+}
+.mem-chip.active { background: var(--b-500); border-color: var(--b-600); color: #fff; }
+.mem-detail {
+  margin-top: 10px; font-size: 12.5px; color: var(--text-2);
+  background: rgba(255,255,255,.85); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 12px; line-height: 1.55;
+}
+
+.evo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.evo-cell {
+  background: var(--n-50); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; text-align: center;
+}
+.evo-cell strong { display: block; font-size: 18px; color: var(--b-600); font-variant-numeric: tabular-nums; }
+.evo-cell span { display: block; font-size: 11px; color: var(--text-3); }
+.fb-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fb-btn {
+  padding: 4px 10px; border-radius: var(--r-full); border: 1px solid var(--line-strong);
+  background: var(--surface); font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer;
+}
+.fb-btn:hover { border-color: var(--b-400); color: var(--b-700); background: var(--b-50); }
+.fb-btn.done { background: var(--g-50); border-color: var(--g-200); color: var(--g-700); cursor: default; }
