@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / "assets" / "generated"
 BG_DIR = ASSET_DIR / "ppt_finals_backgrounds"
 PAPER_DIR = ASSET_DIR / "papers"
+UI_SHOT_DIR = ASSET_DIR / "ui_shots"
 
 OUT_MAIN = ROOT / "南孔医晓YiXiao_衢州决赛路演PPT.pptx"
 OUT_MIRROR = Path(r"D:\黑客松素材\网易帝王蟹\E-医晓YiXiao-Leaf\南孔医晓YiXiao_衢州决赛路演PPT.pptx")
@@ -375,9 +376,9 @@ def build_s04_architecture(slide, bg):
     add_text(slide, "端 A · 面向公众/家庭「患者端分诊与康养」", 0.78, 2.14, 5.56, 0.28, size=12.0, color=TEAL, bold=True)
     add_text(
         slide,
-        "· 入口：门户主页 + 深夜急救分诊（triage.html）+ 三衢康养学堂（wellness.html）\n"
-        "· 能力：水凝胶腕贴/头巾体征接入 + 0.06ms 红旗直通 120 + DeepSeek 多轮细致追问\n"
-        "· 边界：严守不诊断/不开药，仅挂载安全科普库，高危急症零商业纯净救援",
+        "· 入口：门户主页 + 深夜急救分诊（triage.html）+ 三衢康养学堂与互动顾问（wellness.html）\n"
+        "· 能力：水凝胶体征接入 + 0.06ms 直通 120 + DeepSeek 多轮护理 + 养生茶/针灸/轻训练问答\n"
+        "· 边界：严守不诊断/不开药，康养问答前置 0.06ms 急症熔断器，高危急症零商业纯净救援",
         0.78, 2.48, 5.56, 0.90, size=9.1, color=MUTED, line_spacing=1.28
     )
 
@@ -650,57 +651,55 @@ def build_s09_live_demo(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "08 现场实机演示路径（一核双端 · 真实 DeepSeek）",
-        "前半段秀南孔分诊与康养，后半段切入 8-Agent 推理与驳回高光",
-        "单命令 python server.py 一键启动（零第三方依赖），4 页全栈界面（门户 / 深夜分诊 / 8-Agent 临床 / 康养学堂）实机可跑。",
+        "08 实机运行界面全景 · 一核双端真实 DeepSeek 实拍",
+        "非概念图！全部界面已接入真实 DeepSeek 与 0.06ms 规则引擎实机跑通",
+        "单命令 python server.py 一键启动（零第三方依赖），涵盖深夜急救分诊、三衢康养智能顾问与 8-Agent 临床推理三大实景界面。",
         TEAL
     )
 
-    demos = [
+    shots = [
         (
-            "链路 01 · 患者端软硬联动 & 康养",
-            "👴 72岁张大伯（水凝胶腕贴）+ 🧳 游客吃辣非急症",
-            "1. 老人嘴上只说“有点累”，腕贴监测 132bpm+冷汗\n"
-            "2. 0.06ms 秒中 R08-HW-01 → 极高危直通 120（零商业）\n"
-            "3. 一键展开「📋 急诊 10 秒病史摘要」交接医生\n"
-            "4. 切换来衢游客吃辣呕吐无红旗 → MEDIUM 安全放行\n"
-            "5. 进入「三衢康养学堂」0.9x 慢速朗读针灸与胡柚食养",
-            "亮点：客观体征破解硬扛 + 急症零商业 / 康养促消费",
+            "① 深夜急救分诊（患者端 · 零商业）",
+            UI_SHOT_DIR / "ui_triage_live.png",
+            "· 实拍：72岁长辈胸闷 + 水凝胶 132bpm 冷汗\n"
+            "· 1.01ms 锁死 EMERGENCY 直通 120（不可降级）\n"
+            "· 同步输出 DeepSeek 护理要点与 10 秒病史摘要",
+            "★ 软硬联动破硬扛 · 105/105 规则零漂移",
             RED
         ),
         (
-            "链路 02 · 多轮追问升级 & 脱敏自进化",
-            "🧳 35岁林女士（水亭门民宿跌倒磕头）",
-            "1. 首轮主诉：“民宿滑倒磕到桌角，人清醒” → HIGH\n"
-            "2. DeepSeek 给出冷敷消肿忌揉搓 + 48h 警示与追问\n"
-            "3. 语音补充：“刚才开始有点头晕，而且有点想吐”\n"
-            "4. 引擎实时重评：HIGH → EMERGENCY（只升不降）\n"
-            "5. 点击「🚩 标记难例」→ 脱敏进化样本池实时 +1",
-            "亮点：绝不敷衍 + 多轮动态升级 + 受控自进化闭环",
+            "② 三衢康养学堂 · 智能顾问（非急症）",
+            UI_SHOT_DIR / "ui_wellness_crop.png",
+            "· 实拍：实时问“冬天喝什么衢州养生茶/慢病禁忌”\n"
+            "· 结构化推常山胡柚茶、杨继洲医院与水亭门步道\n"
+            "· 含 4 大专题 24 图卡 + 0.06ms 急症跨栏熔断",
+            "★ 语音问康养促消费 · 误问急症 0.6ms 秒熔断",
             GOLD
         ),
         (
-            "链路 03 · 8-Agent 临床推理 + Veto 高光",
-            "🩺 56岁男 · 高血压 · 胸痛伴呼吸困难半小时",
-            "1. ①分诊锁 emergency（心内/呼吸）→ ②2轮追问\n"
-            "2. ③584病鉴别 → ④837目录过滤 + 人工录心超/Holter\n"
-            "3. ⑤心内科 || 呼吸内科双线程并行 → ⑥主治综合\n"
-            "4. ⑦Safety Gate 第1轮真驳回（未排 PDE-5）→ 修订通过\n"
-            "5. ⑧SSE 审计时间线逐步回放 + 可验收结构化报告",
-            "亮点：8-Agent 接力 + Safety Gate 真驳回，安全是流程",
+            "③ 8-Agent 临床推理协同端（医生辅助）",
+            UI_SHOT_DIR / "ui_clinical_crop.png",
+            "· 实拍：56岁胸痛病例，9 次模型调用 / 17,842 Tokens\n"
+            "· 8 智能体全接力 + 837 目录过滤 + 双专科并行\n"
+            "· 右栏实证：Safety Gate 第 1 轮驳回 → 第 2 轮通过",
+            "★ 安全不是提示，是流程（真实 Veto 闭环）",
             GREEN
         ),
     ]
-    for i, (dt, dp, dsteps, dhl, col) in enumerate(demos):
-        dx = 0.58 + i * 4.10
-        add_round(slide, dx, 2.04, 3.94, 4.86, PANEL_DARK, 0.10, col, 0.30, line_w=1.4)
-        add_rect(slide, dx, 2.04, 3.94, 0.07, col, 0.0)
-        add_text(slide, dt, dx + 0.18, 2.22, 3.58, 0.30, size=12.4, color=col, bold=True)
-        add_round(slide, dx + 0.18, 2.58, 3.58, 0.54, PANEL, 0.10, SKY, 0.25)
-        add_text(slide, dp, dx + 0.28, 2.66, 3.38, 0.40, size=9.0, color=WHITE, bold=True, line_spacing=1.18)
-        add_text(slide, dsteps, dx + 0.18, 3.24, 3.58, 2.74, size=9.6, color=MUTED, line_spacing=1.34)
-        add_round(slide, dx + 0.18, 6.12, 3.58, 0.58, RGBColor(7, 32, 52), 0.06, col, 0.25)
-        add_text(slide, "★ " + dhl, dx + 0.28, 6.22, 3.38, 0.40, size=8.8, color=col, bold=True, line_spacing=1.18)
+    for i, (stitle, img_p, sdesc, shl, col) in enumerate(shots):
+        dx = 0.54 + i * 4.14
+        add_round(slide, dx, 2.00, 3.98, 4.98, PANEL_DARK, 0.10, col, 0.30, line_w=1.4)
+        add_rect(slide, dx, 2.00, 3.98, 0.06, col, 0.0)
+        add_text(slide, stitle, dx + 0.14, 2.14, 3.70, 0.28, size=11.0, color=col, bold=True)
+
+        # 实机高清截图画框
+        add_round(slide, dx + 0.14, 2.48, 3.70, 2.52, RGBColor(6, 16, 30), 0.0, col, 0.25, line_w=1.1)
+        if img_p.exists():
+            add_pic_fit(slide, img_p, dx + 0.18, 2.52, 3.62, 2.44)
+
+        add_text(slide, sdesc, dx + 0.16, 5.10, 3.66, 1.12, size=8.9, color=MUTED, line_spacing=1.28)
+        add_round(slide, dx + 0.14, 6.30, 3.70, 0.52, RGBColor(7, 32, 52), 0.06, col, 0.25)
+        add_text(slide, shl, dx + 0.22, 6.42, 3.54, 0.28, size=8.6, color=col, bold=True, align=PP_ALIGN.CENTER)
 
     add_footer(slide, 9)
 
@@ -718,8 +717,8 @@ def build_s10_economy(slide, bg):
     steps = [
         ("01", "酒店 / 社区免费铺码", "水亭门、孔庙周边酒店民宿与社区康养驿站免费铺设“南孔医晓有礼守护码”与示范水凝胶贴片。", TEAL),
         ("02", "安全感提升过夜率", "外地游客和长三角银发康养团敢带老人小孩过夜、敢尝“三头一掌”鲜辣特色菜，显著提升留宿体验。", SKY),
-        ("03", "三衢医脉线下体验", "非急症次日自然导流至衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆，体验非遗针灸、艾灸与膏方。", GREEN),
-        ("04", "特产药膳伴手礼转化", "结合《论语》“不时不食”，吃辣解腻推荐常山胡柚“U系列”，药食同源带动“衢六味”药膳民宿与特产消费。", GOLD),
+        ("03", "康养顾问 + 非遗体验", "通过「三衢康养智能顾问」随时问针灸、茶饮与银发轻训练，精准导流至杨继洲医院与针灸文化馆。", GREEN),
+        ("04", "特产药膳伴手礼转化", "结合《论语》“不时不食”，吃辣解腻推荐常山胡柚“U系列”与“衢六味”药膳民宿，促本地消费。", GOLD),
     ]
     for i, (sn, st, sb, col) in enumerate(steps):
         sx = 0.58 + i * 3.08
