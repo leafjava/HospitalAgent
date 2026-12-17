@@ -231,7 +231,12 @@ def add_rect(slide, x, y, w, h, color, transparency=0.0, line=None, line_transpa
 
 
 def add_round(slide, x, y, w, h, color=PANEL, transparency=0.14, line=SKY, line_transparency=0.35):
-    return add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, color, transparency, line, line_transparency)
+    shape = add_shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, color, transparency, line, line_transparency)
+    if h >= 2.0:
+        shape.adjustments[0] = 0.045
+    elif h >= 0.9:
+        shape.adjustments[0] = 0.08
+    return shape
 
 
 def add_line(slide, x1, y1, x2, y2, color=TEAL, width=1.2, transparency=0.15):
@@ -570,8 +575,15 @@ def build_deck() -> None:
     core.created = now
     core.modified = now
 
-    prs.save(OUT)
-    print(f"OK -> {OUT}")
+    tmp_out = OUT.with_suffix(".tmp.pptx")
+    prs.save(tmp_out)
+    try:
+        tmp_out.replace(OUT)
+        print(f"OK -> {OUT}")
+    except PermissionError:
+        alt_out = OUT.with_name("医晓YiXiao_夜间急救分诊_赛道E路演PPT_v2.pptx")
+        tmp_out.replace(alt_out)
+        print(f"LOCKED -> saved to {alt_out}")
 
 
 if __name__ == "__main__":
