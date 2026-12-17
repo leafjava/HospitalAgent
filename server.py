@@ -39,6 +39,7 @@ BASELINE_CASES_COUNT = 105
 
 sys.path.insert(0, str(ROOT / "rule_engine"))
 import rule_engine  # noqa: E402
+import clinical_engine  # noqa: E402
 
 TIER_RANK = {
     "low": 1,
@@ -671,19 +672,105 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
         if path == "/api/evolution":
             self._send_json(get_evolution_stats())
             return
+        if path == "/api/clinical/meta":
+            self._send_json({
+                "ok": True,
+                "counts": clinical_engine.CATALOGS["counts"],
+                "presets": clinical_engine.PRESET_CLINICAL_CASES,
+                "cases": clinical_engine.ORCHESTRATOR.list_cases(),
+            })
+            return
+        if path == "/api/clinical/cases":
+            self._send_json({"cases": clinical_engine.ORCHESTRATOR.list_cases()})
+            return
+        m_sse = re.match(r"^/api/clinical/cases/([A-Za-z0-9\-_]+)/events$", path)
+        if m_sse:
+            cid = m_sse.group(1)
+            case = clinical_engine.ORCHESTRATOR.get_case(cid)
+            if not case:
+                self._send_json({"error": "case_not_found"}, status=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "keep-alive")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            q = case.subscribe()
+            try:
+                # 首次连接立即推送完整快照
+                init_payload = json.dumps(case.snapshot(), ensure_ascii=False)
+                self.wfile.write(f"event: state\ndata: {init_payload}\n\n".encode("utf-8"))
+                self.wfile.flush()
+                while True:
+                    try:
+                        kind, payload = q.get(timeout=12.0)
+                        txt = json.dumps(payload, ensure_ascii=False)
+                        self.wfile.write(f"event: {kind}\ndata: {txt}\n\n".encode("utf-8"))
+                        self.wfile.flush()
+                    except Exception:
+                        # 心跳保活
+                        self.wfile.write(b": heartbeat\n\n")
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                pass
+            finally:
+                case.unsubscribe(q)
+            return
+        m_case = re.match(r"^/api/clinical/cases/([A-Za-z0-9\-_]+)$", path)
+        if m_case:
+            cid = m_case.group(1)
+            case = clinical_engine.ORCHESTRATOR.get_case(cid)
+            if not case:
+                self._send_json({"error": "case_not_found"}, status=404)
+                return
+            self._send_json(case.snapshot())
+            return
         super().do_GET()
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/assess", "/api/chat", "/api/feedback"):
-            self._send_json({"error": "endpoint_not_found", "path": path}, status=404)
-            return
-
         length = int(self.headers.get("Content-Length", "0") or 0)
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
         except Exception:
             self._send_json({"error": "invalid_json"}, status=400)
+            return
+
+        # ---- 8-Agent 临床推理协同接口 ----
+        if path == "/api/clinical/cases":
+            if not str(body.get("chief_complaint") or "").strip():
+                self._send_json({"error": "chief_complaint_required"}, status=400)
+                return
+            cfg = get_llm_config(self.headers)
+            case = clinical_engine.ORCHESTRATOR.create_case(body, cfg)
+            self._send_json({"ok": True, "case": case.snapshot()})
+            return
+
+        m_int = re.match(r"^/api/clinical/cases/([A-Za-z0-9\-_]+)/interview$", path)
+        if m_int:
+            case = clinical_engine.ORCHESTRATOR.get_case(m_int.group(1))
+            if not case:
+                self._send_json({"error": "case_not_found"}, status=404)
+                return
+            cfg = get_llm_config(self.headers)
+            res = clinical_engine.ORCHESTRATOR.submit_interview_answers(case, body.get("answers") or [], cfg)
+            self._send_json({"ok": "error" not in res, **res, "case": case.snapshot()})
+            return
+
+        m_ex = re.match(r"^/api/clinical/cases/([A-Za-z0-9\-_]+)/examinations$", path)
+        if m_ex:
+            case = clinical_engine.ORCHESTRATOR.get_case(m_ex.group(1))
+            if not case:
+                self._send_json({"error": "case_not_found"}, status=404)
+                return
+            cfg = get_llm_config(self.headers)
+            res = clinical_engine.ORCHESTRATOR.submit_exam_results(case, body.get("results") or {}, cfg)
+            self._send_json({"ok": "error" not in res, **res, "case": case.snapshot()})
+            return
+
+        if path not in ("/api/assess", "/api/chat", "/api/feedback"):
+            self._send_json({"error": "endpoint_not_found", "path": path}, status=404)
             return
 
         if path == "/api/feedback":
@@ -781,7 +868,8 @@ def main() -> None:
     print("=" * 64)
     print(f"南孔医晓 YiXiao 服务已启动：http://127.0.0.1:{port}/")
     print(f"  - 门户主页：http://127.0.0.1:{port}/patient_ui/index.html")
-    print(f"  - 分诊工作台：http://127.0.0.1:{port}/patient_ui/triage.html")
+    print(f"  - 深夜分诊工作台：http://127.0.0.1:{port}/patient_ui/triage.html")
+    print(f"  - 8-Agent 临床推理工作台：http://127.0.0.1:{port}/patient_ui/clinical.html")
     print(f"  - 三衢康养学堂：http://127.0.0.1:{port}/patient_ui/wellness.html")
     print(f"  - 确定性规则引擎：{rule_engine.RULES_VERSION} ({rule_engine.RULES_DATE})")
     if cfg["api_key"]:
