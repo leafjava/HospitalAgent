@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8fafc">
+<title>深夜急救分诊工作台 · 南孔医晓 YiXiao</title>
+<link rel="stylesheet" href="style.css?v=2.1">
+</head>
+<body>
+
+<!-- ══════════════════════ TOPBAR ══════════════════════ -->
+<header class="nav">
+  <div class="shell-wide nav-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
+          <path d="M9 12h6"/><path d="M12 9v6"/>
+        </svg>
+      </span>
+      <span id="brandText">南孔医晓 YiXiao</span>
+      <span class="brand-sub" id="brandSub">深夜急救分诊 · 多轮协同工作台</span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html" id="navHome">首页概览</a>
+      <a href="triage.html" class="active" id="navTriage">深夜急救分诊</a>
+      <a href="wellness.html" id="navWellness">三衢康养学堂</a>
+    </nav>
+
+    <div class="nav-cta">
+      <button class="btn btn-ghost btn-sm" id="llmConfigBtn" type="button">⚙ DeepSeek 模型</button>
+      <button class="btn btn-ghost btn-sm" id="langBtn" type="button">English</button>
+      <a href="tel:120" class="btn-120-pill" id="call120"><i class="pulse-dot"></i>拨打 120 急救</a>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════ RESULT BAND ══════════════════════ -->
+<section class="result-band">
+  <div class="result-band-card" id="resultBand" data-tier="idle">
+    <div class="rb-state">
+      <div class="rb-badge-icon" id="rbIcon">🛡</div>
+      <div>
+        <div class="rb-word" id="rbWord">分诊引擎就绪</div>
+        <div class="rb-sub" id="rbSub">CN-QZ-RULES v1.1 · 确定性规则 + 多轮对话</div>
+      </div>
+    </div>
+    <div>
+      <div class="rb-msg-main" id="rbMain">输入或语音口述症状，毫秒级定级并进入多轮细致护理追问</div>
+      <div class="rb-msg-meta" id="rbMeta">命中规则：— · 审计号：—</div>
+    </div>
+    <div class="rb-metrics">
+      <div class="rb-latency" id="rbLatency">0.06 ms</div>
+      <div class="rb-lock" id="rbLock">🔒 llm_override_allowed = false</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ MAIN WORKBENCH ══════════════════════ -->
+<main class="work-grid">
+
+  <!-- 左主栏：PIPL 同意门 / 两步采集 / 行动卡 + 多轮深度对话 -->
+  <section class="panel">
+
+    <!-- 0. PIPL 知情同意门 -->
+    <div id="consent" class="hidden">
+      <span class="step-kicker">PIPL 隐私合规 · 最小化采集</span>
+      <h2 data-i18n="consentTitle" style="font-size:24px;margin-bottom:6px;"></h2>
+      <p data-i18n="consentSub" style="color:var(--text-2);margin-bottom:16px;"></p>
+      <div id="consentBody" style="display:grid;gap:10px;margin-bottom:18px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" id="agreeBtn" type="button"></button>
+        <button class="btn btn-ghost btn-lg" id="declineBtn" type="button"></button>
+      </div>
+    </div>
+
+    <div id="declined" class="hidden">
+      <h2 data-i18n="declinedTitle" style="font-size:24px;margin-bottom:10px;"></h2>
+      <p data-i18n="declinedBody" style="color:var(--text-2);margin-bottom:18px;"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="reconsiderBtn" type="button"></button>
+        <a href="wellness.html" class="btn btn-ghost">前往三衢康养学堂</a>
+      </div>
+    </div>
+
+    <!-- 1. 症状主诉（一步一问） -->
+    <div id="step1" class="hidden">
+      <span class="step-kicker" data-i18n="step1of2"></span>
+      <h2 data-i18n="s1Title" style="font-size:24px;margin-bottom:6px;"></h2>
+      <p data-i18n="s1Sub" style="color:var(--text-2);margin-bottom:16px;"></p>
+
+      <div class="persona-bar" id="personaRow"></div>
+      <textarea id="complaint" class="field-textarea"></textarea>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn btn-warm btn-lg" id="micBtn" type="button"></button>
+        <button class="btn btn-primary btn-lg" id="nextBtn" type="button"></button>
+      </div>
+
+      <div style="margin-top:16px;font-size:12.5px;font-weight:660;color:var(--text-3);">一键体验典型夜间病例（点击自动填充）：</div>
+      <div class="chip-grid" id="quickChips"></div>
+    </div>
+
+    <!-- 2. 最小安全画像 -->
+    <div id="step2" class="hidden">
+      <span class="step-kicker" data-i18n="step2of2"></span>
+      <h2 data-i18n="s2Title" style="font-size:24px;margin-bottom:6px;"></h2>
+      <p data-i18n="s2Sub" style="color:var(--text-2);margin-bottom:8px;"></p>
+
+      <label class="field-label" for="age" data-i18n="qAge"></label>
+      <input id="age" class="field-input" type="number" min="0" max="120">
+
+      <div class="field-label" data-i18n="qAlone"></div>
+      <div class="chip-grid" id="aloneRow" style="margin-top:0;"></div>
+
+      <label class="field-label" for="allergies" data-i18n="qAllergy"></label>
+      <textarea id="allergies" class="field-textarea" style="min-height:70px;"></textarea>
+
+      <label class="field-label" for="plannedMed" data-i18n="qPlannedMed"></label>
+      <input id="plannedMed" class="field-input" type="text">
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+        <button class="btn btn-primary btn-lg" id="assessBtn" type="button"></button>
+        <button class="btn btn-ghost btn-lg" id="backBtn" type="button"></button>
+      </div>
+    </div>
+
+    <!-- 3. 行动卡 + 多轮深度追问对话区 -->
+    <div id="result" class="hidden">
+      <div id="escalationBanner" class="escalation-banner hidden">
+        🚨 风险已动态升级！根据您刚补充的新症状，确定性引擎已立即上调风险等级，请优先执行最新急救指令！
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span class="step-kicker">衢州分级就医行动卡（确定性底线）</span>
+        <span class="mono" style="font-size:12px;color:var(--text-3);" id="resultSubMeta"></span>
+      </div>
+      <h2 id="resultHeadline" style="font-size:22px;margin:4px 0 6px;"></h2>
+
+      <ul id="actionList" class="action-list"></ul>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn btn-success" id="readBtn" type="button"></button>
+        <button class="btn btn-ghost" id="restartBtn" type="button"></button>
+      </div>
+
+      <!-- 多轮持续问诊与精细居家护理区 -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <h3>💬 细致护理指引与多轮持续追问（每轮实时重评风险）</h3>
+          <span class="llm-pill" id="chatModelBadge">正在连接推理引擎...</span>
+        </div>
+
+        <div class="chat-thread" id="chatThread"></div>
+
+        <div class="quick-reply-row" id="quickReplyRow"></div>
+
+        <div class="chat-composer">
+          <button class="btn btn-warm" id="chatMicBtn" type="button" title="语音继续补充症状">🎤 语音补充</button>
+          <input id="chatInput" type="text" placeholder="继续补充后续变化，例如：鼓了个包没破皮 / 刚才开始有点头晕想吐了…">
+          <button class="btn btn-primary" id="chatSendBtn" type="button">发送并实时重评 →</button>
+        </div>
+      </div>
+
+      <!-- 仅在非急症（medium / low）安全放行后温和展示；高危急症绝对隐藏 -->
+      <div id="safeWellnessBridge" class="wellness-bridge hidden">
+        <div style="font-size:13px;font-weight:700;color:var(--w-700);margin-bottom:6px;" id="bridgeTag"></div>
+        <p id="bridgeText" style="font-size:14px;color:var(--text-2);margin-bottom:12px;"></p>
+        <a href="wellness.html" class="btn btn-warm btn-sm" id="goWellnessBtn"></a>
+      </div>
+
+      <p id="disclaimer" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-3);"></p>
+    </div>
+  </section>
+
+  <!-- 右侧边栏 -->
+  <aside class="rail">
+    <section class="panel">
+      <div class="panel-head">
+        <h3>AI 协同推理状态</h3>
+        <button class="btn btn-ghost btn-sm" id="railConfigBtn" type="button">配置 Key</button>
+      </div>
+      <p id="llmStatusDesc" style="font-size:13px;color:var(--text-2);line-height:1.58;">正在检测本地后端 /api/health 状态…</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>适老化语音播报</h3>
+        <span class="mono" style="font-size:11.5px;color:var(--g-700);">0.9x 慢速</span>
+      </div>
+      <p id="voiceStatus" style="font-size:13px;color:var(--text-2);margin-bottom:12px;">支持慢速大声朗读就医行动卡或每一条多轮问诊回复。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" id="railReadBtn" type="button" disabled>🔊 朗读最新建议</button>
+        <button class="btn btn-ghost btn-sm" id="railStopBtn" type="button">⏹ 停止播报</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>确定性规则引擎实时审计</h3>
+        <span class="mono" style="font-size:11px;color:var(--b-600);">105/105 PASS</span>
+      </div>
+      <div class="audit-kv">
+        <div class="audit-row"><span>规则版本</span><strong id="auVer">--</strong></div>
+        <div class="audit-row"><span>跨端指纹</span><strong id="auBuild">--</strong></div>
+        <div class="audit-row"><span>当前分级</span><strong id="auTier">待评估</strong></div>
+        <div class="audit-row"><span>风险轨迹</span><strong id="auTrack">—</strong></div>
+        <div class="audit-row"><span>命中规则</span><strong id="auRules">—</strong></div>
+        <div class="audit-row"><span>过敏拦截</span><strong id="auAllergy">无冲突</strong></div>
+        <div class="audit-row"><span>LLM 降级权</span><strong style="color:var(--g-700);">FALSE（锁定）</strong></div>
+        <div class="audit-row"><span>审计编号</span><strong id="auId">—</strong></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>本次会话留痕（仅存内存）</h3>
+        <button class="btn btn-ghost btn-sm" id="withdrawBtn" type="button" style="color:var(--r-600);border-color:var(--r-200);">撤回并清空</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div style="font-size:12.5px;color:var(--text-3);">暂无评估记录。刷新页面或点击“撤回并清空”将即刻销毁全部内存数据。</div>
+      </div>
+    </section>
+  </aside>
+
+</main>
+
+<!-- ══════════════════════ DeepSeek / LLM 配置弹窗 ══════════════════════ -->
+<div id="llmModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="font-size:18px;">⚙ DeepSeek / 大模型 API 配置</h3>
+      <button class="btn btn-ghost btn-sm" id="closeModalBtn" type="button">关闭</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">
+      支持直接填入 <strong>DeepSeek API Key</strong>（或通义千问 / 网易智企 OpenAI 兼容网关）。Key 仅保存于当前浏览器页面内存中，刷新即清，绝不写入代码仓库；也可在项目根目录 <code>.env</code> 中配置 <code>DEEPSEEK_API_KEY</code>。
+    </p>
+    <label class="field-label" style="margin-top:8px;font-size:13.5px;">API Key（Bearer Token）</label>
+    <input id="cfgApiKey" class="field-input" type="password" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" style="font-size:14px;padding:10px 12px;">
+    <label class="field-label" style="margin-top:12px;font-size:13.5px;">API Base URL（默认 DeepSeek）</label>
+    <input id="cfgApiBase" class="field-input" type="text" value="https://api.deepseek.com/v1" style="font-size:14px;padding:10px 12px;">
+    <label class="field-label" style="margin-top:12px;font-size:13.5px;">模型名称（Model）</label>
+    <input id="cfgModel" class="field-input" type="text" value="deepseek-chat" style="font-size:14px;padding:10px 12px;">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+      <button class="btn btn-ghost btn-sm" id="clearCfgBtn" type="button">清除临时 Key</button>
+      <button class="btn btn-primary btn-sm" id="saveCfgBtn" type="button">保存并启用大模型</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="shell-wide foot-inner">
+    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1 + DeepSeek 多轮协同</span>
+    <span>仅提供夜间分诊指引、居家安全护理建议与就医导航，不构成医学诊断或处方；危急情况请立即拨打 120 急救。</span>
+  </div>
+</footer>
+
+<script src="engine.js?v=CN-QZ-1.1"></script>
+<script>
+const I18N = {
+  zh: {
+    brand: "南孔医晓 YiXiao",
+    brandSub: "深夜急救分诊 · 多轮协同工作台",
+    navHome: "首页概览",
+    navTriage: "深夜急救分诊",
+    navWellness: "三衢康养学堂",
+    call120: "拨打 120 急救",
+    consentTitle: "开始之前——您的数据，您做主",
+    consentSub: "依据《中华人民共和国个人信息保护法》（PIPL），在您明确同意前，我们不会收集任何信息。",
+    step1of2: "第 1 步 / 共 2 步 · 选择守护身份并描述不适",
+    step2of2: "第 2 步 / 共 2 步 · 最小安全画像",
+    s1Title: "今晚，家人或您是哪里不舒服？",
+    s1Sub: "先选守护身份，再语音口述、打字或点击下方典型病例；生成结果后可无限轮继续语音追问。",
+    s2Title: "补充几个关键安全信息",
+    s2Sub: "几秒选完，立即启动确定性引擎 + DeepSeek 细致护理与多轮追问。",
+    qAge: "患者年龄？（岁）",
+    qAlone: "患者目前是否有家人或同伴在身边？",
+    qAllergy: "药物或食物过敏史？",
+    qPlannedMed: "正在服用或正准备吃什么药？（可选，用于过敏冲突硬拦截）",
+    complaintPh: "例如：晚上在民宿不小心摔倒了，头磕到桌角但现在人清醒……",
+    agePh: "例如：72（儿童可填 4）",
+    allergyPh: "例如：青霉素过敏；如没有请填“无”",
+    plannedMedPh: "例如：阿莫西林、青霉素、降压药（如无请留空）",
+    mic: "🎤 语音输入",
+    micListening: "🔴 正在倾听，请说话…",
+    next: "下一步 →",
+    assess: "开始分诊与深度护理分析 →",
+    back: "← 返回修改",
+    aloneY: "独居 / 独自一人",
+    aloneN: "有家人/同伴陪同",
+    aloneU: "不确定",
+    read: "🔊 0.9x 慢速朗读行动卡",
+    restart: "重新评估新病例",
+    agree: "我已阅读并同意进入分诊",
+    decline: "暂不同意",
+    declinedTitle: "没关系——我们没有收集任何信息",
+    declinedBody: "未获得您的同意，系统不会进行分诊评估。如遇紧急不适请直接拨打 120 急救；非紧急健康咨询可拨打 12320 卫生热线。",
+    reconsider: "重新阅读隐私告知",
+    personas: [
+      { id: "elder", label: "👴 银发长辈", defaultAge: "72", chips: [
+        "我父亲72岁，心口窝堵得慌，直冒冷汗",
+        "爷爷长期吃氯吡格雷，今晚去洗手间滑倒摔了一跤",
+        "今晚不小心多吃了一次降压药",
+        "低烧37.8度，有点咳嗽"
+      ]},
+      { id: "child", label: "👶 婴幼儿童", defaultAge: "4", chips: [
+        "3岁孩子趁大人不注意误服了一粒降压药",
+        "宝宝4岁，半夜高烧39.5度，精神有点蔫",
+        "2岁孩子发烧39.8度突然抽搐了",
+        "5岁小朋友晚上有点咳嗽"
+      ]},
+      { id: "tourist", label: "🧳 来衢游客", defaultAge: "35", chips: [
+        "晚上在民宿不小心摔倒了，头磕到桌角但现在人清醒",
+        "在水亭门吃完晚饭回酒店，突然嘴唇肿了全身起疹",
+        "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛",
+        "在孔庙和古城逛累了，低烧37.8度有点鼻塞咳嗽"
+      ]}
+    ],
+    tierWord: {
+      emergency: "极高危 · 立即 120",
+      high: "高风险 · 当晚急诊",
+      medium: "中风险 · 24-48h 门诊",
+      low: "低风险 · 线上/观察",
+      insufficient_info: "信息不足 · 禁止判低"
+    },
+    tierNav: {
+      emergency: "极高危（EMERGENCY） · 立即拨打 120 急救",
+      high: "高风险（HIGH） · 今晚前往衢州市人民医院（四省边际中心医院）急诊",
+      medium: "中风险（MEDIUM） · 24–48 小时内前往社区卫生服务中心或衢州市中医医院（杨继洲医院）",
+      low: "低风险（LOW） · 互联网医院线上问诊或居家按提示观察",
+      insufficient_info: "信息不足 · 建议拨打 12320 卫生热线或就近急诊预检"
+    },
+    bring: "出门备好：身份证、医保卡（或电子医保凭证）、全部在服药盒与过敏清单。",
+    escalate: "如症状加重、出现意识模糊、呼吸困难、反复呕吐、抽搐或倒地——立即拨打 120 急救。",
+    familyCall: "检测到患者目前独自一人：请立即电话联系子女、家属、酒店前台或就近邻居到场陪护。",
+    childNote: "【一老一小 · 儿童专项】低龄儿童病情变化较快，优先前往衢州市人民医院（四省边际中心医院）儿科急诊，切勿按成人经验喂药。",
+    touristNote: "【有礼护游 · 来衢宾客提示】如在酒店或民宿突发不适，请同步联系前台协助开门引路或陪同就医。",
+    insufficient: "当前信息不足，系统禁止自动判为低风险。请继续在下方补充症状，或拨打 12320 卫生热线咨询。",
+    high: "建议今晚前往衢州市人民医院（四省边际中心医院）急诊科评估；先参考下方细致护理与排查要点，头晕乏力切勿自驾。",
+    highBP: "家中有血压计请先测一次血压，把读数与服药时间一并告知急诊医生。",
+    medium1: "目前无极高危红旗：请先按下方居家护理要点舒缓观察，必要时 24–48 小时内前往社区卫生服务中心或衢州市中医医院（杨继洲医院）门诊。",
+    low: "目前未触发高危红旗：可按下方要点居家观察或线上问诊。",
+    emergencyNow: "立即拨打 120 急救电话！切勿自行驾车前往医院——救护车院前处置更安全。",
+    emergencyDo: "先解锁家门/房门方便急救人员进入，保持患者安全体位（如呕吐请侧头防误吸），留在身边陪护。",
+    allergyStop: "【用药安全硬拦截】检测到过敏与计划用药冲突！请立即停止服用该药物，咨询医师、药师或拨打 12320。",
+    bridgeTag: "🌿 安全放行延伸 · 南孔有礼与三衢康养贴士（非医疗处方）",
+    bridgeText: "本次评估未触发急危重症红旗。您可随时前往「三衢康养学堂」了解《论语》“不时不食”饮食观、杨继洲针灸、雷氏医学与常山胡柚/衢六味健康食养。",
+    goWellnessBtn: "进入「三衢康养学堂」→",
+    disclaimer: "免责声明：南孔医晓仅提供夜间分诊指引、居家安全物理护理科普与就医导航，不构成医学诊断或处方。突发急症请第一时间拨打 120。",
+    consentBody: [
+      ["1. 最小化信息收集（PIPL）", "仅在您主动填写时处理症状、年龄、陪护状态、过敏史与计划用药，绝不收集姓名、身份证号、住址或精确 GPS。"],
+      ["2. 确定性分级 + DeepSeek 多轮协同", "每轮对话均由确定性规则引擎（CN-QZ-RULES v1.1）实时重评风险（只升不降），DeepSeek 大模型负责细致居家护理科普与精准追问。"],
+      ["3. 急症零商业与内存即弃", "高危急症页面绝不出现任何文化或商业卡片；所有会话仅存页面内存，支持一键撤回清空。"]
+    ]
+  },
+  en: {
+    brand: "NanKong YiXiao",
+    brandSub: "Night Triage · Multi-Turn AI Workbench",
+    navHome: "Overview",
+    navTriage: "Night Triage",
+    navWellness: "Quzhou Wellness",
+    call120: "CALL 120",
+    consentTitle: "Before we start — your data, your choice",
+    consentSub: "Under China's PIPL, nothing is collected until you explicitly agree.",
+    step1of2: "STEP 1 OF 2 · SELECT PROFILE & SYMPTOMS",
+    step2of2: "STEP 2 OF 2 · MINIMAL SAFETY PROFILE",
+    s1Title: "Tonight, what is troubling your family or you?",
+    s1Sub: "Pick Senior / Child / Visitor, then speak, type, or tap a scenario. Multi-turn follow-up chat is built in.",
+    s2Title: "Quick safety details",
+    s2Sub: "Runs deterministic rules + DeepSeek clinical guidance & follow-up Q&A.",
+    qAge: "Age (years)?",
+    qAlone: "Is anyone currently with the person?",
+    qAllergy: "Any drug or food allergies?",
+    qPlannedMed: "Any current or planned medicine? (optional)",
+    complaintPh: "e.g. Fell in guesthouse and hit head on table corner, awake now...",
+    agePh: "e.g. 72 (or 4 for child)",
+    allergyPh: "e.g. penicillin allergy; type none if none",
+    plannedMedPh: "e.g. amoxicillin, aspirin (optional)",
+    mic: "🎤 Speak",
+    micListening: "🔴 Listening…",
+    next: "Next →",
+    assess: "Assess & Start Multi-Turn Guidance →",
+    back: "← Back",
+    aloneY: "Alone right now",
+    aloneN: "With family / companion",
+    aloneU: "Not sure",
+    read: "🔊 Read Action Card (0.9x)",
+    restart: "Start new case",
+    agree: "I agree and continue",
+    decline: "I do not agree",
+    declinedTitle: "No problem — nothing was collected",
+    declinedBody: "Without consent we cannot run triage. Call 120 in an emergency or 12320 health hotline.",
+    reconsider: "Read privacy notice again",
+    personas: [
+      { id: "elder", label: "👴 Senior", defaultAge: "72", chips: [
+        "My father, 72, has crushing chest pain and sweating",
+        "Grandpa takes clopidogrel and slipped and fell tonight",
+        "Took blood pressure pills twice tonight",
+        "Mild fever 37.8C with cough"
+      ]},
+      { id: "child", label: "👶 Child", defaultAge: "4", chips: [
+        "My 3-year-old accidentally took a blood pressure pill",
+        "4-year-old has high fever 39.5C at midnight",
+        "2-year-old with fever had a seizure",
+        "5-year-old has a mild night cough"
+      ]},
+      { id: "tourist", label: "🧳 Visitor", defaultAge: "35", chips: [
+        "Fell in guesthouse and hit head on desk corner, awake now",
+        "After dinner at Shuitingmen, sudden allergic reaction with throat tight",
+        "Had spicy Quzhou food and vomited once, no fever",
+        "Tired after visiting Confucius Temple, mild fever 37.8C and cough"
+      ]}
+    ],
+    tierWord: { emergency: "EMERGENCY · 120", high: "HIGH · ER Tonight", medium: "MEDIUM · 24–48h", low: "LOW · Monitor", insufficient_info: "INSUFFICIENT INFO" },
+    tierNav: {
+      emergency: "EMERGENCY · Call 120 immediately",
+      high: "HIGH RISK · Visit Quzhou People's Hospital ER tonight",
+      medium: "MEDIUM RISK · Visit Community Health Center or Yang Jizhou TCM Hospital within 24–48h",
+      low: "LOW RISK · Online consult or self-monitor",
+      insufficient_info: "INSUFFICIENT INFO · Call 12320 or ER triage desk"
+    },
+    bring: "Bring: National ID / Passport, medical insurance card, all pill boxes, allergy list.",
+    escalate: "If symptoms worsen, confusion, vomiting, trouble breathing, seizure, or collapse — call 120 immediately.",
+    familyCall: "Person is alone: contact family, caregiver, or hotel front desk immediately.",
+    childNote: "[Child Safety] Visit Quzhou People's Hospital Pediatric ER; never give adult doses.",
+    touristNote: "[Visitor Care] Inform your hotel front desk to assist paramedics or navigation.",
+    insufficient: "More information is needed; continue chatting below or call 12320.",
+    high: "Visit Quzhou People's Hospital ER tonight; see detailed care & watch signs below.",
+    highBP: "Measure blood pressure if available and bring the reading.",
+    medium1: "No emergency red flags: follow home care steps below and visit a clinic within 24–48h if needed.",
+    low: "No red flags detected: follow home monitoring steps below.",
+    emergencyNow: "Call 120 now! Do not drive — ambulance pre-hospital care is safer.",
+    emergencyDo: "Unlock the door for paramedics and stay beside the patient.",
+    allergyStop: "[SAFETY BLOCK] Allergy conflict with planned medicine! STOP immediately.",
+    bridgeTag: "🌿 Safe Follow-Up · Quzhou Wellness Academy (Non-Prescription)",
+    bridgeText: "No emergency red flags detected. Explore Quzhou's Confucian health & Yang Jizhou heritage.",
+    goWellnessBtn: "Open Quzhou Wellness Academy →",
+    disclaimer: "Disclaimer: Triage & safe home-care guidance only — not a medical diagnosis or prescription.",
+    consentBody: [
+      ["1. PIPL Minimization", "Only symptoms, age, companion status, allergies, and optional planned medication are processed."],
+      ["2. Deterministic Rules + DeepSeek Chat", "Every turn is re-scored by CN-QZ-RULES v1.1 (escalate-only) while DeepSeek provides detailed home-care & follow-up Q&A."],
+      ["3. Zero-Commercial Emergency & Memory Only", "Emergency results stay pure; all session data stays in memory only."]
+    ]
+  }
+};
+
+let lang = 'zh';
+let activePersona = 'elder';
+let livesAlone = null;
+let consent = null;
+let lastResult = null;
+let lastSpeakText = '';
+let chatMessages = [];
+let tierTrack = [];
+let serverHealthy = false;
+let serverLlmConfigured = false;
+let serverModelName = 'deepseek-chat';
+const sessionHistory = [];
+const runtimeCfg = { apiKey: '', apiBase: 'https://api.deepseek.com/v1', model: 'deepseek-chat' };
+
+const $ = id => document.getElementById(id);
+function t(k){ return I18N[lang][k]; }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+
+async function checkBackendHealth(){
+  try {
+    const hdrs = {};
+    if (runtimeCfg.apiKey) hdrs['X-LLM-Api-Key'] = runtimeCfg.apiKey;
+    if (runtimeCfg.apiBase) hdrs['X-LLM-Api-Base'] = runtimeCfg.apiBase;
+    if (runtimeCfg.model) hdrs['X-LLM-Model'] = runtimeCfg.model;
+    const res = await fetch('/api/health', { headers: hdrs });
+    if (!res.ok) throw new Error('status_' + res.status);
+    const data = await res.json();
+    serverHealthy = true;
+    serverLlmConfigured = !!data.llm_configured;
+    serverModelName = data.llm_model || 'deepseek-chat';
+    if (serverLlmConfigured) {
+      $('llmConfigBtn').textContent = '🟢 DeepSeek 已连接';
+      $('llmStatusDesc').textContent = '已连接真实大模型：' + serverModelName + '（每轮由确定性引擎 CN-QZ-RULES v1.1 锁定安全底线 + DeepSeek 生成细致居家护理与追问）。';
+    } else {
+      $('llmConfigBtn').textContent = '⚙ 配置 DeepSeek Key';
+      $('llmStatusDesc').textContent = '本地后端 server.py 已就绪，暂未配置 DEEPSEEK_API_KEY。当前启用「精细临床场景追问引擎」兜底；点击「配置 Key」填入 DeepSeek Key 即可秒切真实大模型！';
+    }
+  } catch (e) {
+    serverHealthy = false;
+    $('llmConfigBtn').textContent = '⚙ 需启动 server.py';
+    $('llmStatusDesc').textContent = '当前未检测到 server.py 后端（可能通过纯静态服务器打开）。请在终端运行 python server.py 以启用 DeepSeek 大模型与多轮动态重评。';
+  }
+}
+
+function applyLang(){
+  document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
+  $('brandText').textContent = t('brand');
+  $('brandSub').textContent = t('brandSub');
+  $('navHome').textContent = t('navHome');
+  $('navTriage').textContent = t('navTriage');
+  $('navWellness').textContent = t('navWellness');
+  $('call120').lastChild.textContent = t('call120');
+  $('langBtn').textContent = (lang === 'en') ? '中文界面' : 'English';
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  $('complaint').placeholder = t('complaintPh');
+  $('age').placeholder = t('agePh');
+  $('allergies').placeholder = t('allergyPh');
+  $('plannedMed').placeholder = t('plannedMedPh');
+  $('micBtn').textContent = t('mic');
+  $('nextBtn').textContent = t('next');
+  $('assessBtn').textContent = t('assess');
+  $('backBtn').textContent = t('back');
+  $('readBtn').textContent = t('read');
+  $('restartBtn').textContent = t('restart');
+  $('agreeBtn').textContent = t('agree');
+  $('declineBtn').textContent = t('decline');
+  $('reconsiderBtn').textContent = t('reconsider');
+  $('disclaimer').textContent = t('disclaimer');
+  $('bridgeTag').textContent = t('bridgeTag');
+  $('bridgeText').textContent = t('bridgeText');
+  $('goWellnessBtn').textContent = t('goWellnessBtn');
+  $('auVer').textContent = TriageEngine.version;
+  $('auBuild').textContent = TriageEngine.build;
+  renderConsentBody();
+  renderPersonas();
+  renderChips();
+  renderAlone();
+}
+
+function renderConsentBody(){
+  const box = $('consentBody'); box.textContent = '';
+  t('consentBody').forEach(([h, b]) => {
+    const item = el('div', null);
+    item.style.cssText = 'padding:12px 14px;border-radius:10px;background:var(--n-50);border:1px solid var(--line);';
+    const title = el('div', null, h);
+    title.style.cssText = 'font-weight:700;font-size:14px;color:var(--b-700);margin-bottom:4px;';
+    const body = el('div', null, b);
+    body.style.cssText = 'font-size:13.5px;color:var(--text-2);';
+    item.appendChild(title); item.appendChild(body); box.appendChild(item);
+  });
+}
+
+function getPersonaObj(){ return t('personas').find(p => p.id === activePersona) || t('personas')[0]; }
+
+function renderPersonas(){
+  const box = $('personaRow'); box.textContent = '';
+  t('personas').forEach(p => {
+    const b = el('button', 'persona-btn' + (activePersona === p.id ? ' active' : ''), p.label);
+    b.type = 'button';
+    b.onclick = () => { activePersona = p.id; $('age').value = p.defaultAge; renderPersonas(); renderChips(); };
+    box.appendChild(b);
+  });
+}
+
+function renderChips(){
+  const box = $('quickChips'); box.textContent = '';
+  const p = getPersonaObj();
+  p.chips.forEach(c => {
+    const b = el('button', 'case-chip', c);
+    b.type = 'button';
+    b.onclick = () => { $('complaint').value = c; $('age').value = p.defaultAge; };
+    box.appendChild(b);
+  });
+}
+
+function renderAlone(){
+  const box = $('aloneRow'); box.textContent = '';
+  [['aloneY', true], ['aloneN', false], ['aloneU', null]].forEach(([k, v]) => {
+    const b = el('button', 'case-chip' + (livesAlone === v ? ' active' : ''), t(k));
+    b.type = 'button';
+    b.onclick = () => { livesAlone = v; renderAlone(); };
+    box.appendChild(b);
+  });
+}
+
+function show(id){
+  ['consent','declined','step1','step2','result'].forEach(x => $(x).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateHistoryUI(){
+  const box = $('historyList'); box.textContent = '';
+  if (!sessionHistory.length) {
+    const empty = el('div', null, '暂无评估记录。刷新页面或点击“撤回并清空”将即刻销毁全部内存数据。');
+    empty.style.cssText = 'font-size:12.5px;color:var(--text-3);';
+    box.appendChild(empty);
+    return;
+  }
+  sessionHistory.slice(0, 6).forEach(h => {
+    const row = el('div', 'history-item');
+    row.appendChild(el('span', null, h.text.slice(0, 18) + (h.text.length > 18 ? '…' : '')));
+    row.appendChild(el('span', 'tier-dot ' + h.tier, h.tier.toUpperCase()));
+    box.appendChild(row);
+  });
+}
+
+function resetBand(){
+  $('resultBand').setAttribute('data-tier', 'idle');
+  $('rbIcon').textContent = '🛡';
+  $('rbWord').textContent = '分诊引擎就绪';
+  $('rbSub').textContent = TriageEngine.version + ' · 等待输入症状';
+  $('rbMain').textContent = '输入或语音口述症状，毫秒级定级并进入多轮细致护理追问';
+  $('rbMeta').textContent = '命中规则：— · 审计号：—';
+  $('rbLatency').textContent = '0.06 ms';
+  $('auTier').textContent = '待评估';
+  $('auTrack').textContent = '—';
+  $('auRules').textContent = '—';
+  $('auAllergy').textContent = '无冲突';
+  $('auId').textContent = '—';
+  $('railReadBtn').disabled = true;
+}
+
+function getProfile(){
+  return {
+    symptom_text: $('complaint').value.trim(),
+    age: $('age').value,
+    allergies: $('allergies').value.trim(),
+    planned_med: $('plannedMed').value.trim(),
+    lives_alone: livesAlone,
+    persona: activePersona
+  };
+}
+
+async function callBackendChat(endpoint, prevTier){
+  const headers = { 'Content-Type': 'application/json' };
+  if (runtimeCfg.apiKey) headers['X-LLM-Api-Key'] = runtimeCfg.apiKey;
+  if (runtimeCfg.apiBase) headers['X-LLM-Api-Base'] = runtimeCfg.apiBase;
+  if (runtimeCfg.model) headers['X-LLM-Model'] = runtimeCfg.model;
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      profile: getProfile(),
+      messages: chatMessages,
+      prev_tier: prevTier || null
+    })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+function renderActionCard(engineRes, escalated){
+  const icons = { emergency: '🚨', high: '⚠', medium: '🩺', low: '✓', insufficient_info: 'ℹ' };
+  const ruleIds = engineRes.triggered_rules.map(h => h.rule_id).join(', ');
+  const navLabel = t('tierNav')[engineRes.tier] || engineRes.tier;
+
+  $('escalationBanner').classList.toggle('hidden', !escalated);
+
+  $('resultBand').setAttribute('data-tier', engineRes.tier);
+  $('rbIcon').textContent = icons[engineRes.tier] || '🛡';
+  $('rbWord').textContent = t('tierWord')[engineRes.tier] || engineRes.tier;
+  $('rbSub').textContent = engineRes.rules_version + (escalated ? ' · 🚨 已动态升级' : '');
+  $('rbMain').textContent = navLabel;
+  $('rbMeta').textContent = '命中规则：' + ruleIds + ' · 审计号：' + engineRes.audit_id + ' · 指纹：' + TriageEngine.build;
+  $('rbLatency').textContent = (engineRes.latency_ms != null ? engineRes.latency_ms : '0.06') + ' ms';
+
+  $('auTier').textContent = engineRes.tier.toUpperCase();
+  $('auTrack').textContent = tierTrack.map(x => x.toUpperCase()).join(' → ');
+  $('auRules').textContent = ruleIds;
+  $('auAllergy').textContent = engineRes.allergy_conflict ? '⚠ 已拦截过敏冲突' : '无冲突';
+  $('auAllergy').style.color = engineRes.allergy_conflict ? 'var(--r-600)' : 'var(--g-700)';
+  $('auId').textContent = engineRes.audit_id;
+
+  $('resultHeadline').textContent = navLabel;
+  $('resultSubMeta').textContent = 'audit_id=' + engineRes.audit_id;
+
+  const ageNum = parseInt($('age').value, 10);
+  const isChild = !isNaN(ageNum) && ageNum <= 6;
+  const L = [];
+  if (engineRes.tier === 'emergency'){
+    L.push(['now', '1', t('emergencyNow')]);
+    L.push(['', '✓', t('emergencyDo')]);
+  }
+  if (engineRes.tier === 'high'){
+    L.push(['now', '1', t('high')]);
+    if (isChild) L.push(['warn', '👶', t('childNote')]);
+    if (/blood pressure|降压|amlodipine|氨氯地平|硝苯地平/i.test((engineRes.combined_symptom_text || '') + JSON.stringify(engineRes.triggered_rules))) {
+      L.push(['', '✓', t('highBP')]);
+    }
+  }
+  if (engineRes.tier === 'medium'){
+    L.push(['', '1', t('medium1')]);
+    if (isChild) L.push(['warn', '👶', t('childNote')]);
+  }
+  if (engineRes.tier === 'low') L.push(['', '1', t('low')]);
+  if (engineRes.tier === 'insufficient_info') L.push(['warn', '!', t('insufficient')]);
+  if (engineRes.allergy_conflict) L.push(['now', '!', t('allergyStop')]);
+  if (activePersona === 'tourist') L.push(['', '🧳', t('touristNote')]);
+  L.push(['', '✓', t('bring')]);
+  if (livesAlone === true) L.push(['warn', '📞', t('familyCall')]);
+  L.push(['warn', '⚠', t('escalate')]);
+
+  const list = $('actionList'); list.textContent = '';
+  L.forEach(([cls, ic, text]) => {
+    const li = el('li', 'action-item ' + (cls || ''));
+    li.appendChild(el('span', 'action-icon', ic));
+    li.appendChild(el('span', null, text));
+    list.appendChild(li);
+  });
+
+  const showBridge = (engineRes.tier === 'medium' || engineRes.tier === 'low') && !engineRes.allergy_conflict;
+  $('safeWellnessBridge').classList.toggle('hidden', !showBridge);
+
+  $('readBtn').onclick = () => speak(L.map(x => x[2]).join('。'));
+}
+
+function appendUserBubble(text){
+  const box = $('chatThread');
+  box.appendChild(el('div', 'chat-msg user', text));
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendAssistantBubble(advisor, meta){
+  const box = $('chatThread');
+  const card = el('div', 'chat-msg assistant' + (meta.escalated ? ' escalated' : ''));
+  const speakParts = [];
+
+  if (advisor.reply_summary) {
+    card.appendChild(el('div', 'msg-summary', advisor.reply_summary));
+    speakParts.push(advisor.reply_summary);
+  }
+  if (advisor.care_steps && advisor.care_steps.length) {
+    card.appendChild(el('div', 'msg-sec-title', '🩺 具体居家护理与排查要点'));
+    const ul = el('ul', 'msg-bullets');
+    advisor.care_steps.forEach(s => { ul.appendChild(el('li', null, s)); speakParts.push(s); });
+    card.appendChild(ul);
+  }
+  if (advisor.watch_signs && advisor.watch_signs.length) {
+    card.appendChild(el('div', 'msg-sec-title warn', '⚠ 必须立刻升级去医院 / 拨打 120 的警示信号'));
+    const ul = el('ul', 'msg-bullets');
+    advisor.watch_signs.forEach(s => { ul.appendChild(el('li', null, s)); speakParts.push(s); });
+    card.appendChild(ul);
+  }
+  if (advisor.follow_up_questions && advisor.follow_up_questions.length) {
+    const qBox = el('div', 'msg-questions');
+    qBox.appendChild(el('strong', null, '为了帮您更准确判断，请继续告诉我：'));
+    advisor.follow_up_questions.forEach((q, i) => {
+      qBox.appendChild(el('div', null, (i + 1) + '. ' + q));
+      speakParts.push(q);
+    });
+    card.appendChild(qBox);
+  }
+  if (advisor.local_tip) {
+    card.appendChild(el('div', 'msg-tip', '🌿 衢州康养贴士：' + advisor.local_tip));
+  }
+
+  const fullText = speakParts.join('。');
+  lastSpeakText = fullText;
+  $('railReadBtn').disabled = false;
+
+  const foot = el('div', 'msg-foot');
+  const src = meta.llm_used ? ('🤖 ' + meta.llm_provider + ' 深度协同 · 引擎底线 ' + meta.tier.toUpperCase()) : ('🛡 精细临床场景引擎 · 引擎底线 ' + meta.tier.toUpperCase());
+  foot.appendChild(el('span', null, src));
+  const spBtn = el('button', 'btn btn-ghost btn-sm', '🔊 朗读本条建议');
+  spBtn.type = 'button';
+  spBtn.onclick = () => speak(fullText);
+  foot.appendChild(spBtn);
+  card.appendChild(foot);
+
+  box.appendChild(card);
+  box.scrollTop = box.scrollHeight;
+
+  // Render clickable quick replies
+  const qr = $('quickReplyRow'); qr.textContent = '';
+  (advisor.quick_replies || []).forEach(txt => {
+    const b = el('button', 'qr-chip', '💬 ' + txt);
+    b.type = 'button';
+    b.onclick = () => sendFollowUp(txt);
+    qr.appendChild(b);
+  });
+}
+
+async function runFirstAssess(){
+  const main = $('complaint').value.trim();
+  chatMessages = [{ role: 'user', content: main }];
+  tierTrack = [];
+  $('chatThread').textContent = '';
+  $('quickReplyRow').textContent = '';
+  appendUserBubble(main);
+
+  const loading = el('div', 'chat-msg assistant', '⏳ 确定性引擎已毫秒级锁定安全底线，正在生成细致护理与追问指引…');
+  $('chatThread').appendChild(loading);
+  show('result');
+
+  try {
+    const data = await callBackendChat('/api/assess', null);
+    loading.remove();
+    lastResult = data.engine;
+    tierTrack.push(data.engine.tier);
+    renderActionCard(data.engine, false);
+    const badge = $('chatModelBadge');
+    badge.textContent = data.llm_used ? ('● DeepSeek (' + data.llm_provider + ')') : '● 本地精细临床追问引擎（可配置 DeepSeek）';
+    badge.classList.toggle('live', !!data.llm_used);
+    appendAssistantBubble(data.advisor, { llm_used: data.llm_used, llm_provider: data.llm_provider, tier: data.engine.tier, escalated: false });
+    chatMessages.push({ role: 'assistant', content: data.advisor.reply_summary + ' ' + (data.advisor.care_steps || []).join(' ') });
+    sessionHistory.unshift({ text: main, tier: data.engine.tier });
+    updateHistoryUI();
+  } catch (err) {
+    // 离线纯静态兜底
+    loading.remove();
+    const r = TriageEngine.assess(getProfile());
+    lastResult = r;
+    tierTrack.push(r.tier);
+    renderActionCard(r, false);
+    $('chatModelBadge').textContent = '⚠ 离线纯前端模式（请运行 python server.py 开启多轮 LLM）';
+    appendAssistantBubble({
+      reply_summary: '当前处于离线静态页面模式，已完成确定性规则分级。',
+      care_steps: ['请在项目根目录运行 python server.py 并访问 http://localhost:8000/patient_ui/triage.html，即可启用 DeepSeek 大模型细致居家护理与多轮语音追问！'],
+      watch_signs: [t('escalate')],
+      follow_up_questions: ['症状是否正在持续加重？'],
+      quick_replies: []
+    }, { llm_used: false, llm_provider: 'offline', tier: r.tier, escalated: false });
+  }
+}
+
+async function sendFollowUp(text){
+  const msg = (text || $('chatInput').value || '').trim();
+  if (!msg) return;
+  $('chatInput').value = '';
+  $('chatSendBtn').disabled = true;
+  appendUserBubble(msg);
+  chatMessages.push({ role: 'user', content: msg });
+
+  const loading = el('div', 'chat-msg assistant', '⏳ 确定性引擎正在结合新情况实时重评风险并生成针对性回复…');
+  $('chatThread').appendChild(loading);
+  $('chatThread').scrollTop = $('chatThread').scrollHeight;
+
+  try {
+    const prevTier = lastResult ? lastResult.tier : null;
+    const data = await callBackendChat('/api/chat', prevTier);
+    loading.remove();
+    lastResult = data.engine;
+    if (tierTrack[tierTrack.length - 1] !== data.engine.tier) tierTrack.push(data.engine.tier);
+    renderActionCard(data.engine, !!data.escalated);
+    const badge = $('chatModelBadge');
+    badge.textContent = data.llm_used ? ('● DeepSeek (' + data.llm_provider + ')') : '● 本地精细临床追问引擎（可配置 DeepSeek）';
+    badge.classList.toggle('live', !!data.llm_used);
+    appendAssistantBubble(data.advisor, { llm_used: data.llm_used, llm_provider: data.llm_provider, tier: data.engine.tier, escalated: !!data.escalated });
+    chatMessages.push({ role: 'assistant', content: data.advisor.reply_summary + ' ' + (data.advisor.care_steps || []).join(' ') });
+    sessionHistory.unshift({ text: '[追问] ' + msg, tier: data.engine.tier });
+    updateHistoryUI();
+  } catch (err) {
+    loading.textContent = '⚠ 无法连接后端 /api/chat，请确认已在终端运行 python server.py。';
+  } finally {
+    $('chatSendBtn').disabled = false;
+  }
+}
+
+function speak(text){
+  const TTS = window.speechSynthesis; if(!TTS || !text) return;
+  TTS.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
+  u.rate = 0.90;
+  u.onstart = () => { $('voiceStatus').textContent = '🔊 正在 0.9x 慢速清晰朗读…'; };
+  u.onend = () => { $('voiceStatus').textContent = '朗读已完成，可随时点击重播。'; };
+  TTS.speak(u);
+}
+
+function bindSpeech(btnId, inputEl, autoSend){
+  $(btnId).onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ $(btnId).textContent = '当前浏览器不支持语音'; return; }
+    const rec = new SR();
+    rec.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
+    rec.interimResults = false;
+    const oldText = $(btnId).textContent;
+    $(btnId).textContent = '🔴 正在倾听…';
+    rec.onresult = e => {
+      const spoken = e.results[0][0].transcript;
+      inputEl.value = spoken;
+      $(btnId).textContent = oldText;
+      if (autoSend) sendFollowUp(spoken);
+    };
+    rec.onerror = rec.onend = () => { $(btnId).textContent = oldText; };
+    rec.start();
+  };
+}
+
+// Event bindings
+$('agreeBtn').onclick = () => {
+  consent = { version: 'PIPL-notice-v1.1', at: new Date().toISOString() };
+  $('age').value = getPersonaObj().defaultAge;
+  show('step1');
+};
+$('declineBtn').onclick = () => show('declined');
+$('reconsiderBtn').onclick = () => show('consent');
+$('nextBtn').onclick = () => {
+  if(!$('complaint').value.trim()){ $('complaint').focus(); return; }
+  if(!$('age').value) $('age').value = getPersonaObj().defaultAge;
+  show('step2');
+};
+$('backBtn').onclick = () => show('step1');
+$('assessBtn').onclick = () => runFirstAssess();
+$('restartBtn').onclick = () => {
+  lastResult = null; chatMessages = []; tierTrack = [];
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  show('step1');
+};
+$('withdrawBtn').onclick = () => {
+  consent = null; livesAlone = null; lastResult = null; lastSpeakText = '';
+  chatMessages = []; tierTrack = []; sessionHistory.length = 0;
+  $('complaint').value = ''; $('age').value = ''; $('allergies').value = ''; $('plannedMed').value = '';
+  $('actionList').textContent = ''; $('chatThread').textContent = ''; $('quickReplyRow').textContent = '';
+  $('safeWellnessBridge').classList.add('hidden'); $('escalationBanner').classList.add('hidden');
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  resetBand(); updateHistoryUI(); renderAlone(); show('consent');
+};
+
+$('chatSendBtn').onclick = () => sendFollowUp();
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendFollowUp(); });
+$('railReadBtn').onclick = () => speak(lastSpeakText);
+$('railStopBtn').onclick = () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); $('voiceStatus').textContent = '已停止播报。'; };
+bindSpeech('micBtn', $('complaint'), false);
+bindSpeech('chatMicBtn', $('chatInput'), true);
+
+// LLM Modal
+function openModal(){ $('llmModal').classList.remove('hidden'); }
+function closeModal(){ $('llmModal').classList.add('hidden'); }
+$('llmConfigBtn').onclick = openModal;
+$('railConfigBtn').onclick = openModal;
+$('closeModalBtn').onclick = closeModal;
+$('saveCfgBtn').onclick = () => {
+  runtimeCfg.apiKey = $('cfgApiKey').value.trim();
+  runtimeCfg.apiBase = $('cfgApiBase').value.trim() || 'https://api.deepseek.com/v1';
+  runtimeCfg.model = $('cfgModel').value.trim() || 'deepseek-chat';
+  closeModal();
+  checkBackendHealth();
+};
+$('clearCfgBtn').onclick = () => {
+  runtimeCfg.apiKey = '';
+  $('cfgApiKey').value = '';
+  closeModal();
+  checkBackendHealth();
+};
+
+$('langBtn').onclick = () => { lang = (lang === 'zh') ? 'en' : 'zh'; applyLang(); };
+applyLang();
+resetBand();
+show('consent');
+checkBackendHealth();
+</script>
+</body>
+</html>

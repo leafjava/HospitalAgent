@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8fafc">
+<title>三衢康养学堂 · 南孔医晓 YiXiao</title>
+<link rel="stylesheet" href="style.css?v=2.0">
+</head>
+<body>
+
+<header class="nav">
+  <div class="shell-wide nav-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
+          <path d="M9 12h6"/><path d="M12 9v6"/>
+        </svg>
+      </span>
+      南孔医晓 YiXiao
+      <span class="brand-sub">三衢康养学堂（日常非急症）</span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">首页概览</a>
+      <a href="triage.html">深夜急救分诊</a>
+      <a href="wellness.html" class="active">三衢康养学堂</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="triage.html" class="btn btn-primary btn-sm">进入急救分诊</a>
+      <a href="tel:120" class="btn-120-pill"><i class="pulse-dot"></i>拨打 120 急救</a>
+    </div>
+  </div>
+</header>
+
+<main class="shell" style="padding-top:28px;padding-bottom:64px;">
+
+  <header class="section-head" style="margin-bottom:20px;">
+    <span class="eyebrow warm">南孔仁心 · 三衢医脉 · 农文旅康养</span>
+    <h1 style="margin-top:10px;font-size:clamp(26px,3.2vw,38px);">三衢康养学堂 · 文化科普与健康食养</h1>
+    <p>承《论语》“老者安之、少者怀之、不时不食”之礼，传针圣杨继洲与雷氏医学之道，让银发康养与来衢文旅消费自然共生。</p>
+  </header>
+
+  <div class="notice-strip" style="margin-bottom:20px;">
+    <strong>安全边界声明：</strong>本栏目仅提供衢州中医药文化科普、家庭健康教育与本地康养导览，不替代执业医师诊断，不构成医疗处方。如遇胸痛、呼吸困难、儿童高热/误服或急性过敏等突发不适，请立即切换至
+    <a href="triage.html" style="color:var(--b-700);font-weight:700;text-decoration:underline;">深夜急救分诊</a>
+    或直接拨打 <strong>120</strong>。
+  </div>
+
+  <!-- 专题切换条 -->
+  <div class="persona-bar" id="topicTabs" style="margin-bottom:18px;"></div>
+
+  <!-- 专题主展示区 -->
+  <section class="panel" style="padding:26px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <div id="topicQuote" style="border-left:4px solid var(--w-500);padding:8px 14px;background:var(--w-50);border-radius:0 10px 10px 0;color:var(--w-700);font-weight:620;font-size:15px;flex:1;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-warm btn-sm" id="readTopicBtn" type="button">🔊 0.9x 慢速朗读本节</button>
+        <button class="btn btn-ghost btn-sm" id="stopTopicBtn" type="button">⏹ 停止朗读</button>
+      </div>
+    </div>
+
+    <div class="feat-grid" id="topicCards"></div>
+  </section>
+
+  <!-- 公益守护 -> 地方经济消费飞轮 -->
+  <section style="margin-top:32px;">
+    <header class="section-head" style="margin-bottom:18px;">
+      <span class="eyebrow good">地方经济闭环</span>
+      <h2 style="font-size:24px;">如何带动衢州银发经济与农文旅消费？</h2>
+      <p>零门槛的夜间健康安全感，成为酒店、景区与社区最高信赖度的康养入口。</p>
+    </header>
+
+    <div class="lanes">
+      <article class="lane lane--wellness">
+        <div class="lane-head">
+          <span class="lane-tag">消费转化路径</span>
+          <h3>四步文旅康养飞轮</h3>
+          <p>安全兜底获客 → 文化种草 → 线下体验 → 特产带回</p>
+        </div>
+        <ol class="lane-steps">
+          <li class="lane-step"><span class="n">01</span><h4>酒店 / 社区铺码</h4><p>水亭门、孔庙周边酒店民宿与社区康养驿站放置“南孔医晓守护码”，扫码即得夜间健康兜底。</p></li>
+          <li class="lane-step"><span class="n">02</span><h4>安心夜游与吃辣</h4><p>外地游客与银发团敢带老人小孩过夜、敢尝“三头一掌”鲜辣特色菜，显著提升留宿率。</p></li>
+          <li class="lane-step"><span class="n">03</span><h4>中医非遗体验</h4><p>非急症次日自然承接至衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆体验理疗与艾灸。</p></li>
+          <li class="lane-step"><span class="n">04</span><h4>特产药膳转化</h4><p>顺势科普并推荐常山胡柚“U系列”解腻饮品、“衢六味”药膳餐饮与本草民宿伴手礼。</p></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell foot-inner">
+    <span class="foot-brand">南孔医晓 YiXiao · 三衢康养学堂</span>
+    <span>立足衢州真实文化与地标产业：南孔家庙 · 杨继洲针灸（国家级非遗） · 衢州雷氏医学 · 常山胡柚与“衢六味”。</span>
+  </div>
+</footer>
+
+<script>
+const TOPICS = [
+  {
+    id: "nankong",
+    tab: "📜 南孔养生观 · 一老一小",
+    quote: "《论语·公冶长》：“老者安之，朋友信之，少者怀之。” ｜ 《论语·乡党》：“不时不食。”",
+    cards: [
+      {
+        icon: "📖", cls: "warn",
+        title: "打破医学知识壁垒 · 新时代“有教无类”",
+        body: "孔子兴办私学打破世家对知识的垄断；南孔医晓把晦涩的急救指南翻译成大白话与 0.9x 慢速语音，让银发长辈与年轻父母听得懂、用得上，实现家庭急救教育普惠。",
+        tag: "健康教育普惠 · 适老化语音", tagCls: "warm"
+      },
+      {
+        icon: "👴", cls: "good",
+        title: "“老者安之” · 银发防跌倒与夜间守则",
+        body: "起夜牢记“三个半分钟”（醒后躺半分钟、坐半分钟、床边垂腿半分钟）；卫生间铺防滑垫、床头常备清晰药盒；长期服抗凝/抗栓药（如华法林、氯吡格雷）者一旦跌倒务必当晚评估。",
+        tag: "银发经济 · 居家安全科普", tagCls: "good"
+      },
+      {
+        icon: "👶", cls: "",
+        title: "“少者怀之” · 儿童夜间发烧照护要点",
+        body: "优先观察孩子精神状态与呼吸频率，物理散热切忌酒精擦浴或捂汗；≤6 岁出现 ≥39℃ 高热、抽搐、精神萎靡或误服任何成人药物，立即走儿科急诊或 120 生命通道。",
+        tag: "一老一小 · 科学育儿科普", tagCls: ""
+      },
+      {
+        icon: "🧳", cls: "warn",
+        title: "“朋友信之” · 来衢游客安心夜游承诺",
+        body: "酒店与水亭门、孔庙周边民宿扫码即得夜间分级指引，让八方游客敢来衢州吃鲜辣、敢带老人孩子过夜，用生命安全感擦亮“南孔圣地·衢州有礼”金名片。",
+        tag: "有礼护游 · 酒店文旅入口", tagCls: "warm"
+      }
+    ]
+  },
+  {
+    id: "medicine",
+    tab: "🩺 三衢医脉 · 针圣与雷氏",
+    quote: "明代“针圣”杨继洲生于衢州，《针灸大成》泽被海内外；清代雷丰《时病论》开三衢时令养生先河。",
+    cards: [
+      {
+        icon: "🪡", cls: "good",
+        title: "国家级非遗 · 杨继洲针灸（中国针灸城）",
+        body: "明代太医杨继洲历时 40 余年著成《针灸大成》，其“下手八法”与“十二字分次第手法”传承至今。非急症肩颈劳损、睡眠调理、老年慢病康复，次日可预约正规中医外治。",
+        tag: "导览地标：衢州市中医医院（杨继洲医院）", tagCls: "good"
+      },
+      {
+        icon: "🏛", cls: "warn",
+        title: "杨继洲针灸文化馆 · 沉浸式康养打卡",
+        body: "游完孔氏南宗家庙与水亭门，次日可前往杨继洲针灸文化馆与针灸特色街区，体验古法艾灸、推拿、膏方与中医脉诊，实现“游古城、品儒风、做针灸、享康养”一站式旅程。",
+        tag: "文旅消费：非遗针灸康养体验", tagCls: "warm"
+      },
+      {
+        icon: "🍃", cls: "",
+        title: "衢州雷氏医学 · 《时病论》顺时调摄",
+        body: "传承 200 余年的三衢本土医派，系统论述春夏秋冬四季气候变化与外感病防治。换季温差大、微寒咳嗽恢复期，注重早晚添衣、清淡温饮、作息规律，防微杜渐。",
+        tag: "节气科普 · 治未病文化", tagCls: ""
+      },
+      {
+        icon: "🌲", cls: "good",
+        title: "四省边际康养高地 · 银发旅居联动",
+        body: "依托衢州高森林覆盖率与钱江源头好山水，联动社区卫生服务中心与本草康养驿站，吸引长三角银发群体来衢州“旅居式享老”，让文化口碑转化为持续留宿经济。",
+        tag: "银发旅居 · 社区康养生态", tagCls: "good"
+      }
+    ]
+  },
+  {
+    id: "diet",
+    tab: "🍊 衢州健康食养 · 促消费",
+    quote: "药在味中、味在食中：以“常山胡柚 + 衢六味”药食同源产业，串联衢州鲜辣美食与健康消费新闭环。",
+    cards: [
+      {
+        icon: "🍊", cls: "warn",
+        title: "吃辣解腻黄金搭档 · 常山胡柚“U系列”",
+        body: "游客来衢州品尝“三头一掌”鲜辣特色菜后，若担心燥热上火或口干油腻，可搭配地理标志特产常山胡柚——胡柚青果茶、NFC 鲜榨胡柚汁与胡柚膏，清润爽口（个人忌口请遵医嘱）。",
+        tag: "伴手礼消费：常山胡柚全产业链", tagCls: "warm"
+      },
+      {
+        icon: "🌿", cls: "good",
+        title: "新“浙八味” · 道地“衢六味”本草科普",
+        body: "常山胡柚小青果炮制而成的“衢枳壳”入选新“浙八味”与“衢六味”，与覆盆子、三叶青等共同构成衢州道地中药材名片，日常茶饮与药膳注重温和滋养、药食同源。",
+        tag: "地标产业：衢六味区域公用品牌", tagCls: "good"
+      },
+      {
+        icon: "🍲", cls: "",
+        title: "衢州养生药膳与清淡乡味推荐",
+        body: "携带“一老一小”来衢出游，除鲜辣名菜外，也可选择常山元坳等药膳康养基地的葛根猴头菇芋饺、开化清水鱼、龙游发糕等温和易消化地道美食，兼顾全家味蕾与肠胃舒适。",
+        tag: "餐饮导流：衢州药膳与康养民宿", tagCls: ""
+      },
+      {
+        icon: "🔄", cls: "warn",
+        title: "“公益守护 → 康养消费”可持续闭环",
+        body: "通过酒店、景区与社区免费铺设“南孔医晓”守护码建立信任，非急症自然承接针灸体验、药膳餐桌与胡柚/衢六味伴手礼推荐，助力县域绿水青山转化为金山银山。",
+        tag: "商业模式：农文旅康养融合", tagCls: "warm"
+      }
+    ]
+  }
+];
+
+let activeId = "nankong";
+let currentSpeak = "";
+
+function renderTopics() {
+  const tabBar = document.getElementById("topicTabs");
+  tabBar.textContent = "";
+  TOPICS.forEach(tp => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "persona-btn" + (tp.id === activeId ? " active" : "");
+    b.textContent = tp.tab;
+    b.onclick = () => {
+      activeId = tp.id;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      renderTopics();
+    };
+    tabBar.appendChild(b);
+  });
+
+  const cur = TOPICS.find(x => x.id === activeId) || TOPICS[0];
+  document.getElementById("topicQuote").textContent = cur.quote;
+  const grid = document.getElementById("topicCards");
+  grid.textContent = "";
+  const parts = [cur.quote];
+
+  cur.cards.forEach(c => {
+    const art = document.createElement("article");
+    art.className = "card";
+    const head = document.createElement("div");
+    head.className = "card-title";
+    const ic = document.createElement("span");
+    ic.className = "ei-icon " + (c.cls || "");
+    ic.textContent = c.icon;
+    head.appendChild(ic);
+    head.appendChild(document.createTextNode(c.title));
+
+    const p = document.createElement("p");
+    p.className = "card-desc";
+    p.textContent = c.body;
+
+    const tag = document.createElement("span");
+    tag.className = "card-tag " + (c.tagCls || "");
+    tag.textContent = c.tag;
+
+    art.appendChild(head);
+    art.appendChild(p);
+    art.appendChild(tag);
+    grid.appendChild(art);
+    parts.push(c.title + "。" + c.body);
+  });
+
+  currentSpeak = parts.join("。");
+}
+
+document.getElementById("readTopicBtn").onclick = () => {
+  const TTS = window.speechSynthesis;
+  if (!TTS) return;
+  TTS.cancel();
+  const u = new SpeechSynthesisUtterance(currentSpeak);
+  u.lang = "zh-CN";
+  u.rate = 0.90;
+  TTS.speak(u);
+};
+
+document.getElementById("stopTopicBtn").onclick = () => {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+};
+
+renderTopics();
+</script>
+</body>
+</html>

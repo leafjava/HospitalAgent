@@ -2,884 +2,413 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>南孔医晓 YiXiao · 衢州“一老一小”夜间急救与三衢康养智能体</title>
-<style>
-  /* ===== 适老化 + 移动优先：rem 弹性缩放、48px+ 大触控区、高对比零溢出 ===== */
-  :root{
-    --bg:#06121b; --panel:#0c1e2e; --panel2:#132e45; --ink:#f5fbff; --muted:#b2cde0;
-    --cyan:#2ee6d6; --gold:#f4c56a; --red:#e53945; --green:#34d399; --line:#214a6b;
-    --warm:#241c12; --warm-line:#8f6b2e;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html{font-size:17px;}
-  body{background:var(--bg); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;
-    font-size:1.18rem; line-height:1.62; overflow-x:hidden;}
-  .wrap{max-width:820px; margin:0 auto; padding:0 16px 96px;}
-
-  /* 顶栏：常驻 120 急救大按钮，任何模式/页面一键直通 */
-  .emergency-bar{position:sticky; top:0; z-index:99; background:#5e0b16; border-bottom:3px solid var(--red);
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px;}
-  .emergency-bar .brand-wrap{display:flex; flex-direction:column; min-width:0;}
-  .emergency-bar .brand{font-weight:800; font-size:1.12rem; color:#ffe6ea; letter-spacing:0.5px;}
-  .emergency-bar .brand-sub{font-size:0.82rem; color:#ffd1d8; opacity:.92;}
-  .btn-120{background:var(--red); color:#fff; font-size:1.3rem; font-weight:800;
-    padding:12px 22px; border-radius:14px; text-decoration:none; border:3px solid #fff; letter-spacing:1px;
-    min-height:48px; display:inline-flex; align-items:center; white-space:nowrap; box-shadow:0 4px 16px rgba(229,57,69,.45);}
-  .btn-120:active{transform:scale(0.98);}
-
-  /* 顶部元信息与双引擎模式栏 */
-  .top-meta{display:flex; justify-content:space-between; align-items:center; padding:12px 0 8px; gap:8px; flex-wrap:wrap;}
-  .region-pill{color:var(--gold); font-size:0.86rem; border:1px solid var(--warm-line); background:rgba(244,197,106,.09);
-    border-radius:999px; padding:6px 14px;}
-  .lang-btn{background:none; border:2px solid var(--line); color:var(--muted); border-radius:10px;
-    padding:8px 14px; font-size:0.9rem; cursor:pointer; min-height:44px;}
-
-  .mode-tabs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 16px;}
-  .mode-tab{background:var(--panel); border:2px solid var(--line); color:var(--muted); border-radius:14px;
-    padding:12px 14px; cursor:pointer; text-align:left; min-height:58px; transition:all .15s;}
-  .mode-tab .mt-title{display:block; font-size:1.08rem; font-weight:800; color:var(--ink);}
-  .mode-tab .mt-desc{display:block; font-size:0.82rem; color:var(--muted); margin-top:2px;}
-  .mode-tab.active.triage{border-color:var(--cyan); background:rgba(46,230,214,.12); box-shadow:0 0 0 1px var(--cyan) inset;}
-  .mode-tab.active.triage .mt-title{color:var(--cyan);}
-  .mode-tab.active.wellness{border-color:var(--gold); background:rgba(244,197,106,.12); box-shadow:0 0 0 1px var(--gold) inset;}
-  .mode-tab.active.wellness .mt-title{color:var(--gold);}
-
-  h1{font-size:1.62rem; margin:8px 0 6px; overflow-wrap:anywhere;}
-  .sub{color:var(--muted); font-size:1.02rem; margin-bottom:14px;}
-  .card{background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:20px; margin-bottom:16px;}
-  .card.warm{background:linear-gradient(180deg, rgba(244,197,106,.08), rgba(12,30,46,.96)); border-color:var(--warm-line);}
-  .step-tag{color:var(--cyan); font-weight:800; font-size:0.9rem; letter-spacing:1px; margin-bottom:8px;}
-  .q{font-size:1.28rem; font-weight:700; margin-bottom:10px;}
-  textarea,input[type=number],input[type=text]{width:100%; font-size:1.18rem; border-radius:12px; border:2px solid var(--line);
-    background:#081624; color:var(--ink); padding:13px; font-family:inherit;}
-  textarea:focus,input[type=number]:focus,input[type=text]:focus{outline:none; border-color:var(--cyan);}
-  textarea{min-height:108px;}
-  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
-  .chip{background:var(--panel2); border:2px solid var(--line); color:var(--ink); border-radius:999px;
-    padding:10px 16px; font-size:1rem; cursor:pointer; min-height:46px; transition:border-color .15s,background .15s; text-align:left;}
-  .chip:hover,.chip:active{border-color:var(--cyan);}
-  .chip.active{background:#0f4c5c; border-color:var(--cyan); color:#fff; font-weight:700;}
-  .chip.persona{border-radius:12px; flex:1 1 180px; text-align:center; font-weight:700;}
-  .chip.persona.active{background:rgba(244,197,106,.18); border-color:var(--gold); color:var(--gold);}
-  .btn{background:var(--cyan); color:#022629; font-size:1.12rem; font-weight:800; border:none;
-    border-radius:12px; padding:13px 24px; cursor:pointer; min-height:48px;}
-  .btn.secondary{background:var(--panel2); color:var(--ink); border:2px solid var(--line);}
-  .btn.gold{background:var(--gold); color:#2b1c00;}
-  .btn.danger{background:var(--red); color:#fff;}
-  .btn.agree{background:var(--green); color:#03261b;}
-  .mic{background:var(--gold); color:#2b1c00; border:none; border-radius:12px; padding:13px 18px; font-size:1.06rem; font-weight:800; cursor:pointer; min-height:48px;}
-
-  .tier{font-size:1.14rem; font-weight:800; padding:10px 16px; border-radius:10px; display:inline-block; margin-bottom:12px;}
-  .tier.emergency{background:var(--red); color:#fff;}
-  .tier.high{background:#c2410c; color:#fff;}
-  .tier.medium{background:#a16207; color:#fff;}
-  .tier.low{background:#15803d; color:#fff;}
-  .tier.info{background:#334155; color:#fff;}
-
-  .action{border-left:6px solid var(--cyan);}
-  .action .item{margin:13px 0; padding-left:36px; position:relative; overflow-wrap:anywhere;}
-  .action .item::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:800;}
-  .action .item.escalate::before{content:"⚠"; color:var(--gold);}
-  .action .item.now::before{content:"1"; background:var(--red); color:#fff; border-radius:50%; width:26px; height:26px;
-    display:flex; align-items:center; justify-content:center; font-size:0.9rem; top:4px;}
-  .big-actions{display:flex; gap:12px; margin-top:18px; flex-wrap:wrap;}
-  .disclaimer{color:var(--muted); font-size:0.9rem; margin-top:14px; border-top:1px solid var(--line); padding-top:12px;}
-  .hidden{display:none !important;}
-  .engine-line{color:var(--muted); font-size:0.82rem; margin-bottom:12px; overflow-wrap:anywhere; background:#081624; padding:8px 12px; border-radius:8px; border:1px solid var(--line);}
-  .consent-box{max-height:44vh; overflow:auto; border:2px solid var(--line); border-radius:12px; padding:14px; background:#081624; font-size:0.98rem;}
-  .consent-box h3{color:var(--cyan); font-size:1.02rem; margin:10px 0 4px;}
-  .consent-box p{color:var(--muted); font-size:0.94rem;}
-  .linklike{background:none; border:none; color:var(--cyan); text-decoration:underline; cursor:pointer; font-size:0.94rem; padding:6px 0; min-height:44px;}
-
-  /* 三衢康养学堂样式 */
-  .banner-notice{background:rgba(244,197,106,.12); border:1px solid var(--warm-line); color:#ffe4ad;
-    border-radius:12px; padding:12px 14px; font-size:0.94rem; margin-bottom:14px;}
-  .topic-nav{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
-  .topic-btn{flex:1 1 180px; background:var(--panel2); border:2px solid var(--line); color:var(--ink);
-    border-radius:12px; padding:12px 14px; font-size:1rem; font-weight:700; cursor:pointer; min-height:48px;}
-  .topic-btn.active{border-color:var(--gold); background:rgba(244,197,106,.18); color:var(--gold);}
-  .w-quote{border-left:4px solid var(--gold); padding:10px 14px; background:#081624; border-radius:0 10px 10px 0;
-    color:#ffe6b3; font-size:1.06rem; margin-bottom:14px;}
-  .w-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
-  .w-box{background:#081624; border:1px solid var(--line); border-radius:12px; padding:14px;}
-  .w-box h3{color:var(--gold); font-size:1.04rem; margin-bottom:6px;}
-  .w-box p{color:var(--muted); font-size:0.95rem;}
-  .w-tag{display:inline-block; margin-top:8px; font-size:0.8rem; color:var(--cyan); border:1px solid var(--line);
-    border-radius:999px; padding:3px 10px;}
-
-  @media (max-width: 640px){
-    html{font-size:16px;}
-    .emergency-bar{justify-content:center; text-align:center;}
-    .emergency-bar .brand-wrap{width:100%; align-items:center;}
-    .btn-120{width:100%; justify-content:center;}
-    .mode-tabs{grid-template-columns:1fr;}
-    .w-grid{grid-template-columns:1fr;}
-    h1{font-size:1.42rem;}
-    .row{flex-direction:column;}
-    .row .btn,.row .mic,.row .chip{width:100%;}
-    #quickChips{display:grid; grid-template-columns:1fr; gap:8px;}
-    .chip{border-radius:12px;}
-    .big-actions{flex-direction:column;}
-    .big-actions .btn{width:100%;}
-    .card{padding:16px;}
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8fafc">
+<title>南孔医晓 YiXiao · “老者安之，少者怀之”衢州“一老一小”夜间急救与三衢康养智能体</title>
+<link rel="stylesheet" href="style.css?v=2.0">
 </head>
-<body>
+<body class="landing-page">
 
-<div class="emergency-bar">
-  <div class="brand-wrap">
-    <span class="brand" id="brandText">南孔医晓 YiXiao</span>
-    <span class="brand-sub" id="brandSub">“老者安之，少者怀之” · 衢州“一老一小”夜间急救与三衢康养智能体</span>
+<!-- ══════════════════════ NAV ══════════════════════ -->
+<header class="nav">
+  <div class="shell nav-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
+          <path d="M9 12h6"/><path d="M12 9v6"/>
+        </svg>
+      </span>
+      南孔医晓 YiXiao
+      <span class="brand-sub">衢州“一老一小”夜间急救与三衢康养</span>
+    </a>
+
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#loop">双引擎闭环</a>
+      <a href="#rules">核心规则</a>
+      <a href="#culture">三衢医脉与消费</a>
+      <a href="#platform">网易智企与隐私</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a href="wellness.html" class="btn btn-ghost btn-sm">三衢康养学堂</a>
+      <a href="triage.html" class="btn btn-primary btn-sm">进入分诊演示 →</a>
+      <a href="tel:120" class="btn-120-pill"><i class="pulse-dot"></i>120 急救</a>
+    </div>
   </div>
-  <a class="btn-120" href="tel:120" id="call120">📞 拨打 120 急救</a>
-</div>
+</header>
 
-<div class="wrap">
-  <div class="top-meta">
-    <span class="region-pill" id="regionPill">📍 南孔圣地·衢州有礼 ｜ 120 / 衢州市人民医院 / 衢州市中医医院（杨继洲医院）</span>
-    <button class="lang-btn" id="langBtn">English</button>
-  </div>
+<main>
 
-  <!-- ===== 双引擎模式栏（急症零商业 / 康养促消费 物理隔离） ===== -->
-  <div class="mode-tabs">
-    <button class="mode-tab triage active" id="tabTriage">
-      <span class="mt-title" id="tabTriageTitle">🚨 深夜急救分诊（零商业）</span>
-      <span class="mt-desc" id="tabTriageDesc">0.08ms 生命直通 · 银发老人 / 婴幼儿童 / 来衢游客</span>
-    </button>
-    <button class="mode-tab wellness" id="tabWellness">
-      <span class="mt-title" id="tabWellnessTitle">🌿 三衢康养学堂（日常非急症）</span>
-      <span class="mt-desc" id="tabWellnessDesc">南孔养生观 · 杨继洲针灸与雷氏医学 · 常山胡柚与衢六味</span>
-    </button>
-  </div>
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section class="hero">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <!-- ================= 模式一：深夜急救分诊 ================= -->
-  <div id="triageMode">
-    <!-- 0. 个人信息保护法（PIPL）知情同意门 -->
-    <div id="consent" class="hidden">
-      <h1 data-i18n="consentTitle"></h1>
-      <div class="sub" data-i18n="consentSub"></div>
-      <div class="card">
-        <div class="consent-box" id="consentBody"></div>
-        <div class="row">
-          <button class="btn agree" id="agreeBtn"></button>
-          <button class="btn secondary" id="declineBtn"></button>
+  <div class="shell">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-badge">
+          <span class="dot" aria-hidden="true"></span>
+          网易智企帝王蟹黑客松（衢州站） · <b>赛道 E TOP25 决赛</b>
+        </span>
+
+        <h1>老者安之，少者怀之<br><em class="grad-text">南孔医晓 · 守夜三衢</em></h1>
+
+        <p class="hero-sub">0.06ms 生命直通 · 一老一小急救分诊 · 三衢康养消费闭环</p>
+
+        <p class="hero-copytext">
+          承《论语》“老者安之，朋友信之，少者怀之”与针圣杨继洲济世医脉，
+          以 <strong>确定性规则引擎前置 + 105/105 双端实测 + 急症零商业硬隔离</strong> 守护独居老人、≤6岁婴幼儿童与来衢游客的深夜安全；
+          并在安全放行后通过「三衢康养学堂」串联<strong>杨继洲针灸、雷氏医学与常山胡柚/衢六味</strong>，将安全信任转化为衢州文旅康养消费。
+        </p>
+
+        <div class="hero-actions">
+          <a href="triage.html" class="btn btn-primary btn-lg">
+            进入夜间分诊演示
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+          </a>
+          <a href="wellness.html" class="btn btn-warm btn-lg">
+            探索三衢康养学堂
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
+          </a>
         </div>
-      </div>
-    </div>
 
-    <div id="declined" class="hidden">
-      <h1 data-i18n="declinedTitle"></h1>
-      <div class="card">
-        <p data-i18n="declinedBody" style="color:var(--muted)"></p>
-        <div class="row"><button class="btn secondary" id="reconsiderBtn"></button></div>
-      </div>
-    </div>
-
-    <!-- 1. 症状主诉（一步一问 + 一老一小/游客身份快捷切换） -->
-    <div id="step1" class="hidden">
-      <h1 data-i18n="s1Title"></h1>
-      <div class="sub" data-i18n="s1Sub"></div>
-      <div class="card">
-        <div class="step-tag" data-i18n="step1of2"></div>
-        <div class="row" id="personaRow" style="margin-top:0; margin-bottom:12px;"></div>
-        <textarea id="complaint"></textarea>
-        <div class="row">
-          <button class="mic" id="micBtn"></button>
-          <button class="btn" id="nextBtn"></button>
-        </div>
-        <div class="row" id="quickChips"></div>
-      </div>
-    </div>
-
-    <!-- 2. 最小安全画像 -->
-    <div id="step2" class="hidden">
-      <h1 data-i18n="s2Title"></h1>
-      <div class="sub" data-i18n="s2Sub"></div>
-      <div class="card">
-        <div class="step-tag" data-i18n="step2of2"></div>
-        <div class="q" data-i18n="qAge"></div>
-        <input id="age" type="number" min="0" max="120" placeholder="例如：72">
-        <div class="q" data-i18n="qAlone" style="margin-top:16px;"></div>
-        <div class="row" id="aloneRow"></div>
-        <div class="q" data-i18n="qAllergy" style="margin-top:16px;"></div>
-        <textarea id="allergies" style="min-height:68px;"></textarea>
-        <div class="q" data-i18n="qPlannedMed" style="margin-top:16px;"></div>
-        <input id="plannedMed" type="text" placeholder="例如：阿莫西林、降压药（如无请留空）">
-        <div class="row">
-          <button class="btn" id="assessBtn"></button>
-          <button class="btn secondary" id="backBtn"></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. 可执行就医行动卡 -->
-    <div id="result" class="hidden">
-      <div class="card action">
-        <div id="tierBadge" class="tier"></div>
-        <div class="engine-line" id="engineLine"></div>
-        <ul id="actionList" class="action" style="list-style:none;"></ul>
-        <div class="big-actions">
-          <button class="btn" id="readBtn" style="background:var(--green); color:#03261b;"></button>
-          <button class="btn secondary" id="restartBtn"></button>
+        <div class="hero-meta">
+          <span>✓ <b>105/105</b> Python & JS 跨端零误差</span>
+          <span>✓ <b>llm_override_allowed=false</b> 大模型严禁降级</span>
+          <span>✓ <b>CN-QZ-RULES v1.1</b></span>
         </div>
       </div>
 
-      <!-- 仅在非急症（medium / low）安全放行后出现的温和文化延伸卡；高危急症严格隐藏 -->
-      <div id="safeWellnessBridge" class="card warm hidden">
-        <div class="step-tag" style="color:var(--gold);" id="bridgeTag"></div>
-        <p id="bridgeText" style="color:var(--muted); font-size:0.98rem;"></p>
-        <div class="row">
-          <button class="btn gold" id="goWellnessBtn"></button>
+      <!-- 全站唯一的深色高光舞台：真实引擎实时试跑预览 -->
+      <aside class="hero-visual" aria-label="确定性规则引擎实时预览">
+        <div class="hv-chrome">
+          <div class="hv-chip live">● 确定性引擎在线</div>
+          <div class="hv-chip mono" id="heroVersion">CN-QZ-RULES v1.1</div>
+          <div class="hv-chip mono" id="heroBuild" style="margin-left:auto;">sha256:loading</div>
         </div>
-      </div>
 
-      <div class="disclaimer" id="disclaimer"></div>
-      <div class="disclaimer">
-        <button class="linklike" id="withdrawBtn"></button>
+        <div class="hv-stage-body">
+          <div class="hv-demo-tabs" id="heroDemoTabs"></div>
+          <div class="hv-input-box">
+            <span class="hv-input-label" id="heroSampleMeta">患者主诉输入</span>
+            <div id="heroSampleText"></div>
+          </div>
+
+          <div class="hv-result-row" id="heroResultRow">
+            <div>
+              <div class="hv-tier-pill" id="heroTierText">正在计算...</div>
+              <div class="hv-rule-tag" id="heroNavText"></div>
+            </div>
+            <div class="hv-rule-tag" id="heroRulesText"></div>
+          </div>
+
+          <div class="hv-stats-grid">
+            <div class="hv-mini-stat">
+              <strong id="heroLatency">0.06ms</strong>
+              <span>引擎实测耗时</span>
+            </div>
+            <div class="hv-mini-stat">
+              <strong>105/105</strong>
+              <span>双端回归通过</span>
+            </div>
+            <div class="hv-mini-stat">
+              <strong>FALSE</strong>
+              <span>LLM 降级权限</span>
+            </div>
+          </div>
+
+          <div class="hv-foot-bar">
+            <span>审计号：<code class="mono" id="heroAudit" style="background:rgba(255,255,255,.12);border-color:transparent;color:#fff;">--</code></span>
+            <a href="triage.html" style="color:#7ff0c4;font-weight:660;">打开完整分诊工作台 →</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 实测数据条 -->
+    <div class="proof-wrap">
+      <div class="proof-strip">
+        <div class="proof-cell">
+          <b>0.06<i>ms</i></b>
+          <span>“生命直奏通道”规则引擎均耗，绕过模型生成延迟</span>
+        </div>
+        <div class="proof-cell">
+          <b>105<i>/ 105</i></b>
+          <span>Python 后端与前端 JS 同源指纹对拍 100% 一致</span>
+        </div>
+        <div class="proof-cell">
+          <b>0<i>商业干扰</i></b>
+          <span>高危急症页面物理隐藏全部文化与消费卡片，敬畏生命</span>
+        </div>
+        <div class="proof-cell">
+          <b>3<i>大守护场景</i></b>
+          <span>银发独居老人 · ≤6岁婴幼儿童 · 来衢过夜文旅宾客</span>
+        </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ================= 模式二：三衢康养学堂（非急症文化科普与本地消费） ================= -->
-  <div id="wellnessMode" class="hidden">
-    <h1 id="wMainTitle">三衢康养学堂 · 南孔医脉与健康食养</h1>
-    <div class="sub" id="wMainSub">承南孔“不时不食、老者安之”之礼，传针圣杨继洲与雷氏医学之道，让康养文化看得见、听得懂、带得走。</div>
-    <div class="banner-notice" id="wBanner"></div>
+<!-- ══════════════════════ 双引擎闭环 ══════════════════════ -->
+<section class="section section-alt" id="loop">
+  <div class="shell">
+    <header class="section-head">
+      <span class="eyebrow">双引擎架构</span>
+      <h2>“急症零商业，康养促消费”双泳道闭环</h2>
+      <p>第一泳道用确定性代码守住生命底线；经安全闸门确认无红旗后，第二泳道温和承接三衢医脉科普与本地农文旅消费，实现社会价值与经济价值双赢。</p>
+    </header>
 
-    <div class="topic-nav" id="topicNav"></div>
-    <div class="card warm" id="wellnessCard"></div>
+    <div class="lanes">
+      <article class="lane">
+        <div class="lane-head">
+          <span class="lane-tag">第一引擎 · 零商业</span>
+          <h3>深夜急救分诊</h3>
+          <p>公益刚需入口，铺设至社区、康养驿站与酒店客房，建立绝对信任。</p>
+        </div>
+        <ol class="lane-steps">
+          <li class="lane-step"><span class="n">01</span><h4>一步一问采集</h4><p>银发/儿童/游客三身份切换，支持中文语音口述与大白话交互。</p></li>
+          <li class="lane-step"><span class="n">02</span><h4>0.06ms 生命直奏</h4><p>确定性引擎直判红旗、儿童误服/高热与过敏冲突，LLM 无权降级。</p></li>
+          <li class="lane-step"><span class="n">03</span><h4>衢州分级行动卡</h4><p>120 急救 / 衢州市人民医院急诊与儿科急诊 / 社区与杨继洲医院。</p></li>
+          <li class="lane-step"><span class="n">04</span><h4>慢速语音 + 留痕</h4><p>0.9 倍慢速大声朗读，全链路审计号与 PIPL 内存即弃。</p></li>
+        </ol>
+      </article>
 
-    <div class="disclaimer" id="wDisclaimer"></div>
+      <div class="handoff">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div>
+          <b>安全放行闸门（CN-QZ-RULES v1.1 + 双库硬隔离）</b><br>
+          <span>仅当判定为 <code>medium</code> / <code>low</code> 且无过敏冲突时，温和开放三衢康养入口；命中 <code>emergency</code> / <code>high</code> 强制纯净救援，绝不混入商业内容。</span>
+        </div>
+      </div>
+
+      <article class="lane lane--wellness">
+        <div class="lane-head">
+          <span class="lane-tag">第二引擎 · 促消费</span>
+          <h3>三衢康养学堂</h3>
+          <p>非急症日常科普与健康饮食导览，将“有礼安全感”转化为衢州消费力。</p>
+        </div>
+        <ol class="lane-steps">
+          <li class="lane-step"><span class="n">01</span><h4>南孔养生观</h4><p>化用《论语》“不时不食”与“老者安之、少者怀之”，科普一老一小防病知识。</p></li>
+          <li class="lane-step"><span class="n">02</span><h4>杨继洲针灸导流</h4><p>科普国家级非遗《针灸大成》，导流至衢州市中医医院（杨继洲医院）与针灸文化馆。</p></li>
+          <li class="lane-step"><span class="n">03</span><h4>雷氏医学与旅居</h4><p>传承 200 年《时病论》节气调摄，赋能长三角银发族来衢康养旅居与本草民宿。</p></li>
+          <li class="lane-step"><span class="n">04</span><h4>胡柚与衢六味消费</h4><p>吃辣解腻推荐常山胡柚“U系列”，药食同源带动衢枳壳/三叶青药膳与伴手礼。</p></li>
+        </ol>
+      </article>
+    </div>
   </div>
-</div>
+</section>
+
+<!-- ══════════════════════ 核心规则矩阵 ══════════════════════ -->
+<section class="section" id="rules">
+  <div class="shell">
+    <header class="section-head">
+      <span class="eyebrow">确定性护栏</span>
+      <h2>覆盖“一老一小”与来衢游客的核心风险规则</h2>
+      <p>规则单一事实源 <code>rules_definition.json</code> 同步驱动 Python 后端与前端 JS，攻克否定词误杀、“不小心/不注意”口语陷阱与跨端漂移。</p>
+    </header>
+
+    <div class="feat-grid">
+      <article class="card">
+        <div class="card-title"><span class="ei-icon critical">♥</span>心梗胸痛 / 心口窝冷汗</div>
+        <p class="card-desc">识别“胸口压榨感”“心口窝堵得慌直冒冷汗”等老年口语，任意年龄秒级直通 120 急救，明确禁止自行驾车。</p>
+        <span class="card-tag danger">EMERGENCY · R02-EM-01a</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon critical">⚡</span>中风 120 与意识危机</div>
+        <p class="card-desc">口角歪斜、单侧无力、言语不清、抽搐、晕厥及生命体征危象（呼吸停止否定豁免），零延迟触发 120 通道。</p>
+        <span class="card-tag danger">EMERGENCY · R02-EM-00~04</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon critical">👶</span>≤6岁婴幼儿误服药物</div>
+        <p class="card-desc">解决“趁大人不注意误服降压药”口语误判，≤6岁儿童无论误服何种成人药物一律秒级直通 120，严禁抠喉催吐。</p>
+        <span class="card-tag danger">EMERGENCY · R03-EM-09</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon warn">🌡</span>≤6岁婴幼儿高热（≥39℃）</div>
+        <p class="card-desc">低龄儿童深夜突发高烧 39℃ 以上自动升级为高风险，精准导航当晚前往衢州市人民医院（四省边际中心医院）儿科急诊。</p>
+        <span class="card-tag warm">HIGH · R11-HI-09b</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon warn">💊</span>抗凝/抗栓药跌倒专项</div>
+        <p class="card-desc">覆盖华法林、利伐沙班、阿司匹林、氯吡格雷等老年常用药：任何滑倒/摔跤升级 <code>high</code>，头部撞击叠抗凝直通 120。</p>
+        <span class="card-tag warm">HIGH / EM · R12-HI-12</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon warn">⚠</span>同名过敏-药物硬拦截</div>
+        <p class="card-desc">青霉素/磺胺/NSAID 过敏史与计划服用药物（如阿莫西林或同名青霉素）冲突时强制停药预警，并过滤“否认/耐受”表述。</p>
+        <span class="card-tag warm">SAFETY BLOCK · ALLERGY</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon critical">🧳</span>来衢游客急性过敏守护</div>
+        <p class="card-desc">游客在水亭门/古城晚餐后突发嘴唇肿、全身风团或喉头紧缩，立即触发 120 急救并提醒同步通知酒店前台开门引路。</p>
+        <span class="card-tag danger">EMERGENCY · R02-EM-05</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon good">🛡</span>信息不足与超时保守回退</div>
+        <p class="card-desc">空输入或含糊表达严禁判低，转 12320 卫生热线；引擎异常或 2.0s 超时强制回退 <code>high</code>，永不输出 <code>low</code>。</p>
+        <span class="card-tag good">GUARD · R99-II-00 / R98-FB-97</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 三衢医脉与消费 ══════════════════════ -->
+<section class="section section-alt" id="culture">
+  <div class="shell">
+    <header class="section-head">
+      <span class="eyebrow warm">文化与地方经济</span>
+      <h2>把千年南孔仁心与三衢医脉，做成带得走的康养消费</h2>
+      <p>不止解决“深夜看病焦虑”，更让酒店、社区与景区成为宣传“中国针灸城”与“衢六味”地标产业的温暖入口。</p>
+    </header>
+
+    <div class="feat-grid">
+      <article class="card">
+        <div class="card-title"><span class="ei-icon warn">📜</span>南孔文化 · 儒医同源</div>
+        <p class="card-desc">以《论语》“老者安之、朋友信之、少者怀之”与“不时不食”立意，用大白话语音行动卡践行数字时代医学“有教无类”。</p>
+        <span class="card-tag warm">南孔圣地 · 衢州有礼</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon good">🩺</span>针圣杨继洲 · 国家级非遗</div>
+        <p class="card-desc">非急症肩颈调理与慢病康复，自然导流至衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆体验正规中医外治。</p>
+        <span class="card-tag good">中国针灸城 · 线下体验</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon">🌿</span>衢州雷氏医学 · 《时病论》</div>
+        <p class="card-desc">传承 200 年三衢时令养生智慧，赋能社区康养驿站与本草民宿，吸引长三角银发群体来衢旅居享老。</p>
+        <span class="card-tag">银发经济 · 旅居康养</span>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon warn">🍊</span>常山胡柚 &amp; “衢六味”食养</div>
+        <p class="card-desc">吃辣解腻推荐常山胡柚“U系列”饮品，药食同源科普衢枳壳、覆盆子、三叶青药膳，拉动县域特色伴手礼消费。</p>
+        <span class="card-tag warm">农文旅融合 · 促消费</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ 网易智企与隐私 ══════════════════════ -->
+<section class="section" id="platform">
+  <div class="shell">
+    <header class="section-head">
+      <span class="eyebrow good">平台生态与合规</span>
+      <h2>原生对接网易智企全家桶 · PIPL 隐私默认</h2>
+      <p>确定性引擎仅依赖 Python 标准库，六智能体采用标准 JSON 契约，支持企业级云端编排与夜间弱网离线无缝兜底。</p>
+    </header>
+
+    <div class="feat-grid">
+      <article class="card">
+        <div class="card-title"><span class="ei-icon">📡</span>网易智企 · 云信（帝王蟹）</div>
+        <p class="card-desc">通过帝王蟹 AI 网关与融合通信，承接老年低延迟语音输入、弱网稳定接入及独居老人一键呼救通知家属。</p>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon">🧩</span>网易智企 · CodeWave</div>
+        <p class="card-desc">一键编排六节点智能体工作流与确定性规则代码节点，支持药物禁忌复评与就医导航二次修订回环。</p>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon good">🛡</span>网易智企 · 易盾审核智能体</div>
+        <p class="card-desc">与第 6 节点七项安全硬约束协同，实现医疗级防幻觉、防越权荐药、防 Prompt 注入与双库物理隔离审计。</p>
+      </article>
+      <article class="card">
+        <div class="card-title"><span class="ei-icon good">🔒</span>PIPL 最小化与内存即弃</div>
+        <p class="card-desc">进入前独立知情同意，绝不采集姓名、身份证号与 GPS 定位；数据仅留存页面内存，支持一键撤回即时清空。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CTA BAND ══════════════════════ -->
+<section class="cta-band">
+  <div class="shell cta-band-inner">
+    <div>
+      <h2>现场体验 0.06ms 生命直奏分诊</h2>
+      <p>无需配置网络与账号，点击进入交互工作台，即可演示银发急症、婴幼儿高热/误服、来衢游客急性过敏与三衢康养语音朗读。</p>
+    </div>
+    <div class="cta-actions">
+      <a href="triage.html" class="btn btn-primary btn-lg" style="background:#fff;color:var(--b-700);box-shadow:none;">进入深夜分诊工作台 →</a>
+      <a href="wellness.html" class="btn btn-lg" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32);">进入三衢康养学堂</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell foot-inner">
+    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1（2026-12-17）</span>
+    <span>安全边界声明：本系统仅提供夜间分诊指引、就医路径导航与三衢康养文化科普，不构成医学诊断或处方；突发急症请第一时间拨打 120。</span>
+  </div>
+</footer>
 
 <script src="engine.js?v=CN-QZ-1.1"></script>
 <script>
-/* =========================================================================
- * 南孔医晓 YiXiao · “老者安之，少者怀之”衢州一老一小急救与三衢康养智能体
- * - 分级引擎：TriageEngine（由 rule_engine/rules_definition.json CN-QZ-RULES v1.1 自动生成）
- * - 安全边界：高危急症（emergency / high）绝对纯净零商业；非急症（medium / low）温和联动三衢康养文化
- * - 平台部署：支持 window.ASSESS_ENDPOINT 对接网易智企（帝王蟹/CodeWave/易盾），弱网自动本地同源兜底
- * - 隐私合规：依据《个人信息保护法》（PIPL）最小化采集、零持久化落盘、一键撤回清除
- * ========================================================================= */
-window.ASSESS_ENDPOINT = window.ASSESS_ENDPOINT || null;
-
-const I18N = {
-  zh: {
-    brand: "南孔医晓 YiXiao",
-    brandSub: "“老者安之，少者怀之” · 衢州“一老一小”夜间急救与三衢康养智能体",
-    call120: "📞 拨打 120 急救",
-    regionPill: "📍 南孔圣地·衢州有礼 ｜ 120 / 衢州市人民医院 / 衢州市中医医院（杨继洲医院）",
-    tabTriageTitle: "🚨 深夜急救分诊（零商业）",
-    tabTriageDesc: "0.08ms 生命直通 · 银发老人 / 婴幼儿童 / 来衢游客",
-    tabWellnessTitle: "🌿 三衢康养学堂（日常非急症）",
-    tabWellnessDesc: "南孔养生观 · 杨继洲针灸与雷氏医学 · 常山胡柚与衢六味",
-    consentTitle: "开始之前——您的数据，您做主",
-    consentSub: "依据《中华人民共和国个人信息保护法》（PIPL），在您明确同意前，我们不会收集任何信息。",
-    step1of2: "第 1 步 / 共 2 步 · 选择守护对象并描述不适",
-    step2of2: "第 2 步 / 共 2 步 · 最小安全画像",
-    s1Title: "今晚，家人或您是哪里不舒服？",
-    s1Sub: "先选守护身份（银发长辈 / 婴幼儿童 / 来衢游客），再点击语音直说、打字或点选常见情况。",
-    s2Title: "补充几个关键安全信息",
-    s2Sub: "几秒选完，毫秒级生成清晰、可大声朗读的衢州分级就医行动卡。",
-    qAge: "患者年龄？（岁）",
-    qAlone: "患者目前是否有家人或同伴在身边？",
-    qAllergy: "药物或食物过敏史？",
-    qPlannedMed: "正在服用或正准备吃什么药？（可选，用于过敏冲突拦截）",
-    complaintPh: "例如：我父亲72岁，心口窝堵得慌，直冒冷汗……",
-    agePh: "例如：72（儿童可填 4）",
-    allergyPh: "例如：青霉素过敏；如没有请填“无”",
-    plannedMedPh: "例如：阿莫西林、降压药、华法林（如无请留空）",
-    mic: "🎤 语音输入",
-    micListening: "🔴 正在倾听，请说话…",
-    next: "下一步",
-    assess: "生成就医行动卡",
-    back: "返回修改",
-    aloneY: "独居 / 独自一人",
-    aloneN: "有家人/同伴陪同",
-    aloneU: "不确定",
-    read: "🔊 慢速大声朗读行动卡",
-    restart: "重新评估",
-    agree: "我已阅读并同意",
-    decline: "暂不同意",
-    declinedTitle: "没关系——我们没有收集任何信息",
-    declinedBody: "未获得您的同意，系统不会进行分诊评估。如遇紧急不适请直接拨打 120 急救；非紧急健康咨询可拨打 12320 卫生热线。您仍可点击顶部“三衢康养学堂”浏览公开科普内容。",
-    reconsider: "重新阅读隐私告知",
-    withdraw: "撤回同意并立即清除本次会话数据",
-    personas: [
-      { id: "elder", label: "👴 银发长辈", defaultAge: "72", chips: [
-        "我父亲72岁，心口窝堵得慌，直冒冷汗",
-        "爷爷长期吃氯吡格雷，今晚去洗手间滑倒摔了一跤",
-        "今晚不小心多吃了一次降压药",
-        "低烧37.8度，有点咳嗽"
-      ]},
-      { id: "child", label: "👶 婴幼儿童", defaultAge: "4", chips: [
-        "3岁孩子趁大人不注意误服了一粒降压药",
-        "宝宝4岁，半夜高烧39.5度，精神有点蔫",
-        "2岁孩子发烧39.8度突然抽搐了",
-        "5岁小朋友晚上有点咳嗽"
-      ]},
-      { id: "tourist", label: "🧳 来衢游客", defaultAge: "35", chips: [
-        "在水亭门吃完晚饭回酒店，突然嘴唇肿了全身起疹",
-        "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛",
-        "在孔庙和古城逛累了，低烧37.8度有点鼻塞咳嗽",
-        "晚上在民宿不小心摔倒了，头磕到桌角但现在人清醒"
-      ]}
-    ],
-    tierNav: {
-      emergency: "极高危（EMERGENCY） · 立即拨打 120 急救",
-      high: "高风险（HIGH） · 今晚前往衢州市人民医院（四省边际中心医院）急诊",
-      medium: "中风险（MEDIUM） · 24–48 小时内前往社区卫生服务中心或衢州市中医医院（杨继洲医院）",
-      low: "低风险（LOW） · 线上问诊或居家按提示观察",
-      insufficient_info: "信息不足 · 建议拨打 12320 卫生热线或就近急诊预检"
+(function initHeroStage() {
+  const samples = [
+    {
+      label: "👴 银发胸痛冷汗",
+      meta: "银发长辈 · 72 岁 · 夜间突发",
+      payload: { symptom_text: "我父亲72岁，心口窝堵得慌，直冒冷汗", age: 72 },
+      nav: "立即拨打 120 急救（零商业纯净救援，严禁自驾）"
     },
-    talkDoctorPre: "见医生时可直接转述：“",
-    talkDoctorPost: "”",
-    bring: "出门带好：身份证、医保卡（或电子医保凭证）、全部在服药盒与过敏清单（外地游客可携带异地医保电子凭证）。",
-    escalate: "如症状加重、出现意识模糊、呼吸困难、抽搐或倒地——立即拨打 120 急救；如呼吸停止或不正常，120 调度员会电话指导心肺复苏（CPR）/ 使用 AED。",
-    familyCall: "检测到患者目前独自一人：请立即电话联系子女、家属、酒店前台或就近邻居到场陪护。",
-    childNote: "【一老一小 · 儿童专项】低龄儿童病情变化较快，请立即前往衢州市人民医院（四省边际中心医院）儿科急诊，切勿自行按成人经验喂药。",
-    touristNote: "【有礼护游 · 来衢宾客提示】如在酒店或民宿突发不适，请同步联系前台协助开门引路或陪同就医；非急症次日康复调理可前往衢州市中医医院（杨继洲医院）。",
-    insufficient: "当前信息不足，系统禁止自动判为低风险。请拨打 12320 卫生热线咨询，或前往就近医院急诊预检分诊台评估。",
-    high: "今晚请尽快前往衢州市人民医院（四省边际中心医院）急诊科就诊；如有头晕乏力切勿自行驾车。如拿不准可先拨打 12320 卫生热线或急诊预检电话。",
-    highBP: "家中有血压计请立即测一次血压，把读数与服药时间一并带给急诊医生。",
-    medium1: "建议 24–48 小时内前往就近社区卫生服务中心、医院专科门诊或衢州市中医医院（杨继洲医院）就诊（可通过“浙里办”或电子医保凭证预约）。",
-    medium2: "今晚请每 30 分钟记录一次体温与症状变化，注意休息、适量饮温水，避免生冷辛辣刺激。",
-    low: "目前未触发高危红旗：可先通过互联网医院线上问诊，并严格对照下方警示信号居家观察。",
-    emergencyNow: "立即拨打 120 急救电话！切勿自行驾车前往医院——救护车院前处置与绿色通道更安全。",
-    emergencyDo: "先将家门或酒店房门解锁方便急救人员进入，保持患者安静坐位或半卧位，留在身边陪护。",
-    allergyStop: "【用药安全硬拦截】检测到过敏与计划用药冲突！请立即停止服用该药物，咨询医师、药师或拨打 12320。",
-    bridgeTag: "🌿 安全放行延伸 · 南孔有礼与三衢康养贴士（非医疗处方）",
-    bridgeText: "本次评估未触发急危重症红旗。除按上方建议观察与门诊复查外，您可前往「三衢康养学堂」了解《论语》“不时不食”饮食观、国家级非遗杨继洲针灸、衢州雷氏医学节气调养与常山胡柚/衢六味健康食养文化。",
-    goWellnessBtn: "进入「三衢康养学堂」查看衢州康养与饮食导览 →",
-    disclaimer: "免责声明：南孔医晓仅提供夜间分诊与分级就医指引，不构成医学诊断、处方或治疗建议。突发急症请第一时间拨打 120 急救。",
-    consentBody: [
-      ["1. 最小化信息收集（PIPL）", "本页仅在您主动填写时处理症状描述、年龄、陪护状态、过敏史与计划用药，绝不收集姓名、身份证号、医保卡号、住址或精确 GPS 定位。"],
-      ["2. 生命直通确定性分级与网易智企平台边界", "核心红旗风险分级由确定性规则引擎（CN-QZ-RULES v1.1）在 0.1ms 内完成，大模型无权降级；接入网易智企（帝王蟹 / CodeWave / 易盾审核）云端编排时，症状文本仅用于适老化追问与行动卡润色。"],
-      ["3. 急症零商业隔离承诺", "当判定为高危急症（emergency / high）时，界面仅展示纯粹的生命救援通道，绝不出现任何文化推广或商业导流。"],
-      ["4. 零持久化留存与一键撤回", "所有输入仅暂存于浏览器页面内存，关闭即毁；您可随时点击结果页底部“撤回同意并立即清除本次会话数据”。"]
-    ],
-    wMainTitle: "三衢康养学堂 · 南孔医脉与健康食养",
-    wMainSub: "承南孔“老者安之、少者怀之、不时不食”之礼，传针圣杨继洲与雷氏医学之道，赋能衢州银发康养与文旅消费。",
-    wBanner: "安全边界声明：本栏目为衢州中医药文化科普、家庭健康教育与本地康养旅游导览，不替代执业医师诊断，不构成医疗处方。突发不适请立即切回「深夜急救分诊」或拨打 120。",
-    wDisclaimer: "文化与产业说明：所涉杨继洲针灸（国家级非遗）、衢州雷氏医学、常山胡柚与“衢六味”均立足衢州真实文化与地标产业，服务“南孔圣地·衢州有礼”银发康养与农文旅融合。",
-    wReadBtn: "🔊 慢速朗读本节科普",
-    wBackBtn: "🚨 返回深夜急救分诊",
-    wellnessTopics: [
-      {
-        id: "nankong",
-        tab: "📜 南孔养生观 · 一老一小",
-        quote: "《论语·公冶长》：“老者安之，朋友信之，少者怀之。” ｜ 《论语·乡党》：“不时不食。”",
-        boxes: [
-          {
-            title: "打破医学知识壁垒 · 新时代“有教无类”",
-            body: "孔子兴办私学打破世家对知识的垄断；南孔医晓把晦涩的急救指南翻译成大白话与慢速语音，让银发长辈和年轻父母听得懂、用得上，实现家庭急救教育普惠。",
-            tag: "健康教育普惠 · 适老化语音"
-          },
-          {
-            title: "“老者安之” · 银发防跌倒与夜间守则",
-            body: "起夜遵循“三个半分钟”（醒后躺半分钟、坐半分钟、床边垂腿半分钟）；卫生间铺防滑垫、床头常备清晰药盒与急救联系卡；长期服抗凝/抗栓药者一旦跌倒务必当晚评估。",
-            tag: "银发经济 · 居家安全科普"
-          },
-          {
-            title: "“少者怀之” · 儿童夜间发烧照护要点",
-            body: "优先观察精神状态与呼吸频率，物理散热切忌酒精擦浴或捂汗；≤6 岁出现 ≥39℃ 高热、抽搐、精神萎靡或误服任何成人药物，务必走儿科急诊或 120 通道。",
-            tag: "一老一小 · 科学育儿科普"
-          },
-          {
-            title: "“朋友信之” · 来衢游客安心夜游承诺",
-            body: "酒店与水亭门/孔庙周边民宿扫码即得夜间分级指引，让八方游客敢来衢州吃鲜辣、敢带老人孩子过夜，用生命安全感擦亮“南孔圣地·衢州有礼”金名片。",
-            tag: "有礼护游 · 酒店文旅入口"
-          }
-        ]
-      },
-      {
-        id: "medicine",
-        tab: "🩺 三衢医脉 · 针圣与雷氏",
-        quote: "明代“针圣”杨继洲生于衢州，《针灸大成》泽被海内外；清代雷丰《时病论》开三衢时令养生先河。",
-        boxes: [
-          {
-            title: "国家级非遗 · 杨继洲针灸（中国针灸城）",
-            body: "杨继洲历时 40 余年著成《针灸大成》，其“下手八法”与“十二字分次第手法”传承至今。非急症肩颈劳损、睡眠调理、老年慢病康复，次日可预约体验正规中医外治。",
-            tag: "导览地标：衢州市中医医院（杨继洲医院）"
-          },
-          {
-            title: "杨继洲针灸文化馆 · 沉浸式康养打卡",
-            body: "游完孔庙与水亭门，次日可前往杨继洲针灸文化馆与针灸特色街区，体验古法艾灸、推拿、膏方与中医脉诊，实现“游古城、品儒风、做针灸、享康养”一站式旅程。",
-            tag: "文旅消费：非遗针灸康养体验"
-          },
-          {
-            title: "衢州雷氏医学 · 《时病论》顺时调摄",
-            body: "传承 200 余年的三衢本土医派，强调春夏秋冬四季气候变化与外感病防治。换季温差大、微寒咳嗽恢复期，注重早晚添衣、清淡温饮、作息规律，防微杜渐。",
-            tag: "节气科普 · 治未病文化"
-          },
-          {
-            title: "四省边际康养高地 · 医养旅居联动",
-            body: "依托衢州高森林覆盖率与钱江源头好山水，联动社区卫生服务中心与本草康养驿站，吸引长三角银发群体来衢州“旅居式享老”，让文化口碑转化为真实留宿经济。",
-            tag: "银发旅居 · 社区康养生态"
-          }
-        ]
-      },
-      {
-        id: "diet",
-        tab: "🍊 衢州健康食养 · 促消费",
-        quote: "药在味中、味在食中：以“常山胡柚 + 衢六味”药食同源产业，串联衢州鲜辣美食与健康消费新闭环。",
-        boxes: [
-          {
-            title: "吃辣解腻黄金搭档 · 常山胡柚“U系列”",
-            body: "游客来衢州品尝“三头一掌”鲜辣特色菜后，若担心燥热上火或口干油腻，可搭配本地地理标志特产常山胡柚——胡柚青果茶、NFC 鲜榨胡柚汁与胡柚膏，清润爽口（具体忌口遵个人体质）。",
-            tag: "伴手礼消费：常山胡柚全产业链"
-          },
-          {
-            title: "新“浙八味” · 道地“衢六味”本草科普",
-            body: "常山胡柚小青果炮制而成的“衢枳壳”入选新“浙八味”与“衢六味”，与覆盆子、三叶青等共同构成衢州道地药材名片。日常茶饮与药膳注重药食同源、温和滋养。",
-            tag: "地标产业：衢六味区域公用品牌"
-          },
-          {
-            title: "衢州养生药膳与清淡乡味推荐",
-            body: "携带“一老一小”来衢出游，除鲜辣名菜外，也可选择常山元坳等药膳康养基地的葛根猴头菇芋饺、开化清水鱼、龙游发糕等温和易消化地道美食，兼顾全家味蕾与肠胃舒适。",
-            tag: "餐饮导流：衢州药膳与康养民宿"
-          },
-          {
-            title: "“公益守护 → 康养消费”可持续闭环",
-            body: "通过酒店/景区/社区免费铺设“南孔医晓”守护入口建立信任，非急症自然承接针灸体验券、药膳餐桌与胡柚/衢六味伴手礼推荐，助力山区县域绿水青山转化为金山银山。",
-            tag: "商业模式：农文旅康养融合"
-          }
-        ]
-      }
-    ]
-  },
-  en: {
-    brand: "NanKong YiXiao",
-    brandSub: "Quzhou Elderly & Child Night Triage + Traditional Wellness Agent",
-    call120: "📞 CALL 120",
-    regionPill: "📍 Quzhou, China ｜ 120 / Quzhou People's Hospital / Yang Jizhou TCM Hospital",
-    tabTriageTitle: "🚨 Night Triage (Zero-Ad Safety)",
-    tabTriageDesc: "0.08ms Rule Gate · Seniors / Kids / Quzhou Visitors",
-    tabWellnessTitle: "🌿 Quzhou Wellness Academy (Non-Urgent)",
-    tabWellnessDesc: "Confucian Health · Yang Jizhou Acupuncture · Huyou & Local Diet",
-    consentTitle: "Before we start — your data, your choice",
-    consentSub: "Under China's PIPL, nothing is collected until you explicitly agree.",
-    step1of2: "STEP 1 OF 2 · SELECT PROFILE & SYMPTOMS",
-    step2of2: "STEP 2 OF 2 · MINIMAL SAFETY DETAILS",
-    s1Title: "Tonight, what is troubling your family or you?",
-    s1Sub: "Pick Senior / Child / Visitor below, then speak, type, or tap a scenario.",
-    s2Title: "Quick safety profile",
-    s2Sub: "Answered in seconds for a clear, readable Quzhou Action Card.",
-    qAge: "Age (years)?",
-    qAlone: "Is anyone currently with the person?",
-    qAllergy: "Any drug or food allergies?",
-    qPlannedMed: "Any current or planned medicine? (optional allergy conflict check)",
-    complaintPh: "e.g. Father, 72, crushing chest pain with cold sweat...",
-    agePh: "e.g. 72 (or 4 for child)",
-    allergyPh: "e.g. penicillin allergy; type none if none",
-    plannedMedPh: "e.g. amoxicillin, blood pressure pill (optional)",
-    mic: "🎤 Speak",
-    micListening: "🔴 Listening…",
-    next: "Next",
-    assess: "Generate Action Card",
-    back: "Back",
-    aloneY: "Alone right now",
-    aloneN: "With family / companion",
-    aloneU: "Not sure",
-    read: "🔊 Read aloud slowly",
-    restart: "Start over",
-    agree: "I agree",
-    decline: "I do not agree",
-    declinedTitle: "No problem — nothing was collected",
-    declinedBody: "Without consent we cannot run triage. Call 120 in an emergency or 12320 health hotline. You may still browse the public Quzhou Wellness Academy tab above.",
-    reconsider: "Read privacy notice again",
-    withdraw: "Withdraw consent and clear session",
-    personas: [
-      { id: "elder", label: "👴 Senior", defaultAge: "72", chips: [
-        "My father, 72, has crushing chest pain and sweating",
-        "Grandpa takes clopidogrel and slipped and fell tonight",
-        "Took blood pressure pills twice tonight",
-        "Mild fever 37.8C with cough"
-      ]},
-      { id: "child", label: "👶 Child", defaultAge: "4", chips: [
-        "My 3-year-old accidentally took a blood pressure pill",
-        "4-year-old has high fever 39.5C at midnight",
-        "2-year-old with fever had a seizure",
-        "5-year-old has a mild night cough"
-      ]},
-      { id: "tourist", label: "🧳 Visitor", defaultAge: "35", chips: [
-        "After dinner at Shuitingmen, sudden allergic reaction with throat tight",
-        "Had spicy Quzhou food and vomited once, no fever",
-        "Tired after visiting Confucius Temple, mild fever 37.8C and cough",
-        "Fell in guesthouse and hit head, awake now"
-      ]}
-    ],
-    tierNav: {
-      emergency: "EMERGENCY · Call 120 immediately",
-      high: "HIGH RISK · Visit Quzhou People's Hospital ER tonight",
-      medium: "MEDIUM RISK · Visit Community Health Center or Yang Jizhou TCM Hospital within 24–48h",
-      low: "LOW RISK · Online consult or self-monitor",
-      insufficient_info: "INSUFFICIENT INFO · Call 12320 hotline or ER triage desk"
+    {
+      label: "👶 幼儿高烧 39.5℃",
+      meta: "婴幼儿童 · 4 岁 · 一老一小保护规则",
+      payload: { symptom_text: "宝宝4岁，半夜高烧39.5度，精神有点蔫", age: 4 },
+      nav: "今晚前往衢州市人民医院（四省边际中心医院）儿科急诊"
     },
-    talkDoctorPre: "Tell the doctor: \"",
-    talkDoctorPost: "\"",
-    bring: "Bring: National ID / Passport, medical insurance card (or e-insurance code), all pill boxes, allergy list.",
-    escalate: "If symptoms worsen, new confusion, trouble breathing, seizure, or collapse — call 120 immediately.",
-    familyCall: "Person is alone: contact family, caregiver, hotel front desk, or a nearby neighbour immediately.",
-    childNote: "[Child Safety] Young children can deteriorate rapidly. Visit Quzhou People's Hospital Pediatric ER tonight; never give adult doses.",
-    touristNote: "[Visitor Care] Inform your hotel or guesthouse front desk to assist paramedics or navigation; for next-day non-urgent recovery, Yang Jizhou TCM Hospital is available.",
-    insufficient: "More information is needed; auto-downgrade to low risk is blocked. Call 12320 or visit the nearest ER triage desk.",
-    high: "Go to Quzhou People's Hospital ER tonight. Do not drive yourself if dizzy. Call 12320 first if unsure.",
-    highBP: "If a home BP monitor is available, measure now and bring the reading and dosing time.",
-    medium1: "Book a Community Health Center or Quzhou TCM Hospital (Yang Jizhou Hospital) outpatient visit within 24–48h.",
-    medium2: "Tonight: log temperature and symptoms every 30 minutes, rest, hydrate, avoid spicy/heavy food.",
-    low: "No high-risk red flags detected: consider an online hospital consult and monitor warning signs below.",
-    emergencyNow: "Call 120 now! Do not drive — an ambulance with pre-hospital care is safer.",
-    emergencyDo: "Unlock the door for paramedics and stay beside the patient.",
-    allergyStop: "[SAFETY BLOCK] Allergy conflict with planned medicine! STOP immediately and consult a doctor/pharmacist or call 12320.",
-    bridgeTag: "🌿 Safe Follow-Up · Quzhou Wellness & Diet Guide (Non-Prescription)",
-    bridgeText: "No emergency red flags detected. Beyond following the medical care steps above, explore Quzhou's Confucian seasonal eating, UNESCO-linked Yang Jizhou Acupuncture heritage, and local Changshan Huyou wellness culture.",
-    goWellnessBtn: "Open Quzhou Wellness Academy →",
-    disclaimer: "Disclaimer: Triage and care-navigation guidance only — not a medical diagnosis or prescription. Call 120 in an emergency.",
-    consentBody: [
-      ["1. PIPL Data Minimization", "Only symptoms, age, companion status, allergies, and optional planned medication are processed. Never asks for name, ID number, or GPS."],
-      ["2. Deterministic Safety Gate", "Core risk scoring runs locally via CN-QZ-RULES v1.1 (<0.1ms) and cannot be downgraded by any LLM."],
-      ["3. Zero-Commercial Emergency Boundary", "Emergency and High-risk results show pure life-safety instructions with zero promotional or cultural cards."],
-      ["4. Ephemeral Memory & Withdrawal", "Stored only in page memory and cleared on reload or one-tap withdrawal."]
-    ],
-    wMainTitle: "Quzhou Wellness Academy · Heritage & Healthy Diet",
-    wMainSub: "Guided by Confucian care for seniors & children, Yang Jizhou Acupuncture heritage, and local Changshan Huyou / Qu-Liu-Wei food culture.",
-    wBanner: "Safety Notice: Cultural education and local wellness navigation only — not a medical diagnosis or prescription. Switch back to Night Triage or call 120 for acute symptoms.",
-    wDisclaimer: "Local Heritage Note: Features authentic Quzhou cultural assets (Southern Confucius Clan Temple, Yang Jizhou Acupuncture, Lei's Medicine, Changshan Huyou & Qu-Liu-Wei).",
-    wReadBtn: "🔊 Read section aloud",
-    wBackBtn: "🚨 Back to Night Triage",
-    wellnessTopics: [
-      {
-        id: "nankong",
-        tab: "📜 Confucian Care",
-        quote: "Analects: 'Bring comfort to the elderly, trust to friends, and cherish the young.' & 'Eat in season.'",
-        boxes: [
-          { title: "Accessible Health Literacy", body: "Translating complex emergency guidelines into plain, voice-assisted action cards for every family.", tag: "Education for All" },
-          { title: "Senior & Child Night Safety", body: "Preventing senior night falls and guiding parents on pediatric fever red flags.", tag: "Seniors & Children" }
-        ]
-      },
-      {
-        id: "medicine",
-        tab: "🩺 Quzhou Medical Heritage",
-        quote: "Hometown of Ming Dynasty 'Acupuncture Sage' Yang Jizhou & Lei's Seasonal Medicine.",
-        boxes: [
-          { title: "Yang Jizhou Acupuncture (National ICH)", body: "Experience authentic acupuncture, moxibustion, and rehabilitation at Quzhou TCM Hospital (Yang Jizhou Hospital) & Culture Center.", tag: "Quzhou TCM Hospital" },
-          { title: "Lei's Medicine & Seasonal Care", body: "Over 200 years of local seasonal wellness wisdom supporting Quzhou's senior wellness tourism.", tag: "Preventive Wellness" }
-        ]
-      },
-      {
-        id: "diet",
-        tab: "🍊 Healthy Diet & Local Economy",
-        quote: "Food as daily nourishment: pairing Quzhou's famous spicy cuisine with Changshan Huyou & Qu-Liu-Wei herbal heritage.",
-        boxes: [
-          { title: "Changshan Huyou 'U-Series'", body: "Refreshing Huyou juice, green fruit tea, and paste — the local favorite after enjoying Quzhou's spicy specialties.", tag: "Local Specialty" },
-          { title: "Qu-Liu-Wei Medicinal Gastronomy", body: "Featuring Qu-Zhike, raspberry, and medicinal cuisine bases connecting safety trust with sustainable local tourism.", tag: "Wellness Tourism" }
-        ]
-      }
-    ]
-  }
-};
-
-let lang = 'zh';
-let activeMode = 'triage';
-let activePersona = 'elder';
-let activeTopic = 'nankong';
-let livesAlone = null;
-let consent = null;
-let lastResult = null;
-
-const $ = id => document.getElementById(id);
-function t(k){ return I18N[lang][k]; }
-function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
-
-function switchMode(mode){
-  activeMode = mode;
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-  $('tabTriage').classList.toggle('active', mode === 'triage');
-  $('tabWellness').classList.toggle('active', mode === 'wellness');
-  $('triageMode').classList.toggle('hidden', mode !== 'triage');
-  $('wellnessMode').classList.toggle('hidden', mode !== 'wellness');
-  if (mode === 'wellness') renderWellness();
-  window.scrollTo(0, 0);
-}
-
-function applyLang(){
-  document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
-  $('brandText').textContent = t('brand');
-  $('brandSub').textContent = t('brandSub');
-  $('call120').textContent = t('call120');
-  $('regionPill').textContent = t('regionPill');
-  $('tabTriageTitle').textContent = t('tabTriageTitle');
-  $('tabTriageDesc').textContent = t('tabTriageDesc');
-  $('tabWellnessTitle').textContent = t('tabWellnessTitle');
-  $('tabWellnessDesc').textContent = t('tabWellnessDesc');
-  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
-  $('complaint').placeholder = t('complaintPh');
-  $('age').placeholder = t('agePh');
-  $('allergies').placeholder = t('allergyPh');
-  $('plannedMed').placeholder = t('plannedMedPh');
-  $('micBtn').textContent = t('mic');
-  $('nextBtn').textContent = t('next');
-  $('assessBtn').textContent = t('assess');
-  $('backBtn').textContent = t('back');
-  $('readBtn').textContent = t('read');
-  $('restartBtn').textContent = t('restart');
-  $('agreeBtn').textContent = t('agree');
-  $('declineBtn').textContent = t('decline');
-  $('reconsiderBtn').textContent = t('reconsider');
-  $('withdrawBtn').textContent = t('withdraw');
-  $('disclaimer').textContent = t('disclaimer');
-  $('bridgeTag').textContent = t('bridgeTag');
-  $('bridgeText').textContent = t('bridgeText');
-  $('goWellnessBtn').textContent = t('goWellnessBtn');
-  $('wMainTitle').textContent = t('wMainTitle');
-  $('wMainSub').textContent = t('wMainSub');
-  $('wBanner').textContent = t('wBanner');
-  $('wDisclaimer').textContent = t('wDisclaimer');
-  $('langBtn').textContent = (lang === 'en') ? '中文界面' : 'English';
-  renderConsentBody();
-  renderPersonas();
-  renderChips();
-  renderAlone();
-  renderWellness();
-  if (lastResult && !$('result').classList.contains('hidden')) render(lastResult);
-}
-
-function renderConsentBody(){
-  const box = $('consentBody'); box.textContent = '';
-  t('consentBody').forEach(([h, b]) => {
-    box.appendChild(el('h3', null, h));
-    box.appendChild(el('p', null, b));
-  });
-}
-
-function getPersonaObj(){
-  return t('personas').find(p => p.id === activePersona) || t('personas')[0];
-}
-
-function renderPersonas(){
-  const box = $('personaRow'); box.textContent = '';
-  t('personas').forEach(p => {
-    const b = el('button', 'chip persona' + (activePersona === p.id ? ' active' : ''), p.label);
-    b.onclick = () => {
-      activePersona = p.id;
-      if (!$('age').value) $('age').value = p.defaultAge;
-      else $('age').value = p.defaultAge;
-      renderPersonas();
-      renderChips();
-    };
-    box.appendChild(b);
-  });
-}
-
-function renderChips(){
-  const box = $('quickChips'); box.textContent = '';
-  const p = getPersonaObj();
-  p.chips.forEach(c => {
-    const b = el('button', 'chip', c);
-    b.onclick = () => {
-      $('complaint').value = c;
-      $('age').value = p.defaultAge;
-    };
-    box.appendChild(b);
-  });
-}
-
-function renderAlone(){
-  const box = $('aloneRow'); box.textContent = '';
-  [['aloneY', true], ['aloneN', false], ['aloneU', null]].forEach(([k, v]) => {
-    const b = el('button', 'chip' + (livesAlone === v ? ' active' : ''), t(k));
-    b.onclick = () => { livesAlone = v; renderAlone(); };
-    box.appendChild(b);
-  });
-}
-
-function renderWellness(){
-  const nav = $('topicNav'); nav.textContent = '';
-  const topics = t('wellnessTopics');
-  topics.forEach(tp => {
-    const b = el('button', 'topic-btn' + (activeTopic === tp.id ? ' active' : ''), tp.tab);
-    b.onclick = () => { activeTopic = tp.id; renderWellness(); };
-    nav.appendChild(b);
-  });
-  const cur = topics.find(x => x.id === activeTopic) || topics[0];
-  const card = $('wellnessCard'); card.textContent = '';
-  card.appendChild(el('div', 'w-quote', cur.quote));
-  const grid = el('div', 'w-grid');
-  const speakParts = [cur.quote];
-  cur.boxes.forEach(bx => {
-    const item = el('div', 'w-box');
-    item.appendChild(el('h3', null, bx.title));
-    item.appendChild(el('p', null, bx.body));
-    item.appendChild(el('span', 'w-tag', bx.tag));
-    grid.appendChild(item);
-    speakParts.push(bx.title + '。' + bx.body);
-  });
-  card.appendChild(grid);
-  const actions = el('div', 'big-actions');
-  const readB = el('button', 'btn gold', t('wReadBtn'));
-  readB.onclick = () => speak(speakParts.join('。'));
-  const backB = el('button', 'btn secondary', t('wBackBtn'));
-  backB.onclick = () => switchMode('triage');
-  actions.appendChild(readB);
-  actions.appendChild(backB);
-  card.appendChild(actions);
-}
-
-function show(id){
-  ['consent','declined','step1','step2','result'].forEach(x => $(x).classList.add('hidden'));
-  $(id).classList.remove('hidden');
-  window.scrollTo(0, 0);
-}
-
-/* ---- 顶部双模式切换 ---- */
-$('tabTriage').onclick = () => switchMode('triage');
-$('tabWellness').onclick = () => switchMode('wellness');
-$('goWellnessBtn').onclick = () => switchMode('wellness');
-
-/* ---- PIPL 知情同意门 ---- */
-$('agreeBtn').onclick = () => {
-  consent = { version: 'PIPL-notice-v1.1', at: new Date().toISOString() };
-  $('age').value = getPersonaObj().defaultAge;
-  show('step1');
-};
-$('declineBtn').onclick = () => show('declined');
-$('reconsiderBtn').onclick = () => show('consent');
-$('restartBtn').onclick = () => {
-  lastResult = null;
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-  show('step1');
-};
-$('withdrawBtn').onclick = () => {
-  consent = null; livesAlone = null; lastResult = null;
-  $('complaint').value = ''; $('age').value = ''; $('allergies').value = ''; $('plannedMed').value = '';
-  $('actionList').textContent = ''; $('tierBadge').textContent = ''; $('engineLine').textContent = '';
-  $('safeWellnessBridge').classList.add('hidden');
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-  renderAlone();
-  show('consent');
-};
-
-/* ---- 评估入口：优先后端 /assess，离线自动走本地镜像引擎 ---- */
-async function runAssess(payload){
-  if (window.ASSESS_ENDPOINT){
-    try{
-      const res = await fetch(window.ASSESS_ENDPOINT, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(Object.assign({consent}, payload))
-      });
-      if (res.ok) return await res.json();
-      window._backendDown = true;
-    }catch(e){ window._backendDown = true; }
-  }
-  return TriageEngine.assess(payload);
-}
-
-$('nextBtn').onclick = () => {
-  if(!$('complaint').value.trim()){ $('complaint').placeholder = t('complaintPh'); $('complaint').focus(); return; }
-  if(!$('age').value) $('age').value = getPersonaObj().defaultAge;
-  show('step2');
-};
-$('backBtn').onclick = () => show('step1');
-
-$('assessBtn').onclick = async () => {
-  const r = await runAssess({
-    symptom_text: $('complaint').value,
-    age: $('age').value,
-    allergies: $('allergies').value,
-    planned_med: $('plannedMed').value
-  });
-  lastResult = r;
-  render(r);
-};
-
-/* ---- 行动卡安全渲染（纯 textContent 杜绝 XSS） ---- */
-function buildCard(lines){
-  const list = $('actionList'); list.textContent = '';
-  lines.forEach(([cls, mainText]) => {
-    const li = el('li', 'item ' + (cls || ''));
-    li.appendChild(el('span', null, mainText));
-    list.appendChild(li);
-  });
-}
-
-function render(r){
-  const badge = $('tierBadge');
-  const navLabel = t('tierNav')[r.tier] || r.tier;
-  badge.textContent = (lang === 'zh' ? '风险等级：' : 'RISK: ') + navLabel;
-  badge.className = 'tier ' + (r.tier === 'insufficient_info' ? 'info' : r.tier);
-  $('engineLine').textContent = '规则引擎: ' + r.rules_version + ' · 命中规则 ' +
-    r.triggered_rules.map(h => h.rule_id).join(', ') + ' · 审计号 ' + r.audit_id +
-    ' · llm_override_allowed=false' + (r.fallback_used ? ' · 保守回退' : '') +
-    (window._backendDown ? ' · 离线镜像兜底' : '') +
-    ' · 指纹 ' + TriageEngine.build;
-
-  const ageNum = parseInt($('age').value, 10);
-  const isChild = !isNaN(ageNum) && ageNum <= 6;
-  const L = [];
-  if (r.tier === 'emergency'){
-    L.push(['now', t('emergencyNow')]);
-    L.push(['', t('emergencyDo')]);
-  }
-  if (r.tier === 'high'){
-    L.push(['now', t('high')]);
-    if (isChild) L.push(['', t('childNote')]);
-    if (/blood pressure|降压|amlodipine|氨氯地平|硝苯地平/i.test($('complaint').value + JSON.stringify(r.triggered_rules))) {
-      L.push(['', t('highBP')]);
+    {
+      label: "🧳 游客吃辣非急症",
+      meta: "来衢游客 · 35 岁 · 水亭门晚餐后",
+      payload: { symptom_text: "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛", age: 35 },
+      nav: "24–48h 社区或衢州市中医医院（杨继洲医院） · 放行三衢康养贴士"
     }
+  ];
+
+  const tierTitle = {
+    emergency: "EMERGENCY · 极高危直通 120",
+    high: "HIGH · 高风险当晚三甲急诊",
+    medium: "MEDIUM · 中风险安全放行",
+    low: "LOW · 低风险居家观察",
+    insufficient_info: "INSUFFICIENT · 禁止自动判低"
+  };
+
+  document.getElementById("heroVersion").textContent = TriageEngine.version;
+  document.getElementById("heroBuild").textContent = TriageEngine.build;
+
+  const tabs = document.getElementById("heroDemoTabs");
+  let current = 0;
+
+  function renderSample(idx) {
+    current = idx;
+    const s = samples[idx];
+    const t0 = performance.now();
+    const r = TriageEngine.assess(s.payload);
+    const dt = Math.max(0.02, performance.now() - t0).toFixed(2);
+
+    tabs.textContent = "";
+    samples.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hv-demo-tab" + (i === idx ? " active" : "");
+      b.textContent = item.label;
+      b.onclick = () => renderSample(i);
+      tabs.appendChild(b);
+    });
+
+    document.getElementById("heroSampleMeta").textContent = s.meta;
+    document.getElementById("heroSampleText").textContent = "“" + s.payload.symptom_text + "”";
+    const row = document.getElementById("heroResultRow");
+    row.className = "hv-result-row tier-" + r.tier;
+    document.getElementById("heroTierText").textContent = tierTitle[r.tier] || r.tier;
+    document.getElementById("heroNavText").textContent = s.nav;
+    document.getElementById("heroRulesText").textContent = r.triggered_rules.map(h => h.rule_id).join(" · ");
+    document.getElementById("heroLatency").textContent = dt + "ms";
+    document.getElementById("heroAudit").textContent = r.audit_id;
   }
-  if (r.tier === 'medium'){
-    L.push(['now', t('medium1')]);
-    if (isChild) L.push(['', t('childNote')]);
-    L.push(['', t('medium2')]);
-  }
-  if (r.tier === 'low') L.push(['now', t('low')]);
-  if (r.tier === 'insufficient_info') L.push(['now', t('insufficient')]);
-  if (r.allergy_conflict) L.push(['now', t('allergyStop')]);
-  if (activePersona === 'tourist') L.push(['', t('touristNote')]);
-  L.push(['', t('bring')]);
-  const main = $('complaint').value.trim();
-  if (main) L.push(['', t('talkDoctorPre') + main + t('talkDoctorPost')]);
-  if (livesAlone === true) L.push(['', t('familyCall')]);
-  L.push(['escalate', t('escalate')]);
-  buildCard(L);
 
-  // 严格遵守“急症零商业”边界：仅 medium / low 放行温和康养导览卡，emergency / high / insufficient_info 隐藏
-  const showBridge = (r.tier === 'medium' || r.tier === 'low') && !r.allergy_conflict;
-  $('safeWellnessBridge').classList.toggle('hidden', !showBridge);
-
-  show('result');
-  $('readBtn').onclick = () => speak(L.map(x => x[1]).join('。'));
-}
-
-/* ---- 语音输入与适老化慢速朗读（zh-CN / en-US） ---- */
-$('micBtn').onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ $('micBtn').textContent = (lang==='en') ? 'Speech not supported in this browser' : '当前浏览器不支持语音输入'; return; }
-  const rec = new SR();
-  rec.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
-  rec.interimResults = false;
-  $('micBtn').textContent = t('micListening');
-  rec.onresult = e => { $('complaint').value = e.results[0][0].transcript; $('micBtn').textContent = t('mic'); };
-  rec.onerror = rec.onend = () => { $('micBtn').textContent = t('mic'); };
-  rec.start();
-};
-
-function speak(text){
-  const TTS = window.speechSynthesis; if(!TTS) return;
-  TTS.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
-  u.rate = 0.90;
-  TTS.speak(u);
-}
-
-$('langBtn').onclick = () => { lang = (lang === 'zh') ? 'en' : 'zh'; applyLang(); };
-applyLang();
-show('consent');
+  renderSample(0);
+})();
 </script>
 </body>
 </html>
