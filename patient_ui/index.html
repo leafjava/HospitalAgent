@@ -3,415 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f8fafc">
-<title>南孔医晓 YiXiao · “老者安之，少者怀之”衢州“一老一小”夜间急救与三衢康养智能体</title>
-<link rel="stylesheet" href="style.css?v=2.3">
+<meta name="theme-color" content="#f6f3ec">
+<title>南孔医晓 YiXiao · 衢州“一老一小”夜间急救与三衢康养</title>
+<link rel="preload" href="fonts/yx-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yixiao.css?v=3.1">
 </head>
 <body class="landing-page">
 
-<!-- ══════════════════════ NAV ══════════════════════ -->
 <header class="nav">
   <div class="shell nav-inner">
-    <a href="index.html" class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
-          <path d="M9 12h6"/><path d="M12 9v6"/>
-        </svg>
+    <a href="index.html" class="brand" aria-label="南孔医晓 首页">
+      <span class="seal" aria-hidden="true"><span>南孔</span><span>医晓</span></span>
+      <span>
+        <span class="brand-name">南孔医晓</span>
+        <span class="brand-sub">衢州“一老一小”夜间急救与三衢康养</span>
       </span>
-      南孔医晓 YiXiao
-      <span class="brand-sub">衢州“一老一小”夜间急救与三衢康养</span>
     </a>
-
     <nav class="nav-links" aria-label="页面导航">
-      <a href="#nankong">南孔三典</a>
-      <a href="#hardware">软硬一体与自进化</a>
-      <a href="#loop">双引擎闭环</a>
-      <a href="#rules">核心规则</a>
-      <a href="#platform">网易智企与隐私</a>
+      <a href="triage.html">深夜急救分诊</a>
+      <a href="wellness.html">三衢康养学堂</a>
+      <a href="clinical.html">8-Agent 临床工作台</a>
     </nav>
-
     <div class="nav-cta">
-      <a href="clinical.html" class="btn btn-ghost btn-sm" style="border-color:#0284c7;color:#0369a1;font-weight:700;">🧠 8-Agent 临床推理</a>
-      <a href="wellness.html" class="btn btn-ghost btn-sm">三衢康养学堂</a>
-      <a href="triage.html" class="btn btn-primary btn-sm">进入分诊演示 →</a>
-      <a href="tel:120" class="btn-120-pill"><i class="pulse-dot"></i>120 急救</a>
+      <a href="tel:120" class="btn-120-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        120 急救
+      </a>
     </div>
   </div>
 </header>
 
 <main>
 
-<!-- ══════════════════════ HERO ══════════════════════ -->
 <section class="hero">
-  <div class="bg-aurora" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
-
+  <div class="mist" aria-hidden="true"></div>
   <div class="shell">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="hero-badge">
-          <span class="dot" aria-hidden="true"></span>
-          源自《论语·公冶长》 · <b>网易智企帝王蟹黑客松（衢州站）TOP25 决赛</b>
-        </span>
-
-        <h1>老者安之，少者怀之<br><em class="grad-text">南孔医晓 · 守夜三衢</em></h1>
-
-        <p class="hero-sub">承《论语》“老者安之、少者怀之 / 有教无类 / 不时不食” · 0.06ms 生命直通 × 三衢康养消费闭环</p>
-
-        <p class="hero-copytext">
-          《论语·公冶长》言<strong>“老者安之，朋友信之，少者怀之”</strong>，《论语·卫灵公》言<strong>“有教无类”</strong>，《论语·乡党》言<strong>“不时不食”</strong>。
-          面对我国<strong>超 4 亿慢性病患者与超 3 亿银发人口</strong>的居家守护刚需，项目依托<strong>太原理工大学集成电路学院张虎林教授实验室</strong>的<strong>柔性水凝胶多模态传感硬件底座</strong>，
-          融合<strong>0.06ms 确定性规则引擎 + DeepSeek 长期健康记忆与受控自进化</strong>，守护“一老一小”、术后康复与来衢游客深夜安全，并串联三衢医脉与常山胡柚/衢六味带动地方消费。
-        </p>
-
+    <div class="hero-grid">
+      <div>
+        <p class="hero-kicker">网易智企帝王蟹黑客松（衢州站）赛道 E 决赛作品</p>
+        <h1 data-ink data-ink-delay="250" data-ink-gap="110">老者安之，<br>少者怀之。</h1>
+        <p class="hero-source">《论语·公冶长》</p>
+        <p class="hero-lede">凌晨两点，老人说胸口闷，孩子烧到 39 度，要不要叫 120？南孔医晓先用确定性规则在毫秒内分出轻重，再告诉你今晚该去哪里。急症页面只给救命的指引，不夹带任何推荐。</p>
         <div class="hero-actions">
-          <a href="triage.html" class="btn btn-primary btn-lg">
-            进入夜间分诊演示
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg>
-          </a>
-          <a href="clinical.html" class="btn btn-ghost btn-lg" style="border-color:#0284c7;color:#0369a1;background:rgba(224,242,254,.72);font-weight:700;">
-            🧠 8-Agent 临床推理工作台
-          </a>
-          <a href="wellness.html" class="btn btn-warm btn-lg">
-            探索三衢康养学堂
-          </a>
-        </div>
-
-        <div class="hero-meta">
-          <span>✓ <b>8-Agent</b> 接力（19科室/584疾病/837检查）</span>
-          <span>✓ <b>Safety Gate</b> 驳回修订闭环</span>
-          <span>✓ <b>105/105</b> 确定性规则零误差</span>
+          <a href="triage.html" class="btn btn-primary btn-lg">开始夜间分诊</a>
+          <a href="wellness.html" class="btn btn-ghost btn-lg">三衢康养学堂</a>
+          <a href="clinical.html" class="btn-text">医生端：8-Agent 临床工作台</a>
         </div>
       </div>
 
-      <!-- 全站唯一的深色高光舞台：真实引擎实时试跑预览 -->
-      <aside class="hero-visual" aria-label="确定性规则引擎实时预览">
-        <div class="hv-chrome">
-          <div class="hv-chip live">● 确定性引擎在线</div>
-          <div class="hv-chip mono" id="heroVersion">CN-QZ-RULES v1.1</div>
-          <div class="hv-chip mono" id="heroBuild" style="margin-left:auto;">sha256:loading</div>
+      <aside class="engine-card" aria-label="规则引擎现场试算">
+        <div class="ec-head">
+          <span class="ec-title">规则引擎现场试算</span>
+          <span class="ec-ver"><span id="heroVersion">CN-QZ-RULES v1.1</span>　<span id="heroBuild" class="mono">sha256:…</span></span>
         </div>
-
-        <div class="hv-stage-body">
-          <div class="hv-demo-tabs" id="heroDemoTabs"></div>
-          <div class="hv-input-box">
-            <span class="hv-input-label" id="heroSampleMeta">患者主诉输入</span>
-            <div id="heroSampleText"></div>
-          </div>
-
-          <div class="hv-result-row" id="heroResultRow">
-            <div>
-              <div class="hv-tier-pill" id="heroTierText">正在计算...</div>
-              <div class="hv-rule-tag" id="heroNavText"></div>
-            </div>
-            <div class="hv-rule-tag" id="heroRulesText"></div>
-          </div>
-
-          <div class="hv-stats-grid">
-            <div class="hv-mini-stat">
-              <strong id="heroLatency">0.06ms</strong>
-              <span>引擎实测耗时</span>
-            </div>
-            <div class="hv-mini-stat">
-              <strong>105/105</strong>
-              <span>双端回归通过</span>
-            </div>
-            <div class="hv-mini-stat">
-              <strong>FALSE</strong>
-              <span>LLM 降级权限</span>
-            </div>
-          </div>
-
-          <div class="hv-foot-bar">
-            <span>审计号：<code class="mono" id="heroAudit" style="background:rgba(255,255,255,.12);border-color:transparent;color:#fff;">--</code></span>
-            <a href="triage.html" style="color:#7ff0c4;font-weight:660;">打开完整分诊工作台 →</a>
-          </div>
+        <div class="hv-demo-tabs" id="heroDemoTabs" role="tablist"></div>
+        <div class="hv-timer" id="heroTimer"><i></i></div>
+        <span class="hv-input-label" id="heroSampleMeta">患者主诉</span>
+        <div class="hv-quote" id="heroSampleText"></div>
+        <div class="hv-result-row" id="heroResultRow" aria-live="polite">
+          <div class="hv-tier-pill" id="heroTierText">正在计算</div>
+          <div class="hv-nav" id="heroNavText"></div>
+          <div class="hv-rules" id="heroRulesText"></div>
+        </div>
+        <div class="hv-stats-grid">
+          <div class="hv-mini-stat"><strong id="heroLatency">0.06ms</strong><span>本次判定耗时</span></div>
+          <div class="hv-mini-stat"><strong>105/105</strong><span>双端回归一致</span></div>
+          <div class="hv-mini-stat"><strong>不可降级</strong><span>大模型无权调低</span></div>
+        </div>
+        <div class="hv-foot-bar">
+          <span>审计号 <code id="heroAudit">--</code></span>
+          <span>在浏览器本地运行，不联网</span>
         </div>
       </aside>
     </div>
 
-    <!-- 实测数据条 -->
-    <div class="proof-wrap">
-      <div class="proof-strip">
-        <div class="proof-cell">
-          <b>0.06<i>ms</i></b>
-          <span>确定性规则引擎均耗，绕过模型等待直判高危红旗</span>
-        </div>
-        <div class="proof-cell">
-          <b>105<i>/ 105</i></b>
-          <span>Python 后端与前端 JS 同源指纹对拍 100% 一致</span>
-        </div>
-        <div class="proof-cell">
-          <b>0<i>商业干扰</i></b>
-          <span>高危急症页面物理隐藏全部文化与消费卡片，敬畏生命</span>
-        </div>
-        <div class="proof-cell">
-          <b>多轮<i>AI 协同</i></b>
-          <span>确定性底线只升不降 + DeepSeek 细致护理与语音追问</span>
-        </div>
-      </div>
+    <svg class="hero-hills" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
+      <circle class="moon" cx="1010" cy="28" r="16" pathLength="1"/>
+      <path class="h3" pathLength="1" d="M0 96 C 90 80 150 62 240 70 S 400 46 500 64 S 660 30 760 52 S 920 70 1010 56 S 1140 40 1200 52"/>
+      <path class="h2" pathLength="1" d="M0 112 C 70 104 140 84 230 92 S 380 70 470 88 S 600 60 700 80 S 860 96 960 82 S 1110 70 1200 86"/>
+      <path class="h1" pathLength="1" d="M0 126 C 120 120 200 104 300 110 S 470 96 560 112 S 700 88 820 104 S 1000 118 1090 108 S 1170 102 1200 106"/>
+    </svg>
+    <div class="figures" data-reveal data-stagger>
+      <div class="figure"><b><span data-count="0.06">0.06</span><small>ms</small></b><span>规则引擎平均判定耗时，不等大模型就能先亮红灯</span></div>
+      <div class="figure"><b><span data-count="105">105</span><small>/105</small></b><span>Python 后端与前端 JS 同源规则，回归用例全部一致</span></div>
+      <div class="figure"><b><span data-count="0">0</span></b><span>急症页面上的文化、商业与消费内容</span></div>
+      <div class="figure"><b><span data-count="8">8</span></b><span>医生端接力的临床智能体，覆盖 19 科室、584 种疾病、837 项检查</span></div>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════ 南孔三典 × AI 医疗映射 ══════════════════════ -->
+<section class="section section-tint" id="paths">
+  <div class="shell">
+    <header class="section-head" data-reveal>
+      <h2>三个入口，<br>各管一件事</h2>
+      <p>急的时候只救命，不急的时候再讲养生；医生那一侧，由八个智能体接力把关，任何结论都要先过安全审查。</p>
+    </header>
+    <div class="paths line-draw" data-reveal data-stagger>
+      <a class="path is-urgent" href="triage.html">
+        <h3>深夜急救分诊<span class="path-for">给家属、独居老人和来衢游客</span></h3>
+        <p>说出哪里不舒服，毫秒内分出轻重：打 120、今晚去急诊，还是明天看门诊。水凝胶贴片的心率和冷汗也算进来，老人嘴上硬扛也瞒不过去。</p>
+        <span class="path-meta"><b>急症零商业</b>每轮追问只升不降</span>
+        <span class="path-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="path" href="wellness.html">
+        <h3>三衢康养学堂<span class="path-for">给银发长辈和慢病家庭</span></h3>
+        <p>不急的时候，问问冬天喝什么茶、去哪做杨继洲针灸、在家怎么练防跌倒。一旦问到胸闷冷汗这类急症，立刻停下所有推荐，切回急救。</p>
+        <span class="path-meta"><b>急症自动熔断</b>0.9 倍慢速朗读</span>
+        <span class="path-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="path" href="clinical.html">
+        <h3>8-Agent 临床工作台<span class="path-for">给急诊与社区医生</span></h3>
+        <p>分诊、问诊、鉴别、检查规划、双专科会诊、主治综合、安全审查、审计，八个智能体围绕同一份病例接力。Safety Gate 有权驳回主治方案。</p>
+        <span class="path-meta"><b>检查结果由人录入</b>系统不伪造数据</span>
+        <span class="path-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="nankong">
   <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow warm">文化立意 · 引经据典</span>
-      <h2>从《论语》与南孔家庙出发：三大经典的人文与健康映射</h2>
-      <p>克制而不牵强——每一重产品设计，都扎根于可考的《论语》原典与衢州本土医脉文化。</p>
+    <header class="section-head" data-reveal>
+      <h2>从南孔家庙出发</h2>
+      <p>衢州孔氏南宗家庙供奉孔子、孔鲤、孔伋祖孙三代。代际相守，是这个产品的起点；每一处设计都能在《论语》里找到出处。</p>
     </header>
-
-    <div class="classic-grid">
-      <article class="classic-card">
-        <span class="classic-source">📜 典出：《论语·公冶长》 &amp; 南宗家庙“祖孙三代同堂”</span>
-        <h3 class="classic-quote">“老者安之，朋友信之，少者怀之。”</h3>
-        <div class="classic-map-arrow">↳ 映射人群：“一老一小”银发经济 + 来衢游客三重守护</div>
-        <p class="classic-desc">
-          衢州孔氏南宗家庙独供孔子、孔鲤、孔伋<strong>祖孙三代一家人</strong>，彰显代际相守。
-          《南孔医晓》以双向年龄规则精准守护<strong>独居老人（老者安之）</strong>与<strong>≤6岁婴幼儿（少者怀之）</strong>，
-          并将守护码铺入水亭门、孔庙周边酒店民宿，让<strong>八方来衢游客（朋友信之）</strong>深夜突发不适也能获得有礼、安心的分级指引。
-        </p>
+    <div class="classics" data-reveal data-stagger>
+      <article class="classic">
+        <blockquote>老者安之，朋友信之，少者怀之。</blockquote>
+        <cite>《论语·公冶长》</cite>
+        <h3>守护三类人</h3>
+        <p>独居老人、6 岁以下幼儿，以及深夜在酒店民宿突发不适的来衢游客。年龄规则双向生效：75 岁以上放大风险，幼儿误服与 39℃ 以上高热直接升级。</p>
       </article>
-
-      <article class="classic-card">
-        <span class="classic-source">📜 典出：《论语·卫灵公》 · 子曰：“有教无类”</span>
-        <h3 class="classic-quote">打破知识壁垒，让普通家庭听得懂、用得上</h3>
-        <div class="classic-map-arrow">↳ 映射产品：打破医学信息壁垒 · 适老化语音与多轮科普</div>
-        <p class="classic-desc">
-          孔子兴办私学打破世家对知识的垄断，让普罗大众皆可受教。
-          今天专业急救指南晦涩冗长、老人看不清搜网徒增焦虑；《南孔医晓》以 <strong>DeepSeek 细致护理指引 + 0.9x 慢速语音朗读 + 多轮语音追问</strong>，
-          把医学常识翻译成大白话行动卡，践行数字时代的家庭健康教育普惠。
-        </p>
+      <article class="classic">
+        <blockquote>有教无类。</blockquote>
+        <cite>《论语·卫灵公》</cite>
+        <h3>听得懂，用得上</h3>
+        <p>把晦涩的急救指南翻成大白话行动卡，支持语音口述和 0.9 倍慢速朗读。看不清字的老人，也能听懂今晚该做什么。</p>
       </article>
-
-      <article class="classic-card">
-        <span class="classic-source">📜 典出：《论语·乡党》 · “不时不食” × 三衢医脉</span>
-        <h3 class="classic-quote">顺应四时科学食养，务实护民促康养</h3>
-        <div class="classic-map-arrow">↳ 映射经济：急症零商业，非急症联动三衢医脉与健康饮食消费</div>
-        <p class="classic-desc">
-          《论语·乡党》倡导“不时不食”的科学饮食卫生观。
-          《南孔医晓》在急症层严守现代医学底线、<strong>零商业零干扰</strong>；在非急症层通过「三衢康养学堂」结合
-          <strong>国家级非遗杨继洲针灸</strong>、<strong>雷氏医学《时病论》</strong>与<strong>常山胡柚 / “衢六味”药膳</strong>，自然带动衢州康养体验与农文旅消费。
-        </p>
+      <article class="classic">
+        <blockquote>不时不食。</blockquote>
+        <cite>《论语·乡党》</cite>
+        <h3>先保命，再养生</h3>
+        <p>急症层只讲现代医学；确认没有红旗之后，才谈杨继洲针灸、雷氏《时病论》节气调养、常山胡柚与“衢六味”食养。</p>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════ 产学研软硬一体 + 双飞轮进化 ══════════════════════ -->
-<section class="section section-alt" id="hardware">
+<section class="section section-tint" id="rules">
   <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow">硬科技底座 × 持续进化</span>
-      <h2>水凝胶柔性多模态传感 × 家庭长期记忆 × 临床受控自进化</h2>
-      <p>面向全国超 4 亿慢性病患者、超 3 亿银发人群及术后居家康复群体，突破纯软件“只能靠嘴描述”的盲区，形成端—边—云一体化主动健康守护。</p>
+    <header class="section-head" data-reveal>
+      <h2>先由规则判，<br>大模型不能改</h2>
+      <p>风险等级只由确定性规则决定，大模型只负责把护理建议讲清楚，不能把急症调低。规则写在同一份 <code>rules_definition.json</code> 里，同时驱动后端与浏览器。</p>
     </header>
-
-    <div class="feat-grid">
-      <article class="card">
-        <div class="card-title"><span class="ei-icon">🧬</span>顶刊水凝胶多模态传感硬件</div>
-        <p class="card-desc">依托<strong>太原理工大学集成电路学院张虎林教授课题组</strong>（曾以第一单位在国际顶刊 <strong><em>Nature Communications</em></strong> 等发表自供电多模态水凝胶电子皮肤成果）。当前处于成果转化期：以<strong>腕部贴片 / 柔性头巾</strong>无创采集体温、心率与体液信号，<strong>预计 6 个月完成 MVP 研发、1 年内取得可穿戴智能医疗设备小试报告</strong>。</p>
-        <span class="card-tag">Nature Communications 成果转化</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon critical">⚡</span>客观体征融合 · 破解“老人爱硬扛”</div>
-        <p class="card-desc">主观语音主诉 + 客观贴片体征 + 长期用药档案三源融合：即便老人嘴上说“只是有点累”，一旦贴片测得心率飙升+冷汗波动或幼儿高热 ≥39℃，立刻触发 <code>R08-HW-01/02</code> 强制预警。</p>
-        <span class="card-tag danger">端边协同 · 主动预警</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon good">👨‍👩‍👧‍👦</span>家庭长期健康记忆 · 越用越懂全家</div>
-        <p class="card-desc">在 PIPL 自主授权下，持续沉淀一老一小慢病、长期用药、过敏史与纵向健康时间线；下次突发不适自动关联前天跌倒/用药史，并可一键导出「急诊 10 秒病史摘要」。</p>
-        <span class="card-tag good">飞轮一 · 个人纵向基线</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warm">📈</span>临床专家在环 · 受控自进化飞轮</div>
-        <p class="card-desc">每轮对话支持一键标记方言/口语难例，严格去标识化进入进化样本池，经临床专家签核后回流单一事实源与 100% 双端回归基线——持续变准，绝不黑盒漂移。</p>
-        <span class="card-tag warm">飞轮二 · 105 → N 持续扩充</span>
-      </article>
+    <div class="rules line-draw" data-reveal data-stagger>
+      <div class="rule"><h3>心梗胸痛</h3><p>听得懂“心口窝堵得慌、直冒冷汗”这类老年口语，任何年龄直通 120，明确禁止自行驾车。</p><span class="rule-tag"><span class="tier em">立即 120</span><br>R02-EM-01a</span></div>
+      <div class="rule"><h3>中风与意识危机</h3><p>口角歪斜、单侧无力、言语不清、抽搐、晕厥，以及呼吸停止等生命体征危象。</p><span class="rule-tag"><span class="tier em">立即 120</span><br>R02-EM-00~04</span></div>
+      <div class="rule"><h3>幼儿误服药物</h3><p>6 岁以下孩子误服任何成人药物一律直通 120，严禁抠喉催吐；“趁大人不注意”这类口语也能识别。</p><span class="rule-tag"><span class="tier em">立即 120</span><br>R03-EM-09</span></div>
+      <div class="rule"><h3>游客急性过敏</h3><p>古城晚餐后嘴唇肿、全身风团或喉头发紧，立即 120，并提醒同步通知酒店前台开门引路。</p><span class="rule-tag"><span class="tier em">立即 120</span><br>R02-EM-05</span></div>
+      <div class="rule"><h3>幼儿高热 39℃ 以上</h3><p>升级为高风险，指引当晚前往衢州市人民医院（四省边际中心医院）儿科急诊。</p><span class="rule-tag"><span class="tier hi">当晚急诊</span><br>R11-HI-09b</span></div>
+      <div class="rule"><h3>服抗凝药后跌倒</h3><p>华法林、利伐沙班、阿司匹林、氯吡格雷：任何跌倒升为高风险，磕到头直接 120。</p><span class="rule-tag"><span class="tier hi">当晚急诊</span><br>R12-HI-12</span></div>
+      <div class="rule"><h3>过敏与用药冲突</h3><p>青霉素、磺胺、NSAID 过敏史与准备吃的药相冲突时，强制提示停药，并过滤“否认过敏”之类的干扰表述。</p><span class="rule-tag"><span class="tier md">用药拦截</span><br>ALLERGY</span></div>
+      <div class="rule"><h3>说不清时不判低</h3><p>空输入或含糊表达一律不判为低风险，转 12320 卫生热线；引擎异常或超时 2 秒，保守回退为高风险。</p><span class="rule-tag"><span class="tier ok">保守兜底</span><br>R99-II-00 / R98-FB-97</span></div>
     </div>
+    <p class="rules-note">105 条回归用例在 Python 与 JS 两端逐条对拍，结果完全一致；前端引擎由同一份规则自动生成，绑定 SHA-256 指纹。</p>
   </div>
 </section>
 
-<!-- ══════════════════════ 双引擎闭环 ══════════════════════ -->
-<section class="section" id="loop">
+<section class="section" id="base">
   <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow">双引擎架构</span>
-      <h2>“急症零商业，康养促消费”双泳道闭环</h2>
-      <p>第一泳道用确定性代码守住生命底线；经安全闸门确认无红旗后，第二泳道温和承接三衢医脉科普与本地农文旅消费，实现社会价值与经济价值双赢。</p>
+    <header class="section-head" data-reveal>
+      <h2>底座与边界</h2>
+      <p>看得见体征，记得住病史，越用越准；同时把隐私和医疗边界放在前面。</p>
     </header>
-
-    <div class="lanes">
-      <article class="lane">
-        <div class="lane-head">
-          <span class="lane-tag">第一引擎 · 零商业</span>
-          <h3>深夜急救分诊</h3>
-          <p>公益刚需入口，铺设至社区、康养驿站与酒店客房，建立绝对信任。</p>
-        </div>
-        <ol class="lane-steps">
-          <li class="lane-step"><span class="n">01</span><h4>一步一问采集</h4><p>银发/儿童/游客三身份切换，支持中文语音口述与大白话交互。</p></li>
-          <li class="lane-step"><span class="n">02</span><h4>0.06ms 确定性直判</h4><p>规则引擎毫秒级直判红旗、儿童误服/高热与过敏冲突，LLM 无权降级。</p></li>
-          <li class="lane-step"><span class="n">03</span><h4>衢州分级行动卡</h4><p>120 急救 / 衢州市人民医院急诊与儿科急诊 / 社区与杨继洲医院。</p></li>
-          <li class="lane-step"><span class="n">04</span><h4>慢速语音 + 留痕</h4><p>0.9 倍慢速大声朗读，全链路审计号与 PIPL 内存即弃。</p></li>
-        </ol>
-      </article>
-
-      <div class="handoff">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        <div>
-          <b>安全放行闸门（CN-QZ-RULES v1.1 + 双库硬隔离）</b><br>
-          <span>仅当判定为 <code>medium</code> / <code>low</code> 且无过敏冲突时，温和开放三衢康养入口；命中 <code>emergency</code> / <code>high</code> 强制纯净救援，绝不混入商业内容。</span>
-        </div>
-      </div>
-
-      <article class="lane lane--wellness">
-        <div class="lane-head">
-          <span class="lane-tag">第二引擎 · 促消费</span>
-          <h3>三衢康养学堂</h3>
-          <p>非急症日常科普与健康饮食导览，将“有礼安全感”转化为衢州消费力。</p>
-        </div>
-        <ol class="lane-steps">
-          <li class="lane-step"><span class="n">01</span><h4>南孔养生观</h4><p>化用《论语》“不时不食”与“老者安之、少者怀之”，科普一老一小防病知识。</p></li>
-          <li class="lane-step"><span class="n">02</span><h4>杨继洲针灸导流</h4><p>科普国家级非遗《针灸大成》，导流至衢州市中医医院（杨继洲医院）与针灸文化馆。</p></li>
-          <li class="lane-step"><span class="n">03</span><h4>雷氏医学与旅居</h4><p>传承 200 年《时病论》节气调摄，赋能长三角银发族来衢康养旅居与本草民宿。</p></li>
-          <li class="lane-step"><span class="n">04</span><h4>胡柚与衢六味消费</h4><p>吃辣解腻推荐常山胡柚“U系列”，药食同源带动衢枳壳/三叶青药膳与伴手礼。</p></li>
-        </ol>
-      </article>
+    <div class="base-grid" data-reveal data-stagger>
+      <div class="base-item"><h3>柔性水凝胶传感</h3><p>太原理工大学集成电路学院张虎林教授课题组的自供电多模态水凝胶电子皮肤成果（<i>Nature Communications</i>），以腕贴和柔性头巾采集体温、心率与冷汗。</p><span class="note">成果转化中：6 个月 MVP，1 年内小试报告</span></div>
+      <div class="base-item"><h3>体征破解“硬扛”</h3><p>老人嘴上说“只是有点累”，贴片测到心率飙升加冷汗，或幼儿体温 39℃ 以上，引擎照样升级预警。</p><span class="note">R08-HW-01 / 02</span></div>
+      <div class="base-item"><h3>家庭健康记忆</h3><p>经授权记住一老一小的慢病、长期用药与过敏史；下次不适自动关联，并一键生成交给急诊医生的 10 秒病史摘要。</p></div>
+      <div class="base-item"><h3>专家在环的进化</h3><p>每轮对话可一键标记方言和口语难例，去标识化后进入样本池，经临床专家签核才回流规则库，不让模型自己漂移。</p></div>
+      <div class="base-item"><h3>网易智企生态</h3><p>云信承接低延迟语音与一键呼救，CodeWave 编排智能体工作流，易盾负责内容安全与防越权荐药审核。</p></div>
+      <div class="base-item"><h3>隐私默认</h3><p>依据《个人信息保护法》先知情同意；不收姓名、身份证号与精确定位，会话只存在页面内存，可一键撤回清空。</p></div>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════ 核心规则矩阵 ══════════════════════ -->
-<section class="section" id="rules">
-  <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow">确定性护栏</span>
-      <h2>覆盖“一老一小”与来衢游客的核心风险规则</h2>
-      <p>规则单一事实源 <code>rules_definition.json</code> 同步驱动 Python 后端与前端 JS，攻克否定词误杀、“不小心/不注意”口语陷阱与跨端漂移。</p>
-    </header>
-
-    <div class="feat-grid">
-      <article class="card">
-        <div class="card-title"><span class="ei-icon critical">♥</span>心梗胸痛 / 心口窝冷汗</div>
-        <p class="card-desc">识别“胸口压榨感”“心口窝堵得慌直冒冷汗”等老年口语，任意年龄秒级直通 120 急救，明确禁止自行驾车。</p>
-        <span class="card-tag danger">EMERGENCY · R02-EM-01a</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon critical">⚡</span>中风 120 与意识危机</div>
-        <p class="card-desc">口角歪斜、单侧无力、言语不清、抽搐、晕厥及生命体征危象（呼吸停止否定豁免），零延迟触发 120 通道。</p>
-        <span class="card-tag danger">EMERGENCY · R02-EM-00~04</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon critical">👶</span>≤6岁婴幼儿误服药物</div>
-        <p class="card-desc">解决“趁大人不注意误服降压药”口语误判，≤6岁儿童无论误服何种成人药物一律秒级直通 120，严禁抠喉催吐。</p>
-        <span class="card-tag danger">EMERGENCY · R03-EM-09</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warn">🌡</span>≤6岁婴幼儿高热（≥39℃）</div>
-        <p class="card-desc">低龄儿童深夜突发高烧 39℃ 以上自动升级为高风险，精准导航当晚前往衢州市人民医院（四省边际中心医院）儿科急诊。</p>
-        <span class="card-tag warm">HIGH · R11-HI-09b</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warn">💊</span>抗凝/抗栓药跌倒专项</div>
-        <p class="card-desc">覆盖华法林、利伐沙班、阿司匹林、氯吡格雷等老年常用药：任何滑倒/摔跤升级 <code>high</code>，头部撞击叠抗凝直通 120。</p>
-        <span class="card-tag warm">HIGH / EM · R12-HI-12</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warn">⚠</span>同名过敏-药物硬拦截</div>
-        <p class="card-desc">青霉素/磺胺/NSAID 过敏史与计划服用药物（如阿莫西林或同名青霉素）冲突时强制停药预警，并过滤“否认/耐受”表述。</p>
-        <span class="card-tag warm">SAFETY BLOCK · ALLERGY</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon critical">🧳</span>来衢游客急性过敏守护</div>
-        <p class="card-desc">游客在水亭门/古城晚餐后突发嘴唇肿、全身风团或喉头紧缩，立即触发 120 急救并提醒同步通知酒店前台开门引路。</p>
-        <span class="card-tag danger">EMERGENCY · R02-EM-05</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon good">🛡</span>信息不足与超时保守回退</div>
-        <p class="card-desc">空输入或含糊表达严禁判低，转 12320 卫生热线；引擎异常或 2.0s 超时强制回退 <code>high</code>，永不输出 <code>low</code>。</p>
-        <span class="card-tag good">GUARD · R99-II-00 / R98-FB-97</span>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ 三衢医脉与消费 ══════════════════════ -->
-<section class="section section-alt" id="culture">
-  <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow warm">文化与地方经济</span>
-      <h2>把千年南孔仁心与三衢医脉，做成带得走的康养消费</h2>
-      <p>不止解决“深夜看病焦虑”，更让酒店、社区与景区成为宣传“中国针灸城”与“衢六味”地标产业的温暖入口。</p>
-    </header>
-
-    <div class="feat-grid">
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warn">📜</span>南孔文化 · 儒医同源</div>
-        <p class="card-desc">以《论语》“老者安之、朋友信之、少者怀之”与“不时不食”立意，用大白话语音行动卡践行数字时代医学“有教无类”。</p>
-        <span class="card-tag warm">南孔圣地 · 衢州有礼</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon good">🩺</span>针圣杨继洲 · 国家级非遗</div>
-        <p class="card-desc">非急症肩颈调理与慢病康复，自然导流至衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆体验正规中医外治。</p>
-        <span class="card-tag good">中国针灸城 · 线下体验</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon">🌿</span>衢州雷氏医学 · 《时病论》</div>
-        <p class="card-desc">传承 200 年三衢时令养生智慧，赋能社区康养驿站与本草民宿，吸引长三角银发群体来衢旅居享老。</p>
-        <span class="card-tag">银发经济 · 旅居康养</span>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon warn">🍊</span>常山胡柚 &amp; “衢六味”食养</div>
-        <p class="card-desc">吃辣解腻推荐常山胡柚“U系列”饮品，药食同源科普衢枳壳、覆盆子、三叶青药膳，拉动县域特色伴手礼消费。</p>
-        <span class="card-tag warm">农文旅融合 · 促消费</span>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ 网易智企与隐私 ══════════════════════ -->
-<section class="section" id="platform">
-  <div class="shell">
-    <header class="section-head">
-      <span class="eyebrow good">平台生态与合规</span>
-      <h2>原生对接网易智企全家桶 · PIPL 隐私默认</h2>
-      <p>确定性引擎仅依赖 Python 标准库，六智能体采用标准 JSON 契约，支持企业级云端编排与夜间弱网离线无缝兜底。</p>
-    </header>
-
-    <div class="feat-grid">
-      <article class="card">
-        <div class="card-title"><span class="ei-icon">📡</span>网易智企 · 云信（帝王蟹）</div>
-        <p class="card-desc">通过帝王蟹 AI 网关与融合通信，承接老年低延迟语音输入、弱网稳定接入及独居老人一键呼救通知家属。</p>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon">🧩</span>网易智企 · CodeWave</div>
-        <p class="card-desc">一键编排六节点智能体工作流与确定性规则代码节点，支持药物禁忌复评与就医导航二次修订回环。</p>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon good">🛡</span>网易智企 · 易盾审核智能体</div>
-        <p class="card-desc">与第 6 节点七项安全硬约束协同，实现医疗级防幻觉、防越权荐药、防 Prompt 注入与双库物理隔离审计。</p>
-      </article>
-      <article class="card">
-        <div class="card-title"><span class="ei-icon good">🔒</span>PIPL 最小化与内存即弃</div>
-        <p class="card-desc">进入前独立知情同意，绝不采集姓名、身份证号与 GPS 定位；数据仅留存页面内存，支持一键撤回即时清空。</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════ CTA BAND ══════════════════════ -->
-<section class="cta-band">
-  <div class="shell cta-band-inner">
+<section class="section section-tint closing">
+  <div class="shell closing-inner" data-reveal>
     <div>
-      <h2>现场体验 0.06ms 确定性分诊与多轮追问</h2>
-      <p>无需配置网络与账号，点击进入交互工作台，即可演示银发急症、婴幼儿高热/误服、来衢游客急性过敏与三衢康养语音朗读。</p>
+      <h2>今晚，愿做三衢万家灯火<br>身边的一盏安全哨。</h2>
+      <p>无需账号，直接演示银发急症、婴幼儿高热与误服、游客过敏，以及三衢康养问答。</p>
     </div>
-    <div class="cta-actions">
-      <a href="triage.html" class="btn btn-primary btn-lg" style="background:#fff;color:var(--b-700);box-shadow:none;">进入深夜分诊工作台 →</a>
-      <a href="wellness.html" class="btn btn-lg" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32);">进入三衢康养学堂</a>
+    <div class="hero-actions" style="margin-top:0;">
+      <a href="triage.html" class="btn btn-primary btn-lg">开始夜间分诊</a>
+      <a href="wellness.html" class="btn btn-ghost btn-lg">三衢康养学堂</a>
     </div>
   </div>
 </section>
@@ -420,75 +204,100 @@
 
 <footer class="foot">
   <div class="shell foot-inner">
-    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1（2026-12-17）</span>
-    <span>安全边界声明：本系统仅提供夜间分诊指引、就医路径导航与三衢康养文化科普，不构成医学诊断或处方；突发急症请第一时间拨打 120。</span>
+    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1</span>
+    <span>仅提供夜间分诊指引、就医导航与康养科普，不构成医学诊断或处方；突发急症请立即拨打 120。</span>
   </div>
 </footer>
 
+<script src="yixiao-motion.js?v=3.1"></script>
 <script src="engine.js?v=CN-QZ-1.1"></script>
 <script>
 (function initHeroStage() {
   const samples = [
     {
-      label: "👴 银发胸痛冷汗",
-      meta: "银发长辈 · 72 岁 · 夜间突发",
+      label: "银发胸痛冷汗",
+      meta: "银发长辈，72 岁，夜间突发",
       payload: { symptom_text: "我父亲72岁，心口窝堵得慌，直冒冷汗", age: 72 },
-      nav: "立即拨打 120 急救（零商业纯净救援，严禁自驾）"
+      nav: "立即拨打 120，不要自行驾车"
     },
     {
-      label: "👶 幼儿高烧 39.5℃",
-      meta: "婴幼儿童 · 4 岁 · 一老一小保护规则",
+      label: "幼儿高烧 39.5℃",
+      meta: "婴幼儿，4 岁",
       payload: { symptom_text: "宝宝4岁，半夜高烧39.5度，精神有点蔫", age: 4 },
-      nav: "今晚前往衢州市人民医院（四省边际中心医院）儿科急诊"
+      nav: "今晚去衢州市人民医院儿科急诊"
     },
     {
-      label: "🧳 游客吃辣非急症",
-      meta: "来衢游客 · 35 岁 · 水亭门晚餐后",
+      label: "游客吃辣不适",
+      meta: "来衢游客，35 岁，水亭门晚餐后",
       payload: { symptom_text: "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛", age: 35 },
-      nav: "24–48h 社区或衢州市中医医院（杨继洲医院） · 放行三衢康养贴士"
+      nav: "24–48 小时内去社区或衢州市中医医院（杨继洲医院）"
     }
   ];
 
   const tierTitle = {
-    emergency: "EMERGENCY · 极高危直通 120",
-    high: "HIGH · 高风险当晚三甲急诊",
-    medium: "MEDIUM · 中风险安全放行",
-    low: "LOW · 低风险居家观察",
-    insufficient_info: "INSUFFICIENT · 禁止自动判低"
+    emergency: "极高危",
+    high: "高风险",
+    medium: "中风险",
+    low: "低风险",
+    insufficient_info: "信息不足"
   };
 
   document.getElementById("heroVersion").textContent = TriageEngine.version;
   document.getElementById("heroBuild").textContent = TriageEngine.build;
 
-  const tabs = document.getElementById("heroDemoTabs");
-  let current = 0;
+  // 预热：首次调用含 JIT 编译开销，不代表引擎真实耗时
+  samples.forEach(s => { for (let i = 0; i < 20; i++) TriageEngine.assess(s.payload); });
 
-  function renderSample(idx) {
+  const tabs = document.getElementById("heroDemoTabs");
+  const timer = document.getElementById("heroTimer");
+  const CYCLE = 4600;
+  let current = 0, autoplay = !(window.YX && YX.reduce), cycleTimer = null;
+
+  function schedule() {
+    clearTimeout(cycleTimer);
+    if (!autoplay) { timer.classList.add("stopped"); return; }
+    timer.style.setProperty("--cycle", CYCLE + "ms");
+    YX.restart(timer, "run");
+    cycleTimer = setTimeout(() => renderSample((current + 1) % samples.length, true), CYCLE);
+  }
+  const card = document.querySelector(".engine-card");
+  card.addEventListener("mouseenter", () => { if (autoplay) { clearTimeout(cycleTimer); timer.classList.remove("run"); } });
+  card.addEventListener("mouseleave", () => { if (autoplay) schedule(); });
+
+  function renderSample(idx, fromAuto) {
     current = idx;
     const s = samples[idx];
+    const N = 50;
+    let r;
     const t0 = performance.now();
-    const r = TriageEngine.assess(s.payload);
-    const dt = Math.max(0.02, performance.now() - t0).toFixed(2);
+    for (let i = 0; i < N; i++) r = TriageEngine.assess(s.payload);
+    const dt = Math.max(0.01, (performance.now() - t0) / N).toFixed(2);
 
     tabs.textContent = "";
     samples.forEach((item, i) => {
       const b = document.createElement("button");
       b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === idx ? "true" : "false");
       b.className = "hv-demo-tab" + (i === idx ? " active" : "");
       b.textContent = item.label;
-      b.onclick = () => renderSample(i);
+      b.onclick = () => { autoplay = false; renderSample(i); };
       tabs.appendChild(b);
     });
 
     document.getElementById("heroSampleMeta").textContent = s.meta;
     document.getElementById("heroSampleText").textContent = "“" + s.payload.symptom_text + "”";
-    const row = document.getElementById("heroResultRow");
-    row.className = "hv-result-row tier-" + r.tier;
+    document.getElementById("heroResultRow").className = "hv-result-row tier-" + r.tier;
     document.getElementById("heroTierText").textContent = tierTitle[r.tier] || r.tier;
     document.getElementById("heroNavText").textContent = s.nav;
-    document.getElementById("heroRulesText").textContent = r.triggered_rules.map(h => h.rule_id).join(" · ");
+    document.getElementById("heroRulesText").textContent = r.triggered_rules.map(h => h.rule_id).join("  ");
     document.getElementById("heroLatency").textContent = dt + "ms";
     document.getElementById("heroAudit").textContent = r.audit_id;
+    if (window.YX) {
+      YX.restart(document.getElementById("heroSampleText"), "swap");
+      YX.restart(document.getElementById("heroResultRow"), "swap");
+    }
+    schedule();
   }
 
   renderSample(0);

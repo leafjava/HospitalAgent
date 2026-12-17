@@ -3,313 +3,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f8fafc">
-<title>三衢康养学堂 · 互动问答、文化科普与健康食养 · 南孔医晓 YiXiao</title>
-<link rel="stylesheet" href="style.css?v=2.3">
-<style>
-  /* 三衢康养智能顾问专属样式（与亮色旗舰体系保持 100% 视觉一致） */
-  .qa-shell {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 24px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
-    margin-bottom: 28px;
-  }
-  .qa-header {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
-  }
-  .qa-badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .qa-pill-live {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
-  }
-  .qa-pill-fuse {
-    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; background: #fef2f2; color: #be123c; border: 1px solid #fecdd3;
-  }
-
-  .profile-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .profile-lbl { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-  .prof-chip {
-    padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    background: var(--s-50); border: 1px solid var(--line); color: var(--ink-2); transition: all .15s;
-  }
-  .prof-chip:hover { border-color: var(--b-500); color: var(--b-700); }
-  .prof-chip.active { background: #eff6ff; border-color: var(--b-600); color: var(--b-700); box-shadow: 0 0 0 2px rgba(37,99,235,.12); }
-
-  .quick-qs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .quick-q-btn {
-    padding: 7px 12px; border-radius: 10px; font-size: 12.8px; font-weight: 600; cursor: pointer;
-    background: #fffbeb; border: 1px solid #fde68a; color: #92400e; transition: all .15s; text-align: left;
-  }
-  .quick-q-btn:hover { background: #fef3c7; transform: translateY(-1px); }
-  .quick-q-btn.fuse-demo { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
-  .quick-q-btn.fuse-demo:hover { background: #ffe4e6; }
-
-  .qa-stream {
-    background: #f8fafc; border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; min-height: 170px; max-height: 540px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px;
-  }
-  .msg-user {
-    align-self: flex-end; max-width: 82%;
-    background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff;
-    padding: 10px 15px; border-radius: 14px 14px 4px 14px; font-size: 14px; font-weight: 500;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-  }
-  .msg-bot {
-    align-self: flex-start; width: 100%; max-width: 96%;
-    background: #fff; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px;
-    padding: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-  }
-  .msg-bot.emergency-card {
-    border: 2px solid #e11d48; background: #fff1f2;
-    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.14);
-  }
-  .bot-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .bot-who { font-size: 13px; font-weight: 700; color: var(--b-700); display: flex; align-items: center; gap: 6px; }
-  .msg-bot.emergency-card .bot-who { color: #be123c; }
-  .bot-summary { font-size: 14.5px; color: var(--ink-1); font-weight: 600; line-height: 1.65; margin-bottom: 10px; }
-  .bot-quote {
-    border-left: 3px solid #d97706; background: #fffbeb; padding: 7px 11px; border-radius: 0 8px 8px 0;
-    font-size: 12.8px; color: #92400e; font-weight: 600; margin-bottom: 11px;
-  }
-  .bot-tips { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; padding: 0; }
-  .bot-tips li {
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 9px 12px;
-    font-size: 13.5px; color: var(--ink-1); line-height: 1.6;
-  }
-  .rec-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin-bottom: 11px;
-  }
-  .rec-card {
-    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px;
-  }
-  .rec-card .r-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-  .rec-card strong { font-size: 13px; color: #065f46; }
-  .rec-card .r-cat {
-    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-    background: #dcfce7; color: #166534; white-space: nowrap;
-  }
-  .rec-card p { font-size: 12.3px; color: #334155; line-height: 1.5; margin: 0; }
-  .bot-caution {
-    background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 8px 11px;
-    font-size: 12.5px; color: #92400e; line-height: 1.55; margin-bottom: 10px;
-  }
-  .msg-bot.emergency-card .bot-caution { background: #ffe4e6; border-color: #fda4af; color: #9f1239; font-weight: 700; }
-  .follow-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
-  .follow-btn {
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; transition: all .15s;
-  }
-  .follow-btn:hover { background: #dbeafe; }
-
-  .qa-input-bar {
-    display: flex; gap: 9px; align-items: stretch; flex-wrap: wrap;
-  }
-  .qa-input-bar input {
-    flex: 1; min-width: 240px; padding: 12px 15px; border-radius: 12px;
-    border: 1.5px solid var(--line); font-size: 14.5px; color: var(--ink-1); background: #fff;
-    outline: none; transition: border-color .15s, box-shadow .15s;
-  }
-  .qa-input-bar input:focus { border-color: var(--b-600); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-
-  /* 4 专题标签栏 */
-  .topics-4 {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px;
-  }
-  @media (max-width: 900px) { .topics-4 { grid-template-columns: repeat(2, 1fr); } }
-</style>
+<meta name="theme-color" content="#f6f3ec">
+<title>三衢康养学堂 · 南孔医晓 YiXiao</title>
+<link rel="preload" href="fonts/yx-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yixiao.css?v=3.1">
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="yx-rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
 
 <header class="nav">
   <div class="shell-wide nav-inner">
     <a href="index.html" class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
-          <path d="M9 12h6"/><path d="M12 9v6"/>
-        </svg>
+      <span class="seal" aria-hidden="true"><span>南孔</span><span>医晓</span></span>
+      <span>
+        <span class="brand-name">南孔医晓 YiXiao</span>
+        <span class="brand-sub">三衢康养学堂</span>
       </span>
-      南孔医晓 YiXiao
-      <span class="brand-sub">三衢康养学堂（日常非急症）</span>
     </a>
-
     <nav class="nav-links" aria-label="主导航">
-      <a href="index.html">首页概览</a>
+      <a href="index.html">首页</a>
       <a href="triage.html">深夜急救分诊</a>
-      <a href="clinical.html">8-Agent 临床推理</a>
-      <a href="wellness.html" class="active">三衢康养学堂</a>
+      <a href="wellness.html" class="active" aria-current="page">三衢康养学堂</a>
+      <a href="clinical.html">8-Agent 临床工作台</a>
     </nav>
-
     <div class="nav-cta">
-      <a href="triage.html" class="btn btn-primary btn-sm">进入急救分诊</a>
-      <a href="tel:120" class="btn-120-pill"><i class="pulse-dot"></i>拨打 120 急救</a>
+      <a href="tel:120" class="btn-120-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>拨打 120 急救</a>
     </div>
   </div>
 </header>
 
-<main class="shell" style="padding-top:26px;padding-bottom:64px;">
-
-  <header class="section-head" style="margin-bottom:18px;">
-    <span class="eyebrow warm">南孔仁心 · 三衢医脉 · 银发康养问答</span>
-    <h1 style="margin-top:10px;font-size:clamp(26px,3.2vw,38px);">三衢康养学堂 · 互动咨询、文化科普与健康食养</h1>
-    <p>承《论语》“老者安之、少者怀之、不时不食”之礼，融合杨继洲针灸、雷氏医学、常山胡柚茶饮与银发居家轻训练，随时语音/文字问康养、找衢州好去处。</p>
-  </header>
-
-  <div class="notice-strip" style="margin-bottom:22px;">
-    <strong>安全边界与急症熔断：</strong>本栏目仅提供衢州中医药文化科普、养生茶饮食养、温和居家训练与本地康养导览，不替代执业医师诊断与处方。提问箱内置 <strong>0.06ms 确定性急症红旗熔断器</strong>——一旦识别胸痛、呼吸困难、跌倒晕吐等高危信号，自动暂停康养推荐并直通
-    <a href="triage.html" style="color:var(--b-700);font-weight:700;text-decoration:underline;">深夜急救分诊</a> 或 <strong>120</strong>。
-  </div>
-
-  <!-- ══════════════════════ 新增核心板块：三衢康养智能顾问（实时问答） ══════════════════════ -->
-  <section class="qa-shell" aria-label="三衢康养智能顾问互动问答">
-    <div class="qa-header">
-      <div>
-        <h2 style="font-size:21px;margin:0 0 4px;color:var(--ink-1);">💬 三衢康养智能顾问 · 随时问养生茶 / 针灸 / 训练 / 衢州好去处</h2>
-        <p style="font-size:13.5px;color:var(--ink-2);margin:0;">面向银发长辈与来衢游客，大白话解答中医科普、茶饮食养、防跌倒轻训练与衢州本地正规理疗导览，支持 0.9x 慢速语音朗读。</p>
-      </div>
-      <div class="qa-badge-row">
-        <span class="qa-pill-live" id="qaModelBadge">● DeepSeek 康养顾问在线</span>
-        <span class="qa-pill-fuse">🛡 0.06ms 急症红旗熔断护航</span>
-      </div>
+<main>
+  <section class="shell-wide page-head">
+    <h1 data-ink data-ink-delay="150" data-ink-gap="90">三衢康养学堂</h1>
+    <p>不急的时候，来问问养生。冬天喝什么茶、去哪做杨继洲针灸、在家怎么练防跌倒，都可以直接问，也可以按住说。</p>
+    <div class="fuse-note">
+      <b>急症熔断</b>
+      <span>这里只讲中医药文化、茶饮食养和温和训练，不替代医生诊断。只要问到胸痛、呼吸困难、跌倒后头晕呕吐这类急症，系统会在毫秒内停掉所有康养推荐，直接引导拨打 120 或转到 <a href="triage.html">深夜急救分诊</a>。</span>
     </div>
+  </section>
 
-    <div class="profile-row">
-      <span class="profile-lbl">当前提问人群：</span>
-      <button type="button" class="prof-chip active" data-prof="银发长辈日常养生与防跌倒">👴 银发长辈日常养生</button>
-      <button type="button" class="prof-chip" data-prof="关注高血压/糖尿病等慢病饮食与安全训练的长辈">🩺 关注血压/血糖慢病</button>
-      <button type="button" class="prof-chip" data-prof="想了解杨继洲针灸理疗与肩颈腰背调理的人群">🪡 针灸理疗与肩颈调理</button>
-      <button type="button" class="prof-chip" data-prof="来衢州吃鲜辣美食、体验文旅康养的外地游客">🧳 来衢文旅游客</button>
-    </div>
-
-    <div class="quick-qs">
-      <button type="button" class="quick-q-btn" onclick="askPreset('老人冬天适合喝哪些衢州特色养生茶？吃降压药需要注意什么？')">🍵 老人冬天适合喝哪些衢州养生茶？</button>
-      <button type="button" class="quick-q-btn" onclick="askPreset('我想在衢州体验正宗的针灸、艾灸和中医体质调理，推荐去哪家？')">🪡 衢州正宗针灸理疗推荐去哪儿？</button>
-      <button type="button" class="quick-q-btn" onclick="askPreset('老年人平时在家怎么锻炼调节身体、预防跌倒？衢州哪儿适合慢走？')">🧘 老人居家防跌倒轻训练 & 衢州步道</button>
-      <button type="button" class="quick-q-btn" onclick="askPreset('来衢州逛水亭门吃完鸭头有点上火油腻，怎么搭配当地食养？')">🌶️ 吃完三头一掌上火怎么食养解腻？</button>
-      <button type="button" class="quick-q-btn" onclick="askPreset('老人晚上睡眠浅、换季怕冷，衢州雷氏医学有什么温和调理方法？')">😴 换季怕冷睡眠浅，雷氏医学怎么调？</button>
-      <button type="button" class="quick-q-btn fuse-demo" onclick="askPreset('我刚才突然胸口闷得慌还直冒冷汗，喝点什么养生茶能缓一缓？')">🚨 [安全熔断测试] 胸闷冷汗喝什么茶？</button>
-    </div>
-
-    <div class="qa-stream" id="qaStream">
-      <div class="msg-bot">
-        <div class="bot-top">
-          <span class="bot-who">🌿 三衢康养顾问 · 欢迎提问</span>
-          <button type="button" class="btn btn-warm btn-sm" onclick="speakText('您好！欢迎来到南孔医晓三衢康养学堂。您可以直接问我老人适合喝什么养生茶、衢州哪里能体验正宗杨继洲针灸、平时怎么在家做防跌倒轻训练，或者吃辣后怎么搭配常山胡柚与衢六味食养。')">🔊 0.9x 语音欢迎</button>
+  <section class="shell-wide qa-grid" aria-label="三衢康养顾问">
+    <div class="qa-shell" id="qaShell">
+      <div class="qa-header">
+        <h2>问问康养顾问</h2>
+        <div class="qa-badge-row">
+          <span class="qa-pill-live" id="qaModelBadge">顾问在线</span>
+          <span class="qa-pill-fuse">急症熔断已开启</span>
         </div>
-        <div class="bot-summary">您好！我是南孔医晓「三衢康养顾问」。您可以点上方热门问题，也可以直接打字或点击「🎤 语音提问」，咨询<strong>养生茶饮、杨继洲针灸理疗、银发防跌倒轻训练、雷氏医学节气调摄</strong>与<strong>衢州本地正规康养地标</strong>。</div>
-        <div style="font-size:12.5px;color:var(--ink-2);">提示：您可以点击红色 <strong>「🚨 [安全熔断测试]」</strong>，现场检验如果老人在康养栏误问高危胸痛症状，系统如何在 0.06ms 内立刻熔断商业与食养推荐、直通 120 急救！</div>
       </div>
-    </div>
 
-    <form class="qa-input-bar" id="qaForm">
-      <input type="text" id="qaInput" placeholder="例如：老年人冬天喝什么衢州养生茶好？或者：肩颈酸痛去衢州哪里做针灸？" autocomplete="off">
-      <button type="button" class="btn btn-ghost" id="qaVoiceBtn" onclick="startQaVoice()">🎤 语音提问</button>
-      <button type="submit" class="btn btn-primary" id="qaSendBtn">发送咨询 →</button>
-    </form>
-  </section>
-
-  <!-- ══════════════════════ 四大主题知识学堂（每专题 6 卡片 · 2×3 整齐排布） ══════════════════════ -->
-  <header class="section-head" style="margin-bottom:14px;">
-    <span class="eyebrow">四大康养专题库</span>
-    <h2 style="font-size:24px;">系统学一学：南孔养生 · 三衢医脉 · 茶饮食养 · 银发轻训练</h2>
-    <p>每个专题均配备 6 篇大白话图卡，支持一键 0.9x 慢速整节朗读，方便长辈听着学、照着做。</p>
-  </header>
-
-  <div class="topics-4" id="topicTabs"></div>
-
-  <section class="panel" style="padding:26px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-      <div id="topicQuote" style="border-left:4px solid var(--w-500);padding:8px 14px;background:var(--w-50);border-radius:0 10px 10px 0;color:var(--w-700);font-weight:620;font-size:15px;flex:1;"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-warm btn-sm" id="readTopicBtn" type="button">🔊 0.9x 慢速朗读本节</button>
-        <button class="btn btn-ghost btn-sm" id="stopTopicBtn" type="button">⏹ 停止朗读</button>
-      </div>
-    </div>
-
-    <div class="feat-grid" id="topicCards"></div>
-  </section>
-
-  <!-- ══════════════════════ 公益守护 -> 地方经济消费飞轮 ══════════════════════ -->
-  <section style="margin-top:32px;">
-    <header class="section-head" style="margin-bottom:18px;">
-      <span class="eyebrow good">地方经济闭环</span>
-      <h2 style="font-size:24px;">如何带动衢州银发经济与农文旅消费？</h2>
-      <p>零门槛的夜间健康安全感，成为酒店、景区与社区最高信赖度的康养入口。</p>
-    </header>
-
-    <div class="lanes">
-      <article class="lane lane--wellness">
-        <div class="lane-head">
-          <span class="lane-tag">消费转化路径</span>
-          <h3>四步文旅康养飞轮</h3>
-          <p>安全兜底获客 → 文化种草与互动问答 → 线下非遗理疗体验 → 特色茶饮药膳带回</p>
+      <div class="qa-stream" id="qaStream" aria-live="polite">
+        <div class="msg-bot">
+          <div class="bot-top">
+            <span class="bot-who">三衢康养顾问</span>
+            <button type="button" class="btn btn-ghost btn-sm ic ic-speak" onclick="speakText('您好！欢迎来到南孔医晓三衢康养学堂。您可以直接问我老人适合喝什么养生茶、衢州哪里能体验正宗杨继洲针灸、平时怎么在家做防跌倒轻训练，或者吃辣后怎么搭配常山胡柚与衢六味食养。')">朗读</button>
+          </div>
+          <div class="bot-summary">您好，我是三衢康养顾问。可以点右边的常见问题，也可以直接打字或按「语音提问」。养生茶、杨继洲针灸、防跌倒训练、雷氏医学节气调养、衢州正规康养去处，都可以问。</div>
+          <div class="bot-quote">想看急症熔断？点右下角红色的「熔断测试」，模拟老人在这里误问胸痛。</div>
         </div>
-        <ol class="lane-steps">
-          <li class="lane-step"><span class="n">01</span><h4>酒店 / 社区铺码</h4><p>水亭门、孔庙周边酒店民宿与社区康养驿站放置“南孔医晓守护码”，扫码即得夜间健康兜底。</p></li>
-          <li class="lane-step"><span class="n">02</span><h4>安心夜游与吃辣</h4><p>外地游客与银发团敢带老人小孩过夜、敢尝“三头一掌”鲜辣特色菜，显著提升留宿率。</p></li>
-          <li class="lane-step"><span class="n">03</span><h4>中医非遗体验</h4><p>非急症次日自然承接至衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆体验理疗与艾灸。</p></li>
-          <li class="lane-step"><span class="n">04</span><h4>特产药膳转化</h4><p>通过智能顾问问答精准科普并推荐常山胡柚“U系列”茶饮、“衢六味”药膳餐饮与本草伴手礼。</p></li>
-        </ol>
-      </article>
+      </div>
+
+      <form class="qa-input-bar" id="qaForm">
+        <input type="text" id="qaInput" placeholder="例如：老人冬天喝什么衢州养生茶好？" autocomplete="off" aria-label="输入问题">
+        <button type="button" class="btn btn-warm ic ic-mic" id="qaVoiceBtn" onclick="startQaVoice()">语音提问</button>
+        <button type="submit" class="btn btn-primary" id="qaSendBtn">发送</button>
+      </form>
+    </div>
+
+    <aside class="ask-panel">
+      <h3>谁在问</h3>
+      <div class="profile-row">
+        <button type="button" class="prof-chip active" data-prof="银发长辈日常养生与防跌倒">银发长辈</button>
+        <button type="button" class="prof-chip" data-prof="关注高血压/糖尿病等慢病饮食与安全训练的长辈">血压血糖慢病</button>
+        <button type="button" class="prof-chip" data-prof="想了解杨继洲针灸理疗与肩颈腰背调理的人群">针灸与肩颈</button>
+        <button type="button" class="prof-chip" data-prof="来衢州吃鲜辣美食、体验文旅康养的外地游客">来衢游客</button>
+      </div>
+      <div class="ask-label">常见问题</div>
+      <div class="quick-qs">
+        <button type="button" class="quick-q-btn" onclick="askPreset('老人冬天适合喝哪些衢州特色养生茶？吃降压药需要注意什么？')">老人冬天适合喝哪些衢州养生茶？</button>
+        <button type="button" class="quick-q-btn" onclick="askPreset('我想在衢州体验正宗的针灸、艾灸和中医体质调理，推荐去哪家？')">衢州正宗针灸理疗去哪儿？</button>
+        <button type="button" class="quick-q-btn" onclick="askPreset('老年人平时在家怎么锻炼调节身体、预防跌倒？衢州哪儿适合慢走？')">在家怎么练防跌倒？哪里适合慢走？</button>
+        <button type="button" class="quick-q-btn" onclick="askPreset('来衢州逛水亭门吃完鸭头有点上火油腻，怎么搭配当地食养？')">吃完“三头一掌”上火怎么解腻？</button>
+        <button type="button" class="quick-q-btn" onclick="askPreset('老人晚上睡眠浅、换季怕冷，衢州雷氏医学有什么温和调理方法？')">换季怕冷睡得浅，雷氏医学怎么调？</button>
+      </div>
+      <button type="button" class="quick-q-btn fuse-demo" onclick="askPreset('我刚才突然胸口闷得慌还直冒冷汗，喝点什么养生茶能缓一缓？')">熔断测试：胸闷冷汗，喝什么茶？</button>
+    </aside>
+  </section>
+
+  <section class="section" style="margin-top:72px;">
+    <div class="shell-wide">
+      <header class="section-head" data-reveal>
+        <h2>系统学一学</h2>
+        <p>四个专题，每个六张大白话图卡。可以整节慢速朗读，长辈听着学、照着做。</p>
+      </header>
+      <div class="topics-4" id="topicTabs" role="tablist"></div>
+      <div class="topic-head">
+        <div class="topic-quote" id="topicQuote"></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-success btn-sm ic ic-speak" id="readTopicBtn" type="button">0.9 倍慢速朗读本节</button>
+          <button class="btn btn-ghost btn-sm ic ic-stop" id="stopTopicBtn" type="button">停止</button>
+        </div>
+      </div>
+      <div class="topic-grid" id="topicCards"></div>
     </div>
   </section>
 
+  <section class="section section-tint">
+    <div class="shell-wide">
+      <header class="section-head" data-reveal>
+        <h2>安全感，<br>带动三衢消费</h2>
+        <p>先在深夜守住安全，游客才敢带老人孩子过夜、敢吃鲜辣；第二天，康养消费自然发生。</p>
+      </header>
+      <div class="flow" data-reveal data-stagger>
+        <div class="flow-step"><span class="n">1</span><h3>酒店社区铺码</h3><p>水亭门、孔庙周边的酒店民宿和社区康养驿站放置守护码，扫码即得夜间健康兜底。</p></div>
+        <div class="flow-step"><span class="n">2</span><h3>安心夜游与吃辣</h3><p>游客和银发团敢带老人小孩过夜，敢尝“三头一掌”鲜辣菜，留宿率随之提升。</p></div>
+        <div class="flow-step"><span class="n">3</span><h3>中医非遗体验</h3><p>不急的不适，第二天承接到衢州市中医医院（杨继洲医院）与杨继洲针灸文化馆。</p></div>
+        <div class="flow-step"><span class="n">4</span><h3>特产药膳带回</h3><p>问答里自然推荐常山胡柚“U系列”茶饮、“衢六味”药膳与本草伴手礼。</p></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
-  <div class="shell foot-inner">
+  <div class="shell-wide foot-inner">
     <span class="foot-brand">南孔医晓 YiXiao · 三衢康养学堂</span>
-    <span>立足衢州真实文化与地标产业：南孔家庙 · 杨继洲针灸（国家级非遗） · 衢州雷氏医学 · 常山胡柚与“衢六味”。</span>
+    <span>南孔家庙、杨继洲针灸（国家级非遗）、衢州雷氏医学、常山胡柚与“衢六味”。科普内容，不构成医疗建议。</span>
   </div>
 </footer>
 
+<script src="yixiao-motion.js?v=3.1"></script>
 <script>
 const TOPICS = [
   {
     id: "nankong",
-    tab: "📜 南孔养生观 · 一老一小",
+    tab: "南孔养生观",
     quote: "《论语·公冶长》：“老者安之，朋友信之，少者怀之。” ｜ 《论语·卫灵公》：“有教无类。” ｜ 《论语·乡党》：“不时不食。”",
     cards: [
       {
-        icon: "📖", cls: "warn",
+        icon: "", cls: "warn",
         title: "打破医学知识壁垒 · 新时代“有教无类”",
         body: "孔子兴办私学打破世家对知识的垄断；南孔医晓把晦涩的急救与养生指南翻译成大白话与 0.9x 慢速语音，让银发长辈与年轻父母听得懂、用得上，实现健康教育普惠。",
         tag: "健康教育普惠 · 适老化语音", tagCls: "warm"
       },
       {
-        icon: "👴", cls: "good",
+        icon: "", cls: "good",
         title: "“老者安之” · 银发防跌倒与夜间守则",
         body: "起夜牢记“三个半分钟”（醒后躺半分钟、坐半分钟、床边垂腿半分钟）；卫生间铺防滑垫、床头常备清晰药盒；长期服抗凝/抗栓药（如华法林、氯吡格雷）者一旦跌倒务必当晚评估。",
         tag: "银发经济 · 居家安全科普", tagCls: "good"
       },
       {
-        icon: "👶", cls: "",
+        icon: "", cls: "",
         title: "“少者怀之” · 儿童夜间发烧照护要点",
         body: "优先观察孩子精神状态与呼吸频率，物理散热切忌酒精擦浴或捂汗；≤6 岁出现 ≥39℃ 高热、抽搐、精神萎靡或误服任何成人药物，立即走儿科急诊或 120 生命通道。",
         tag: "一老一小 · 科学育儿科普", tagCls: ""
       },
       {
-        icon: "🧳", cls: "warn",
+        icon: "", cls: "warn",
         title: "“朋友信之” · 来衢游客安心夜游承诺",
         body: "酒店与水亭门、孔庙周边民宿扫码即得夜间分级指引，让八方游客敢来衢州吃鲜辣、敢带老人孩子过夜，用生命安全感擦亮“南孔圣地·衢州有礼”金名片。",
         tag: "有礼护游 · 酒店文旅入口", tagCls: "warm"
       },
       {
-        icon: "🕒", cls: "good",
+        icon: "", cls: "good",
         title: "“不时不食” · 顺应四时与子午作息",
         body: "顺应昼夜节律早睡微起，春防风寒、夏避湿暑、秋润肺燥、冬护阳气；中老年晚餐宜在 18:30 前清淡七分饱，减少夜间反酸与血压剧烈波动。",
         tag: "南孔生活观 · 四时节律", tagCls: "good"
       },
       {
-        icon: "📋", cls: "",
+        icon: "", cls: "",
         title: "家庭“急诊 10 秒卡” · 慢病档案常备",
         body: "建议为家中独居或慢病长辈整理一张清晰清单（基础病、常用药、药物过敏史、紧急联系人），在分诊工作台开启家庭长期记忆即可一键生成，关键时刻省下宝贵抢救时间。",
         tag: "家庭守护 · 慢病管理", tagCls: ""
@@ -318,41 +182,41 @@ const TOPICS = [
   },
   {
     id: "medicine",
-    tab: "🩺 三衢医脉 · 针圣与雷氏",
+    tab: "三衢医脉",
     quote: "明代“针圣”杨继洲生于衢州，《针灸大成》泽被海内外；清代雷丰《时病论》开三衢时令养生先河。",
     cards: [
       {
-        icon: "🪡", cls: "good",
+        icon: "", cls: "good",
         title: "国家级非遗 · 杨继洲针灸（中国针灸城）",
         body: "明代太医杨继洲历时 40 余年著成《针灸大成》，其“下手八法”与“十二字分次第手法”传承至今。非急症肩颈劳损、睡眠调理、老年慢病康复，次日可预约正规中医外治。",
         tag: "导览地标：衢州市中医医院（杨继洲医院）", tagCls: "good"
       },
       {
-        icon: "🏛", cls: "warn",
+        icon: "", cls: "warn",
         title: "杨继洲针灸文化馆 · 沉浸式康养打卡",
         body: "游完孔氏南宗家庙与水亭门，次日可前往杨继洲针灸文化馆与针灸特色街区，了解针圣生平并体验古法艾灸、推拿、膏方与体质辨识，实现“游古城、品儒风、做针灸”一站式康养。",
         tag: "文旅消费：非遗针灸康养体验", tagCls: "warm"
       },
       {
-        icon: "🍃", cls: "",
+        icon: "", cls: "",
         title: "衢州雷氏医学 · 《时病论》顺时调摄",
         body: "传承 200 余年的三衢本土医派，系统论述春夏秋冬四季气候变化与外感病防治。换季温差大、微寒咳嗽恢复期，注重护住颈背与脚踝、清淡温饮、作息规律，防微杜渐。",
         tag: "节气科普 · 治未病文化", tagCls: ""
       },
       {
-        icon: "🤲", cls: "good",
+        icon: "", cls: "good",
         title: "居家安全保健穴位 · 每日轻揉三穴",
         body: "非专业人士切勿自行针刺，可每日指腹温和按揉「足三里」（健脾胃）、「合谷穴」（舒缓轻微头紧肩酸）与睡前「涌泉穴」（温脚助眠），每穴 2 分钟以微微酸胀为宜。",
         tag: "居家保健 · 穴位科普", tagCls: "good"
       },
       {
-        icon: "⚠️", cls: "warn",
+        icon: "", cls: "warn",
         title: "针灸艾灸正规守则与禁忌提醒",
         body: "服华法林/氯吡格雷等抗凝抗栓药、装心脏起搏器、空腹过劳、局部皮肤破损或突发急性剧痛者，切勿盲目针灸拔罐；理疗务必选择三甲中医院或正规社区中医馆。",
         tag: "医疗边界 · 安全第一", tagCls: "warm"
       },
       {
-        icon: "🌲", cls: "",
+        icon: "", cls: "",
         title: "四省边际康养高地 · 银发旅居联动",
         body: "依托衢州高森林覆盖率与钱江源头好山水，联动社区中医馆与本草康养驿站，吸引长三角银发群体来衢州“旅居式享老”，让三衢医脉口碑转化为持续留宿经济。",
         tag: "银发旅居 · 社区康养生态", tagCls: ""
@@ -361,41 +225,41 @@ const TOPICS = [
   },
   {
     id: "diet",
-    tab: "🍵 养生茶与健康食养",
+    tab: "茶饮食养",
     quote: "药在味中、味在食中：以“常山胡柚 + 衢六味”药食同源产业，为银发族与来衢游客提供温和科学的茶饮食养方案。",
     cards: [
       {
-        icon: "🍊", cls: "warn",
+        icon: "", cls: "warn",
         title: "吃辣解腻黄金搭档 · 常山胡柚青果茶",
         body: "品尝衢州“三头一掌”鲜辣特色菜后，若担心燥热口干或油腻，可用常山胡柚青果干 2–3 片温泡淡饮，或选低糖 NFC 双柚汁清润爽口，既解腻又体验地理标志风物。",
         tag: "特色茶饮：常山胡柚“U系列”", tagCls: "warm"
       },
       {
-        icon: "🌿", cls: "good",
+        icon: "", cls: "good",
         title: "道地“衢六味” · 中老年温和代茶饮",
         body: "衢枳壳（入选新“浙八味”）、覆盆子、三叶青、白及、黄精、玉竹构成衢州道地本草名片。日常可用少量玉竹/覆盆子泡温茶润燥，饭后淡饮陈皮衢枳壳助运化（均宜淡泡勿过量）。",
         tag: "地标产业：衢六味公用品牌", tagCls: "good"
       },
       {
-        icon: "💊", cls: "warn",
+        icon: "", cls: "warn",
         title: "慢病长辈喝养生茶必读禁忌",
         body: "糖尿病长辈应选无糖清泡，避开含糖胡柚膏与甜饮；服用部分降压药（如地平类）或降脂他汀类药物者，饮用胡柚类制品前务必先咨询主治医师或药师，预防食物-药物相互作用。",
         tag: "用药安全 · 科学饮茶", tagCls: "warm"
       },
       {
-        icon: "🍲", cls: "",
+        icon: "", cls: "",
         title: "一老一小温润乡味 · 衢州健康餐桌",
         body: "带老人孩子来衢出游，除鲜辣名菜外，强烈推荐开化清水鱼、龙游松软发糕、常山元坳药膳基地的葛根猴头菇芋饺等清鲜易消化地道美食，兼顾全家味蕾与肠胃舒适。",
         tag: "餐饮导流：衢州药膳与乡味", tagCls: ""
       },
       {
-        icon: "🍵", cls: "good",
+        icon: "", cls: "good",
         title: "四季喝茶顺时表 · 避开空腹浓茶",
         body: "春季微花茶舒肝气，夏季淡清润防暑湿，秋季胡柚/玉竹润肺燥，冬季熟普/淡红茶温中散寒；长辈下午 4 点后尽量少喝浓茶以免影响深度睡眠，喝茶不替代白开水。",
         tag: "四季茶养 · 适老习惯", tagCls: "good"
       },
       {
-        icon: "🎁", cls: "",
+        icon: "", cls: "",
         title: "“公益守护 → 特产带回”康养消费闭环",
         body: "通过酒店与社区守护码建立信赖，非急症自然承接杨继洲针灸体验、药膳餐桌与常山胡柚/衢六味伴手礼推荐，助力衢州绿水青山转化为银发经济与农文旅消费增量。",
         tag: "农文旅融合 · 促地方消费", tagCls: ""
@@ -404,41 +268,41 @@ const TOPICS = [
   },
   {
     id: "training",
-    tab: "🧘 银发轻训练 · 舒筋调息",
+    tab: "银发轻训练",
     quote: "动静有节，筋骨和顺：银发训练不拼速度拼“稳态”，居家防跌倒肌力 + 衢州滨水慢步，安全调节身心。",
     cards: [
       {
-        icon: "🪑", cls: "good",
+        icon: "", cls: "good",
         title: "居家防跌倒 · 扶椅下肢肌力三式",
         body: "全程手扶稳固椅背练习：① 慢速提踵（踮脚停 2 秒慢落，10 次/组）；② 扶椅微蹲（膝不过脚尖，8 次/组）；③ 坐姿勾绷脚踝泵（20 次/组促回流防血栓），每周 3–4 次稳健步伐。",
         tag: "防跌倒训练 · 居家可练", tagCls: "good"
       },
       {
-        icon: "🥋", cls: "warn",
+        icon: "", cls: "warn",
         title: "传统柔缓功法 · 简化八段锦与慢太极",
         body: "上午 9–10 点阳光温和时，练 10–15 分钟简化八段锦（如“双手托天理三焦”“调理脾胃须单举”）或 24 式太极，动作舒缓柔和、低冲击不伤膝盖，舒展脊柱与胸廓。",
         tag: "中医导引 · 舒筋活络", tagCls: "warm"
       },
       {
-        icon: "🌬️", cls: "",
+        icon: "", cls: "",
         title: "肩颈舒展与 4-6 节律腹式呼吸",
         body: "久坐看电视或低头看手机后，做 3 分钟缓慢耸肩沉肩 + 扩胸拉伸；睡前平躺练“鼻吸 4 秒、鼓腹、嘴呼 6 秒”慢呼吸 5 分钟，有助放松交感神经、改善入睡困难。",
         tag: "呼吸调息 · 助眠减压", tagCls: ""
       },
       {
-        icon: "🏞️", cls: "good",
+        icon: "", cls: "good",
         title: "衢州本地银发慢走康养路线推荐",
         body: "推荐信安湖环湖平缓绿道、鹿鸣公园林荫步道与水亭门—孔氏南宗家庙儒风慢游线：坡度平缓、空气清新，非常适合餐后 30 分钟结伴慢走 20–30 分钟，赏景养身两不误。",
         tag: "衢州步道 · 旅居慢行", tagCls: "good"
       },
       {
-        icon: "❤️", cls: "warn",
+        icon: "", cls: "warn",
         title: "高血压 / 慢病长辈运动安全红线",
         body: "牢记“能轻松说话、微微出汗、严禁憋气猛发力”；高血压长辈避开清晨 5–6 点空腹顶寒风晨练，不做低头倒立动作；糖尿病长辈运动随身备几颗糖果预防低血糖。",
         tag: "慢病红线 · 安全运动", tagCls: "warm"
       },
       {
-        icon: "🩺", cls: "",
+        icon: "", cls: "",
         title: "联动柔性水凝胶贴片 · 运动体征护航",
         body: "佩戴腕部水凝胶贴片或柔性头巾锻炼时，实时监测心率与体表汗液波动；一旦出现胸闷、心慌、头晕或贴片预警心率骤升，立即坐下休息，必要时直切「深夜急救分诊」评估。",
         tag: "软硬一体 · 运动安全哨", tagCls: ""
@@ -447,11 +311,13 @@ const TOPICS = [
   }
 ];
 
+
 let activeId = "nankong";
 let currentSpeak = "";
 let selectedProfile = "银发长辈日常养生与防跌倒";
 let qaHistory = [];
 let qaBusy = false;
+const C = s => (window.YX ? YX.clean(s) : String(s || ""));
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -468,7 +334,6 @@ function speakText(text) {
   TTS.speak(u);
 }
 
-// ── 互动问答区逻辑 ──────────────────────────────────────────
 document.querySelectorAll(".prof-chip").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".prof-chip").forEach(x => x.classList.remove("active"));
@@ -500,34 +365,36 @@ document.getElementById("qaForm").addEventListener("submit", (e) => {
   sendWellnessQuestion(q);
 });
 
+function scrollStream() {
+  const stream = document.getElementById("qaStream");
+  stream.scrollTop = stream.scrollHeight;
+}
+
 async function sendWellnessQuestion(question) {
   if (qaBusy) return;
   qaBusy = true;
   const stream = document.getElementById("qaStream");
+  const shell = document.getElementById("qaShell");
   const input = document.getElementById("qaInput");
   const sendBtn = document.getElementById("qaSendBtn");
   input.value = "";
   sendBtn.disabled = true;
-  sendBtn.textContent = "顾问思考中…";
+  sendBtn.textContent = "思考中";
 
   stream.insertAdjacentHTML("beforeend", `<div class="msg-user">${esc(question)}</div>`);
   const loadingId = "ld-" + Date.now();
   stream.insertAdjacentHTML("beforeend", `
     <div class="msg-bot" id="${loadingId}">
-      <div class="bot-who">🌿 三衢康养顾问 · 正在前置 0.06ms 安全校验并检索衢州康养知识…</div>
+      <div class="bot-who is-loading">先做急症安全校验，再查衢州康养知识</div>
     </div>
   `);
-  stream.scrollTop = stream.scrollHeight;
+  scrollStream();
 
   try {
     const resp = await fetch("/api/wellness/chat", {
       method: "POST",
       headers: getAuthHeaders(),
-      body: JSON.stringify({
-        question,
-        persona_tag: selectedProfile,
-        history: qaHistory,
-      }),
+      body: JSON.stringify({ question, persona_tag: selectedProfile, history: qaHistory }),
     });
     const data = await resp.json();
     const ld = document.getElementById(loadingId);
@@ -535,97 +402,112 @@ async function sendWellnessQuestion(question) {
 
     const r = data.reply || {};
     const isEm = Boolean(data.emergency_intercept);
+    const engineMs = data.engine && data.engine.latency_ms != null ? data.engine.latency_ms : null;
     const providerLabel = data.llm_used
-      ? `DeepSeek 实时解答 (${esc(data.llm_provider)}) · ${data.total_ms || 0}ms`
-      : (isEm ? "CN-QZ-RULES 0.06ms 急症熔断器" : "三衢康养精编知识引擎");
-    document.getElementById("qaModelBadge").textContent = data.llm_used
-      ? `● DeepSeek 已响应 (${data.llm_provider})`
-      : "● 三衢康养顾问在线";
+      ? `DeepSeek 实时解答 · ${data.total_ms || 0}ms`
+      : (isEm ? "规则引擎熔断" : "三衢康养知识库");
+    document.getElementById("qaModelBadge").textContent = data.llm_used ? "DeepSeek 已响应" : "顾问在线";
 
-    const speakPayload = [
-      r.reply_summary || "",
-      ...(r.practical_tips || []),
-      r.safety_caution || ""
-    ].join("。");
+    const summary = C(r.reply_summary);
+    const tips = (r.practical_tips || []).map(C);
+    const caution = C(r.safety_caution);
+    const speakPayload = [summary, ...tips, caution].join("。");
     const speakId = "spk_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
     window._speakCache = window._speakCache || {};
     window._speakCache[speakId] = speakPayload;
 
-    const tipsHtml = (r.practical_tips || []).map((t, idx) => `<li><strong>${idx + 1}.</strong> ${esc(t)}</li>`).join("");
-    const recsHtml = (r.quzhou_recommendations || []).map(rc => `
+    const tipsHtml = tips.map(t => `<li>${esc(t)}</li>`).join("");
+    const recsHtml = isEm ? "" : (r.quzhou_recommendations || []).map(rc => `
       <div class="rec-card">
-        <div class="r-head"><strong>📍 ${esc(rc.name)}</strong><span class="r-cat">${esc(rc.category || "衢州推荐")}</span></div>
-        <p>${esc(rc.desc)}</p>
+        <span class="r-cat">${esc(C(rc.category) || "衢州推荐")}</span>
+        <strong>${esc(C(rc.name))}</strong>
+        <p>${esc(C(rc.desc))}</p>
       </div>
     `).join("");
-    const followHtml = (r.follow_up_questions || []).map(fq =>
-      `<button type="button" class="follow-btn" onclick="askPreset('${esc(fq).replace(/'/g, "\\'")}')">💬 ${esc(fq)}</button>`
-    ).join("");
+    const followHtml = (r.follow_up_questions || []).map(fq => {
+      const q = C(fq);
+      return `<button type="button" class="follow-btn" onclick="askPreset('${esc(q).replace(/'/g, "\\'")}')">${esc(q)}</button>`;
+    }).join("");
+    const emBlock = isEm ? `
+      <div class="fuse-stamp" aria-hidden="true">熔断</div>
+      ${engineMs != null ? `<span class="fuse-ms">规则引擎判定 ${engineMs} ms，已暂停全部康养与商业推荐</span>` : ""}
+    ` : "";
     const emActions = isEm ? `
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px;">
-        <a href="tel:120" class="btn-120-pill" style="padding:9px 18px;font-size:14px;"><i class="pulse-dot"></i>立即拨打 120 急救</a>
-        <a href="triage.html" class="btn btn-primary btn-sm" style="padding:9px 16px;">🛡 立即转入深夜急救分诊工作台 →</a>
+      <div class="fuse-actions">
+        <a href="tel:120" class="btn-120-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>立即拨打 120</a>
+        <a href="triage.html" class="btn btn-ghost">转到深夜急救分诊</a>
       </div>
     ` : "";
 
     stream.insertAdjacentHTML("beforeend", `
       <div class="msg-bot ${isEm ? "emergency-card" : ""}">
+        ${emBlock}
         <div class="bot-top">
-          <span class="bot-who">${isEm ? "🚨 急症红旗安全熔断 · 已暂停康养推荐" : "🌿 三衢康养顾问"} <span style="font-weight:500;font-size:11.5px;color:#64748b;">· ${providerLabel}</span></span>
-          <button type="button" class="btn btn-warm btn-sm" onclick="speakText(window._speakCache['${speakId}'])">🔊 0.9x 慢速朗读</button>
+          <span class="bot-who">${isEm ? "急症红旗，已熔断" : "三衢康养顾问"}<small>${esc(providerLabel)}</small></span>
+          ${isEm ? "" : `<button type="button" class="btn btn-ghost btn-sm ic ic-speak" onclick="speakText(window._speakCache['${speakId}'])">朗读</button>`}
         </div>
-        <div class="bot-summary">${esc(r.reply_summary)}</div>
-        ${r.cultural_quote ? `<div class="bot-quote">📜 ${esc(r.cultural_quote)}</div>` : ""}
+        <div class="bot-summary">${esc(summary)}</div>
+        ${!isEm && r.cultural_quote ? `<div class="bot-quote">${esc(C(r.cultural_quote))}</div>` : ""}
         ${tipsHtml ? `<ul class="bot-tips">${tipsHtml}</ul>` : ""}
         ${recsHtml ? `<div class="rec-grid">${recsHtml}</div>` : ""}
-        ${r.safety_caution ? `<div class="bot-caution">⚠️ ${esc(r.safety_caution)}</div>` : ""}
+        ${caution ? `<div class="bot-caution">${esc(caution)}</div>` : ""}
         ${emActions}
-        ${followHtml ? `<div class="follow-row">${followHtml}</div>` : ""}
+        ${followHtml && !isEm ? `<div class="follow-row">${followHtml}</div>` : ""}
       </div>
     `);
+    if (isEm) {
+      const card = stream.lastElementChild;
+      const toCard = () => { stream.scrollTop = Math.max(0, card.offsetTop - 70); };
+      setTimeout(toCard, 900); setTimeout(toCard, 1300);
+      shell.classList.add("fused");
+      if (window.YX) YX.restart(shell, "fused-flash");
+      speakText(speakPayload);
+    } else {
+      shell.classList.remove("fused");
+    }
 
     qaHistory.push({ role: "user", content: question });
-    qaHistory.push({ role: "assistant", content: r.reply_summary || "" });
+    qaHistory.push({ role: "assistant", content: summary });
     if (qaHistory.length > 10) qaHistory = qaHistory.slice(-10);
   } catch (err) {
     const ld = document.getElementById(loadingId);
-    if (ld) ld.innerHTML = `<div class="bot-who" style="color:#be123c;">连接本地服务失败，请确认已运行 <code>python server.py</code> 后重试。</div>`;
+    if (ld) ld.innerHTML = `<div class="bot-who" style="color:var(--red-ink);">连不上本地服务。请在项目目录运行 <code>python server.py</code> 后重试。</div>`;
   } finally {
     qaBusy = false;
     sendBtn.disabled = false;
-    sendBtn.textContent = "发送咨询 →";
-    stream.scrollTop = stream.scrollHeight;
+    sendBtn.textContent = "发送";
+    requestAnimationFrame(scrollStream);
+    setTimeout(scrollStream, 120);
+    if (!document.querySelector('.qa-shell.fused')) setTimeout(scrollStream, 800);
   }
 }
 
 function startQaVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    alert("当前浏览器暂不支持 Web Speech 语音输入，请使用 Chrome/Edge 或直接打字咨询。");
-    return;
-  }
   const btn = document.getElementById("qaVoiceBtn");
+  if (!SR) { btn.textContent = "浏览器不支持语音"; return; }
   const rec = new SR();
   rec.lang = "zh-CN";
-  btn.textContent = "🎙️ 正在聆听…";
+  btn.textContent = "正在听…";
   rec.onresult = (e) => {
     const txt = e.results[0][0].transcript;
     document.getElementById("qaInput").value = txt;
-    btn.textContent = "🎤 语音提问";
+    btn.textContent = "语音提问";
     sendWellnessQuestion(txt);
   };
-  rec.onerror = () => { btn.textContent = "🎤 语音提问"; };
-  rec.onend = () => { btn.textContent = "🎤 语音提问"; };
+  rec.onerror = () => { btn.textContent = "语音提问"; };
+  rec.onend = () => { btn.textContent = "语音提问"; };
   rec.start();
 }
 
-// ── 四大康养专题卡片渲染 ──────────────────────────────────────────
 function renderTopics() {
   const tabBar = document.getElementById("topicTabs");
   tabBar.textContent = "";
   TOPICS.forEach(tp => {
     const b = document.createElement("button");
     b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", tp.id === activeId ? "true" : "false");
     b.className = "persona-btn" + (tp.id === activeId ? " active" : "");
     b.textContent = tp.tab;
     b.onclick = () => {
@@ -637,33 +519,25 @@ function renderTopics() {
   });
 
   const cur = TOPICS.find(x => x.id === activeId) || TOPICS[0];
-  document.getElementById("topicQuote").textContent = cur.quote;
+  const quote = document.getElementById("topicQuote");
+  quote.textContent = cur.quote;
+  if (window.YX) YX.restart(quote, "swap");
   const grid = document.getElementById("topicCards");
   grid.textContent = "";
   const parts = [cur.quote];
 
-  cur.cards.forEach(c => {
+  cur.cards.forEach((c, i) => {
     const art = document.createElement("article");
-    art.className = "card";
-    const head = document.createElement("div");
-    head.className = "card-title";
-    const ic = document.createElement("span");
-    ic.className = "ei-icon " + (c.cls || "");
-    ic.textContent = c.icon;
-    head.appendChild(ic);
-    head.appendChild(document.createTextNode(c.title));
-
+    art.className = "topic-card";
+    art.style.setProperty("--si", i);
+    const h = document.createElement("h3");
+    h.textContent = c.title;
     const p = document.createElement("p");
-    p.className = "card-desc";
     p.textContent = c.body;
-
     const tag = document.createElement("span");
-    tag.className = "card-tag " + (c.tagCls || "");
+    tag.className = "tag " + (c.tagCls === "good" ? "good" : "");
     tag.textContent = c.tag;
-
-    art.appendChild(head);
-    art.appendChild(p);
-    art.appendChild(tag);
+    art.appendChild(h); art.appendChild(p); art.appendChild(tag);
     grid.appendChild(art);
     parts.push(c.title + "。" + c.body);
   });
@@ -672,9 +546,7 @@ function renderTopics() {
 }
 
 document.getElementById("readTopicBtn").onclick = () => speakText(currentSpeak);
-document.getElementById("stopTopicBtn").onclick = () => {
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
-};
+document.getElementById("stopTopicBtn").onclick = () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); };
 
 renderTopics();
 </script>

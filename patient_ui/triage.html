@@ -3,254 +3,206 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f8fafc">
-<title>深夜急救分诊工作台 · 南孔医晓 YiXiao</title>
-<link rel="stylesheet" href="style.css?v=2.3">
+<meta name="theme-color" content="#f6f3ec">
+<title>深夜急救分诊 · 南孔医晓 YiXiao</title>
+<link rel="preload" href="fonts/yx-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yixiao.css?v=3.1">
 </head>
-<body>
+<body data-tier="idle">
 
-<!-- ══════════════════════ TOPBAR ══════════════════════ -->
 <header class="nav">
   <div class="shell-wide nav-inner">
     <a href="index.html" class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2 4 6v6c0 5 3.5 9.4 8 10 4.5-.6 8-5 8-10V6l-8-4z"/>
-          <path d="M9 12h6"/><path d="M12 9v6"/>
-        </svg>
+      <span class="seal" aria-hidden="true"><span>南孔</span><span>医晓</span></span>
+      <span>
+        <span class="brand-name" id="brandText">南孔医晓 YiXiao</span>
+        <span class="brand-sub" id="brandSub">深夜急救分诊</span>
       </span>
-      <span id="brandText">南孔医晓 YiXiao</span>
-      <span class="brand-sub" id="brandSub">深夜急救分诊 · 多轮协同工作台</span>
     </a>
-
     <nav class="nav-links" aria-label="主导航">
-      <a href="index.html" id="navHome">首页概览</a>
-      <a href="triage.html" class="active" id="navTriage">深夜急救分诊</a>
-      <a href="clinical.html" id="navClinical">8-Agent 临床推理</a>
+      <a href="index.html" id="navHome">首页</a>
+      <a href="triage.html" class="active" id="navTriage" aria-current="page">深夜急救分诊</a>
       <a href="wellness.html" id="navWellness">三衢康养学堂</a>
+      <a href="clinical.html" id="navClinical">8-Agent 临床工作台</a>
     </nav>
-
     <div class="nav-cta">
-      <button class="btn btn-ghost btn-sm" id="llmConfigBtn" type="button">⚙ DeepSeek 模型</button>
+      <button class="btn btn-ghost btn-sm" id="llmConfigBtn" type="button">模型设置</button>
       <button class="btn btn-ghost btn-sm" id="langBtn" type="button">English</button>
-      <a href="tel:120" class="btn-120-pill" id="call120"><i class="pulse-dot"></i>拨打 120 急救</a>
+      <a href="tel:120" class="btn-120-pill" id="call120"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>拨打 120 急救</a>
     </div>
   </div>
 </header>
 
-<!-- ══════════════════════ RESULT BAND ══════════════════════ -->
-<section class="result-band">
+<!-- 分级状态条：急症时整条变红 -->
+<section class="result-band shell-wide" aria-live="polite">
   <div class="result-band-card" id="resultBand" data-tier="idle">
     <div class="rb-state">
-      <div class="rb-badge-icon" id="rbIcon">🛡</div>
+      <div class="rb-badge-icon" id="rbIcon" aria-hidden="true">守</div>
       <div>
         <div class="rb-word" id="rbWord">分诊引擎就绪</div>
-        <div class="rb-sub" id="rbSub">CN-QZ-RULES v1.1 · 确定性规则 + 多轮对话</div>
+        <div class="rb-sub" id="rbSub">CN-QZ-RULES v1.1</div>
       </div>
     </div>
     <div>
-      <div class="rb-msg-main" id="rbMain">输入或语音口述症状，毫秒级定级并进入多轮细致护理追问</div>
-      <div class="rb-msg-meta" id="rbMeta">命中规则：— · 审计号：—</div>
+      <div class="rb-msg-main" id="rbMain">说出或写下哪里不舒服，毫秒内分出轻重</div>
+      <div class="rb-msg-meta" id="rbMeta">命中规则：—　审计号：—</div>
     </div>
     <div class="rb-metrics">
+      <a href="tel:120" class="rb-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>立即拨打 120</a>
       <div class="rb-latency" id="rbLatency">0.06 ms</div>
-      <div class="rb-lock" id="rbLock">🔒 llm_override_allowed = false</div>
+      <div class="rb-lock" id="rbLock">大模型无权降级</div>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════ MAIN WORKBENCH ══════════════════════ -->
 <main class="work-grid">
 
-  <!-- 左主栏：PIPL 同意门 / 两步采集 / 行动卡 + 多轮深度对话 -->
   <section class="panel">
 
-    <!-- 0. PIPL 知情同意门 -->
+    <!-- 0. PIPL 知情同意 -->
     <div id="consent" class="hidden">
-      <span class="step-kicker">PIPL 隐私合规 · 最小化采集</span>
-      <h2 data-i18n="consentTitle" style="font-size:24px;margin-bottom:6px;"></h2>
-      <p data-i18n="consentSub" style="color:var(--text-2);margin-bottom:16px;"></p>
-      <div id="consentBody" style="display:grid;gap:10px;margin-bottom:18px;"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <span class="step-kicker">开始之前</span>
+      <h2 class="panel-title" data-i18n="consentTitle"></h2>
+      <p class="panel-lede" data-i18n="consentSub"></p>
+      <div id="consentBody" class="consent-list"></div>
+      <div class="btn-row">
         <button class="btn btn-primary btn-lg" id="agreeBtn" type="button"></button>
         <button class="btn btn-ghost btn-lg" id="declineBtn" type="button"></button>
       </div>
     </div>
 
     <div id="declined" class="hidden">
-      <h2 data-i18n="declinedTitle" style="font-size:24px;margin-bottom:10px;"></h2>
-      <p data-i18n="declinedBody" style="color:var(--text-2);margin-bottom:18px;"></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <h2 class="panel-title" data-i18n="declinedTitle"></h2>
+      <p class="panel-lede" data-i18n="declinedBody"></p>
+      <div class="btn-row">
         <button class="btn btn-primary" id="reconsiderBtn" type="button"></button>
         <a href="wellness.html" class="btn btn-ghost">前往三衢康养学堂</a>
       </div>
     </div>
 
-    <!-- 1. 症状主诉（一步一问） -->
+    <!-- 1. 症状主诉 -->
     <div id="step1" class="hidden">
-      <!-- 家庭长期健康记忆档案（越用越懂全家） -->
       <div class="mem-bar" id="memoryBar">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:14px;color:var(--b-700);">👨‍👩‍👧‍👦 家庭长期健康记忆档案（越用越懂患者）</strong>
-          <label style="font-size:12.5px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-            <input id="memToggle" type="checkbox" checked> 启用纵向档案记忆（PIPL 可随时关闭）
-          </label>
+        <div class="mem-top">
+          <strong>家庭健康档案</strong>
+          <label><input id="memToggle" type="checkbox" checked> 调取既往病史（可随时关闭）</label>
         </div>
         <div class="mem-chips" id="memChips"></div>
         <div class="mem-detail" id="memDetail"></div>
       </div>
 
       <span class="step-kicker" data-i18n="step1of2"></span>
-      <h2 data-i18n="s1Title" style="font-size:24px;margin-bottom:6px;"></h2>
-      <p data-i18n="s1Sub" style="color:var(--text-2);margin-bottom:16px;"></p>
+      <h2 class="panel-title" data-i18n="s1Title"></h2>
+      <p class="panel-lede" data-i18n="s1Sub"></p>
 
-      <div class="persona-bar" id="personaRow"></div>
-      <textarea id="complaint" class="field-textarea"></textarea>
+      <div class="persona-bar" id="personaRow" role="group" aria-label="守护对象"></div>
+      <textarea id="complaint" class="field-textarea" aria-label="症状描述"></textarea>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <button class="btn btn-warm btn-lg" id="micBtn" type="button"></button>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-warm btn-lg ic ic-mic" id="micBtn" type="button"></button>
         <button class="btn btn-primary btn-lg" id="nextBtn" type="button"></button>
       </div>
 
-      <div style="margin-top:16px;font-size:12.5px;font-weight:660;color:var(--text-3);">一键体验典型夜间病例（点击自动填充）：</div>
+      <div class="chips-label">典型夜间情况，点一下自动填入：</div>
       <div class="chip-grid" id="quickChips"></div>
     </div>
 
-    <!-- 2. 最小安全画像 -->
+    <!-- 2. 关键安全信息 -->
     <div id="step2" class="hidden">
       <span class="step-kicker" data-i18n="step2of2"></span>
-      <h2 data-i18n="s2Title" style="font-size:24px;margin-bottom:6px;"></h2>
-      <p data-i18n="s2Sub" style="color:var(--text-2);margin-bottom:8px;"></p>
+      <h2 class="panel-title" data-i18n="s2Title"></h2>
+      <p class="panel-lede" data-i18n="s2Sub" style="margin-bottom:0;"></p>
 
       <label class="field-label" for="age" data-i18n="qAge"></label>
-      <input id="age" class="field-input" type="number" min="0" max="120">
+      <input id="age" class="field-input" type="number" min="0" max="120" style="max-width:240px;">
 
       <div class="field-label" data-i18n="qAlone"></div>
       <div class="chip-grid" id="aloneRow" style="margin-top:0;"></div>
 
       <label class="field-label" for="allergies" data-i18n="qAllergy"></label>
-      <textarea id="allergies" class="field-textarea" style="min-height:70px;"></textarea>
+      <textarea id="allergies" class="field-textarea" style="min-height:76px;"></textarea>
 
       <label class="field-label" for="plannedMed" data-i18n="qPlannedMed"></label>
       <input id="plannedMed" class="field-input" type="text">
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+      <div class="btn-row" style="margin-top:30px;">
         <button class="btn btn-primary btn-lg" id="assessBtn" type="button"></button>
         <button class="btn btn-ghost btn-lg" id="backBtn" type="button"></button>
       </div>
     </div>
 
-    <!-- 3. 行动卡 + 多轮深度追问对话区 -->
+    <!-- 3. 行动卡 + 多轮追问 -->
     <div id="result" class="hidden">
-      <div id="escalationBanner" class="escalation-banner hidden">
-        🚨 风险已动态升级！根据您刚补充的新症状，确定性引擎已立即上调风险等级，请优先执行最新急救指令！
+      <div id="escalationBanner" class="escalation-banner hidden" role="alert">
+        风险已升级。根据您刚补充的新情况，规则引擎已上调风险等级，请先按最新指引行动。
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <span class="step-kicker">衢州分级就医行动卡（确定性底线）</span>
-        <span class="mono" style="font-size:12px;color:var(--text-3);" id="resultSubMeta"></span>
+      <div class="result-meta">
+        <span class="step-kicker">今晚怎么做</span>
+        <span class="mono" id="resultSubMeta"></span>
       </div>
-      <h2 id="resultHeadline" style="font-size:22px;margin:4px 0 6px;"></h2>
+      <h2 id="resultHeadline" class="result-headline"></h2>
 
       <ul id="actionList" class="action-list"></ul>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-        <button class="btn btn-success" id="readBtn" type="button"></button>
-        <button class="btn btn-ghost" id="summaryBtn" type="button">📋 急诊 10 秒病史摘要</button>
+      <div class="btn-row">
+        <button class="btn btn-success ic ic-speak" id="readBtn" type="button"></button>
+        <button class="btn btn-ghost ic ic-doc" id="summaryBtn" type="button">急诊 10 秒病史摘要</button>
         <button class="btn btn-ghost" id="restartBtn" type="button"></button>
       </div>
-      <div id="erSummaryBox" class="hidden" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--b-50);border:1px solid var(--b-200);font-size:13.5px;color:var(--b-900);white-space:pre-line;"></div>
+      <div id="erSummaryBox" class="er-summary hidden"></div>
 
-      <!-- 多轮持续问诊与精细居家护理区 -->
       <div class="chat-panel">
         <div class="chat-header">
-          <h3>💬 细致护理指引与多轮持续追问（每轮实时重评风险）</h3>
-          <span class="llm-pill" id="chatModelBadge">正在连接推理引擎...</span>
+          <h3>继续补充，每一轮都重新评估</h3>
+          <span class="llm-pill" id="chatModelBadge">正在连接推理引擎</span>
         </div>
-
-        <div class="chat-thread" id="chatThread"></div>
-
+        <div class="chat-thread" id="chatThread" aria-live="polite"></div>
         <div class="quick-reply-row" id="quickReplyRow"></div>
-
         <div class="chat-composer">
-          <button class="btn btn-warm" id="chatMicBtn" type="button" title="语音继续补充症状">🎤 语音补充</button>
-          <input id="chatInput" type="text" placeholder="继续补充后续变化，例如：鼓了个包没破皮 / 刚才开始有点头晕想吐了…">
-          <button class="btn btn-primary" id="chatSendBtn" type="button">发送并实时重评 →</button>
+          <button class="btn btn-warm ic ic-mic" id="chatMicBtn" type="button" title="语音补充症状">语音补充</button>
+          <input id="chatInput" type="text" placeholder="例如：鼓了个包没破皮 / 刚才开始有点头晕想吐" aria-label="补充新情况">
+          <button class="btn btn-primary" id="chatSendBtn" type="button">发送并重新评估</button>
         </div>
       </div>
 
-      <!-- 仅在非急症（medium / low）安全放行后温和展示；高危急症绝对隐藏 -->
+      <!-- 仅 medium / low 且无过敏冲突时显示；急症绝不显示 -->
       <div id="safeWellnessBridge" class="wellness-bridge hidden">
-        <div style="font-size:13px;font-weight:700;color:var(--w-700);margin-bottom:6px;" id="bridgeTag"></div>
-        <p id="bridgeText" style="font-size:14px;color:var(--text-2);margin-bottom:12px;"></p>
-        <a href="wellness.html" class="btn btn-warm btn-sm" id="goWellnessBtn"></a>
+        <div class="bridge-tag" id="bridgeTag"></div>
+        <p id="bridgeText"></p>
+        <a href="wellness.html" class="btn btn-ghost btn-sm" id="goWellnessBtn"></a>
       </div>
 
-      <p id="disclaimer" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-3);"></p>
+      <p id="disclaimer" class="disclaimer"></p>
     </div>
   </section>
 
-  <!-- 右侧边栏 -->
   <aside class="rail">
-    <!-- 柔性水凝胶多模态传感实时体征接入（太原理工大学张虎林教授实验室硬件底座） -->
     <section class="panel hw-card">
       <div class="panel-head">
-        <h3>🧬 水凝胶传感实时体征</h3>
-        <span class="hw-lab-tag" id="hwConnTag">● 模拟流已接入</span>
+        <h3>水凝胶贴片体征</h3>
+        <span class="hw-lab-tag" id="hwConnTag">模拟数据流</span>
       </div>
-      <div style="font-size:11.5px;color:var(--stage-text-2);margin-bottom:8px;">
-        太原理工大学集成电路学院 · 张虎林教授课题组（<em>Nature Communications</em> 顶刊成果转化 · 半年 MVP / 一年小试报告）
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <button class="hw-preset-btn active" id="devWristBtn" type="button" style="flex:1;text-align:center;">⌚ 手腕水凝胶贴片</button>
-        <button class="hw-preset-btn" id="devBandBtn" type="button" style="flex:1;text-align:center;">🎀 柔性智能头巾</button>
+      <p class="hw-source">太原理工大学张虎林教授课题组柔性水凝胶传感（<i>Nature Communications</i> 成果转化）</p>
+      <div class="hw-device">
+        <button class="hw-preset-btn active" id="devWristBtn" type="button">手腕贴片</button>
+        <button class="hw-preset-btn" id="devBandBtn" type="button">柔性头巾</button>
       </div>
       <div class="hw-metrics">
         <div class="hw-metric" id="hwTempBox"><strong id="hwTempVal">36.6℃</strong><span>皮肤体温</span></div>
-        <div class="hw-metric" id="hwHrBox"><strong id="hwHrVal">72 bpm</strong><span>脉搏心率</span></div>
-        <div class="hw-metric" id="hwSweatBox"><strong id="hwSweatVal">平稳</strong><span>体液/冷汗</span></div>
+        <div class="hw-metric" id="hwHrBox"><strong id="hwHrVal">72 bpm</strong><span>心率</span></div>
+        <div class="hw-metric" id="hwSweatBox"><strong id="hwSweatVal">平稳</strong><span>冷汗</span></div>
       </div>
+      <svg class="ecg" id="hwEcg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+      <div class="ecg-caption"><span>实时心电波形（模拟）</span><span id="hwEcgRate">72 次/分</span></div>
       <div class="hw-presets" id="hwPresets"></div>
-      <button class="btn btn-primary btn-sm" id="hwTriggerBtn" type="button" style="width:100%;">⚡ 用当前贴片体征联合分诊</button>
+      <button class="btn btn-primary" id="hwTriggerBtn" type="button">用当前体征一起分诊</button>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h3>📈 临床受控自进化飞轮</h3>
-        <span class="mono" style="font-size:11px;color:var(--g-700);">HITL 脱敏进化</span>
-      </div>
-      <div class="evo-stats">
-        <div class="evo-cell"><strong id="evoBase">105</strong><span>已签核基线</span></div>
-        <div class="evo-cell"><strong id="evoHard">0</strong><span>待审难例</span></div>
-        <div class="evo-cell"><strong id="evoGood">0</strong><span>正向验证</span></div>
-      </div>
-      <p style="font-size:12px;color:var(--text-3);line-height:1.5;">每轮对话均可标记口语难例，去标识化进入进化样本池，经临床专家签核后回流规则库与 100% 回归基线，持续变准绝不漂移。</p>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h3>AI 协同推理状态</h3>
-        <button class="btn btn-ghost btn-sm" id="railConfigBtn" type="button">配置 Key</button>
-      </div>
-      <p id="llmStatusDesc" style="font-size:13px;color:var(--text-2);line-height:1.58;">正在检测本地后端 /api/health 状态…</p>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h3>适老化语音播报</h3>
-        <span class="mono" style="font-size:11.5px;color:var(--g-700);">0.9x 慢速</span>
-      </div>
-      <p id="voiceStatus" style="font-size:13px;color:var(--text-2);margin-bottom:12px;">支持慢速大声朗读就医行动卡或每一条多轮问诊回复。</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-success btn-sm" id="railReadBtn" type="button" disabled>🔊 朗读最新建议</button>
-        <button class="btn btn-ghost btn-sm" id="railStopBtn" type="button">⏹ 停止播报</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h3>确定性规则引擎实时审计</h3>
-        <span class="mono" style="font-size:11px;color:var(--b-600);">105/105 PASS</span>
+        <h3>规则引擎审计</h3>
+        <span class="aside">105/105 通过</span>
       </div>
       <div class="audit-kv">
         <div class="audit-row"><span>规则版本</span><strong id="auVer">--</strong></div>
@@ -259,72 +211,103 @@
         <div class="audit-row"><span>风险轨迹</span><strong id="auTrack">—</strong></div>
         <div class="audit-row"><span>命中规则</span><strong id="auRules">—</strong></div>
         <div class="audit-row"><span>过敏拦截</span><strong id="auAllergy">无冲突</strong></div>
-        <div class="audit-row"><span>LLM 降级权</span><strong style="color:var(--g-700);">FALSE（锁定）</strong></div>
+        <div class="audit-row"><span>大模型降级权</span><strong style="color:var(--olive);">无（锁定）</strong></div>
         <div class="audit-row"><span>审计编号</span><strong id="auId">—</strong></div>
       </div>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h3>本次会话留痕（仅存内存）</h3>
-        <button class="btn btn-ghost btn-sm" id="withdrawBtn" type="button" style="color:var(--r-600);border-color:var(--r-200);">撤回并清空</button>
+        <h3>专家在环的规则进化</h3>
+        <span class="aside">去标识化</span>
+      </div>
+      <div class="evo-stats">
+        <div class="evo-cell"><strong id="evoBase">105</strong><span>已签核用例</span></div>
+        <div class="evo-cell"><strong id="evoHard">0</strong><span>待审难例</span></div>
+        <div class="evo-cell"><strong id="evoGood">0</strong><span>确认有用</span></div>
+      </div>
+      <p class="rail-note">对话中标记的口语难例，经临床专家签核后才回流规则库，并重新跑通全部回归用例。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>大模型协同</h3>
+        <button class="btn btn-ghost btn-sm" id="railConfigBtn" type="button">配置 Key</button>
+      </div>
+      <p id="llmStatusDesc" class="rail-note">正在检测本地后端状态…</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>慢速朗读</h3>
+        <span class="aside">0.9 倍速</span>
+      </div>
+      <p id="voiceStatus" class="rail-note" style="margin-bottom:12px;">可以大声朗读行动卡和每一条回复。</p>
+      <div class="btn-row" style="margin-top:0;gap:8px;">
+        <button class="btn btn-success btn-sm ic ic-speak" id="railReadBtn" type="button" disabled>朗读最新建议</button>
+        <button class="btn btn-ghost btn-sm ic ic-stop" id="railStopBtn" type="button">停止</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>本次会话（仅存内存）</h3>
+        <button class="btn btn-ghost btn-sm" id="withdrawBtn" type="button" style="color:var(--red-ink);">撤回并清空</button>
       </div>
       <div class="history-list" id="historyList">
-        <div style="font-size:12.5px;color:var(--text-3);">暂无评估记录。刷新页面或点击“撤回并清空”将即刻销毁全部内存数据。</div>
+        <div class="rail-note">暂无评估记录。</div>
       </div>
     </section>
   </aside>
 
 </main>
 
-<!-- ══════════════════════ DeepSeek / LLM 配置弹窗 ══════════════════════ -->
-<div id="llmModal" class="modal-backdrop hidden">
+<div id="llmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="llmModalTitle">
   <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="font-size:18px;">⚙ DeepSeek / 大模型 API 配置</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <h3 id="llmModalTitle">大模型 API 设置</h3>
       <button class="btn btn-ghost btn-sm" id="closeModalBtn" type="button">关闭</button>
     </div>
-    <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">
-      支持直接填入 <strong>DeepSeek API Key</strong>（或通义千问 / 网易智企 OpenAI 兼容网关）。Key 仅保存于当前浏览器页面内存中，刷新即清，绝不写入代码仓库；也可在项目根目录 <code>.env</code> 中配置 <code>DEEPSEEK_API_KEY</code>。
-    </p>
-    <label class="field-label" style="margin-top:8px;font-size:13.5px;">API Key（Bearer Token）</label>
-    <input id="cfgApiKey" class="field-input" type="password" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" style="font-size:14px;padding:10px 12px;">
-    <label class="field-label" style="margin-top:12px;font-size:13.5px;">API Base URL（默认 DeepSeek）</label>
-    <input id="cfgApiBase" class="field-input" type="text" value="https://api.deepseek.com/v1" style="font-size:14px;padding:10px 12px;">
-    <label class="field-label" style="margin-top:12px;font-size:13.5px;">模型名称（Model）</label>
-    <input id="cfgModel" class="field-input" type="text" value="deepseek-chat" style="font-size:14px;padding:10px 12px;">
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
-      <button class="btn btn-ghost btn-sm" id="clearCfgBtn" type="button">清除临时 Key</button>
-      <button class="btn btn-primary btn-sm" id="saveCfgBtn" type="button">保存并启用大模型</button>
+    <p>填入 DeepSeek API Key（或任意 OpenAI 兼容网关）。Key 只保存在当前页面内存，刷新即清；也可以在项目根目录 <code>.env</code> 里配置 <code>DEEPSEEK_API_KEY</code>。</p>
+    <label class="field-label" for="cfgApiKey">API Key</label>
+    <input id="cfgApiKey" class="field-input" type="password" placeholder="sk-…">
+    <label class="field-label" for="cfgApiBase">API Base URL</label>
+    <input id="cfgApiBase" class="field-input" type="text" value="https://api.deepseek.com/v1">
+    <label class="field-label" for="cfgModel">模型名称</label>
+    <input id="cfgModel" class="field-input" type="text" value="deepseek-chat">
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn btn-ghost btn-sm" id="clearCfgBtn" type="button">清除 Key</button>
+      <button class="btn btn-primary btn-sm" id="saveCfgBtn" type="button">保存并启用</button>
     </div>
   </div>
 </div>
 
 <footer class="foot">
   <div class="shell-wide foot-inner">
-    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1 + DeepSeek 多轮协同</span>
-    <span>仅提供夜间分诊指引、居家安全护理建议与就医导航，不构成医学诊断或处方；危急情况请立即拨打 120 急救。</span>
+    <span class="foot-brand">南孔医晓 YiXiao · CN-QZ-RULES v1.1</span>
+    <span>仅提供夜间分诊指引、居家护理建议与就医导航，不构成医学诊断或处方；危急情况请立即拨打 120。</span>
   </div>
 </footer>
 
+<script src="yixiao-motion.js?v=3.1"></script>
 <script src="engine.js?v=CN-QZ-1.1"></script>
 <script>
 const I18N = {
   zh: {
     brand: "南孔医晓 YiXiao",
-    brandSub: "深夜急救分诊 · 多轮协同工作台",
-    navHome: "首页概览",
+    brandSub: "深夜急救分诊",
+    navHome: "首页",
     navTriage: "深夜急救分诊",
     navWellness: "三衢康养学堂",
     call120: "拨打 120 急救",
     consentTitle: "开始之前——您的数据，您做主",
     consentSub: "依据《中华人民共和国个人信息保护法》（PIPL），在您明确同意前，我们不会收集任何信息。",
-    step1of2: "第 1 步 / 共 2 步 · 选择守护身份并描述不适",
-    step2of2: "第 2 步 / 共 2 步 · 最小安全画像",
-    s1Title: "今晚，家人或您是哪里不舒服？",
-    s1Sub: "先选守护身份，再语音口述、打字或点击下方典型病例；生成结果后可无限轮继续语音追问。",
+    step1of2: "第 1 步，共 2 步",
+    step2of2: "第 2 步，共 2 步",
+    s1Title: "今晚，哪里不舒服？",
+    s1Sub: "先选是谁不舒服，再说出来或写下来。不会打字也没关系，按「语音输入」直接说。",
     s2Title: "补充几个关键安全信息",
-    s2Sub: "几秒选完，立即启动确定性引擎 + DeepSeek 细致护理与多轮追问。",
+    s2Sub: "几秒就能填完，用来排查用药冲突和独处风险。",
     qAge: "患者年龄？（岁）",
     qAlone: "患者目前是否有家人或同伴在身边？",
     qAllergy: "药物或食物过敏史？",
@@ -333,15 +316,15 @@ const I18N = {
     agePh: "例如：72（儿童可填 4）",
     allergyPh: "例如：青霉素过敏；如没有请填“无”",
     plannedMedPh: "例如：阿莫西林、青霉素、降压药（如无请留空）",
-    mic: "🎤 语音输入",
-    micListening: "🔴 正在倾听，请说话…",
-    next: "下一步 →",
-    assess: "开始分诊与深度护理分析 →",
-    back: "← 返回修改",
+    mic: "语音输入",
+    micListening: "正在听，请说话…",
+    next: "下一步",
+    assess: "开始分诊",
+    back: "返回修改",
     aloneY: "独居 / 独自一人",
     aloneN: "有家人/同伴陪同",
     aloneU: "不确定",
-    read: "🔊 0.9x 慢速朗读行动卡",
+    read: "0.9 倍慢速朗读",
     restart: "重新评估新病例",
     agree: "我已阅读并同意进入分诊",
     decline: "暂不同意",
@@ -349,19 +332,19 @@ const I18N = {
     declinedBody: "未获得您的同意，系统不会进行分诊评估。如遇紧急不适请直接拨打 120 急救；非紧急健康咨询可拨打 12320 卫生热线。",
     reconsider: "重新阅读隐私告知",
     personas: [
-      { id: "elder", label: "👴 银发长辈", defaultAge: "72", chips: [
+      { id: "elder", label: "银发长辈", defaultAge: "72", chips: [
         "我父亲72岁，心口窝堵得慌，直冒冷汗",
         "爷爷长期吃氯吡格雷，今晚去洗手间滑倒摔了一跤",
         "今晚不小心多吃了一次降压药",
         "低烧37.8度，有点咳嗽"
       ]},
-      { id: "child", label: "👶 婴幼儿童", defaultAge: "4", chips: [
+      { id: "child", label: "婴幼儿童", defaultAge: "4", chips: [
         "3岁孩子趁大人不注意误服了一粒降压药",
         "宝宝4岁，半夜高烧39.5度，精神有点蔫",
         "2岁孩子发烧39.8度突然抽搐了",
         "5岁小朋友晚上有点咳嗽"
       ]},
-      { id: "tourist", label: "🧳 来衢游客", defaultAge: "35", chips: [
+      { id: "tourist", label: "来衢游客", defaultAge: "35", chips: [
         "晚上在民宿不小心摔倒了，头磕到桌角但现在人清醒",
         "在水亭门吃完晚饭回酒店，突然嘴唇肿了全身起疹",
         "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛",
@@ -369,18 +352,18 @@ const I18N = {
       ]}
     ],
     tierWord: {
-      emergency: "极高危 · 立即 120",
-      high: "高风险 · 当晚急诊",
-      medium: "中风险 · 24-48h 门诊",
-      low: "低风险 · 线上/观察",
-      insufficient_info: "信息不足 · 禁止判低"
+      emergency: "极高危",
+      high: "高风险",
+      medium: "中风险",
+      low: "低风险",
+      insufficient_info: "信息不足"
     },
     tierNav: {
-      emergency: "极高危（EMERGENCY） · 立即拨打 120 急救",
-      high: "高风险（HIGH） · 今晚前往衢州市人民医院（四省边际中心医院）急诊",
-      medium: "中风险（MEDIUM） · 24–48 小时内前往社区卫生服务中心或衢州市中医医院（杨继洲医院）",
-      low: "低风险（LOW） · 互联网医院线上问诊或居家按提示观察",
-      insufficient_info: "信息不足 · 建议拨打 12320 卫生热线或就近急诊预检"
+      emergency: "现在就拨打 120，不要自己开车去医院",
+      high: "今晚去衢州市人民医院（四省边际中心医院）急诊",
+      medium: "24–48 小时内去社区卫生服务中心或衢州市中医医院（杨继洲医院）",
+      low: "互联网医院线上问诊，或在家按提示观察",
+      insufficient_info: "信息还不够，请拨打 12320 卫生热线或去就近急诊预检"
     },
     bring: "出门备好：身份证、医保卡（或电子医保凭证）、全部在服药盒与过敏清单。",
     escalate: "如症状加重、出现意识模糊、呼吸困难、反复呕吐、抽搐或倒地——立即拨打 120 急救。",
@@ -395,14 +378,14 @@ const I18N = {
     emergencyNow: "立即拨打 120 急救电话！切勿自行驾车前往医院——救护车院前处置更安全。",
     emergencyDo: "先解锁家门/房门方便急救人员进入，保持患者安全体位（如呕吐请侧头防误吸），留在身边陪护。",
     allergyStop: "【用药安全硬拦截】检测到过敏与计划用药冲突！请立即停止服用该药物，咨询医师、药师或拨打 12320。",
-    bridgeTag: "🌿 安全放行延伸 · 南孔有礼与三衢康养贴士（非医疗处方）",
-    bridgeText: "本次评估未触发急危重症红旗。您可随时前往「三衢康养学堂」了解《论语》“不时不食”饮食观、杨继洲针灸、雷氏医学与常山胡柚/衢六味健康食养。",
-    goWellnessBtn: "进入「三衢康养学堂」→",
+    bridgeTag: "没有发现急症红旗",
+    bridgeText: "按上面的要点观察即可。等身体舒服些，可以去「三衢康养学堂」看看“不时不食”的饮食观、杨继洲针灸和常山胡柚食养（科普内容，非医疗处方）。",
+    goWellnessBtn: "去三衢康养学堂",
     disclaimer: "免责声明：南孔医晓仅提供夜间分诊指引、居家安全物理护理科普与就医导航，不构成医学诊断或处方。突发急症请第一时间拨打 120。",
     consentBody: [
-      ["1. 最小化信息收集（PIPL）", "仅在您主动填写时处理症状、年龄、陪护状态、过敏史与计划用药，绝不收集姓名、身份证号、住址或精确 GPS。"],
-      ["2. 确定性分级 + DeepSeek 多轮协同", "每轮对话均由确定性规则引擎（CN-QZ-RULES v1.1）实时重评风险（只升不降），DeepSeek 大模型负责细致居家护理科普与精准追问。"],
-      ["3. 急症零商业与内存即弃", "高危急症页面绝不出现任何文化或商业卡片；所有会话仅存页面内存，支持一键撤回清空。"]
+      ["只收必要信息", "仅在您主动填写时处理症状、年龄、陪护状态、过敏史与计划用药，绝不收集姓名、身份证号、住址或精确 GPS。"],
+      ["规则定级，大模型只做解释", "每一轮都由确定性规则引擎重新评估风险，只升不降；DeepSeek 负责把护理要点讲清楚、问到关键处，无权调低风险。"],
+      ["急症零商业，用完即弃", "高危急症页面绝不出现任何文化或商业卡片；所有会话仅存页面内存，支持一键撤回清空。"]
     ]
   },
   en: {
@@ -428,15 +411,15 @@ const I18N = {
     agePh: "e.g. 72 (or 4 for child)",
     allergyPh: "e.g. penicillin allergy; type none if none",
     plannedMedPh: "e.g. amoxicillin, aspirin (optional)",
-    mic: "🎤 Speak",
-    micListening: "🔴 Listening…",
-    next: "Next →",
-    assess: "Assess & Start Multi-Turn Guidance →",
-    back: "← Back",
+    mic: "Speak",
+    micListening: "Listening…",
+    next: "Next",
+    assess: "Assess now",
+    back: "Back",
     aloneY: "Alone right now",
     aloneN: "With family / companion",
     aloneU: "Not sure",
-    read: "🔊 Read Action Card (0.9x)",
+    read: "Read aloud (0.9x)",
     restart: "Start new case",
     agree: "I agree and continue",
     decline: "I do not agree",
@@ -444,32 +427,32 @@ const I18N = {
     declinedBody: "Without consent we cannot run triage. Call 120 in an emergency or 12320 health hotline.",
     reconsider: "Read privacy notice again",
     personas: [
-      { id: "elder", label: "👴 Senior", defaultAge: "72", chips: [
+      { id: "elder", label: "Senior", defaultAge: "72", chips: [
         "My father, 72, has crushing chest pain and sweating",
         "Grandpa takes clopidogrel and slipped and fell tonight",
         "Took blood pressure pills twice tonight",
         "Mild fever 37.8C with cough"
       ]},
-      { id: "child", label: "👶 Child", defaultAge: "4", chips: [
+      { id: "child", label: "Child", defaultAge: "4", chips: [
         "My 3-year-old accidentally took a blood pressure pill",
         "4-year-old has high fever 39.5C at midnight",
         "2-year-old with fever had a seizure",
         "5-year-old has a mild night cough"
       ]},
-      { id: "tourist", label: "🧳 Visitor", defaultAge: "35", chips: [
+      { id: "tourist", label: "Visitor", defaultAge: "35", chips: [
         "Fell in guesthouse and hit head on desk corner, awake now",
         "After dinner at Shuitingmen, sudden allergic reaction with throat tight",
         "Had spicy Quzhou food and vomited once, no fever",
         "Tired after visiting Confucius Temple, mild fever 37.8C and cough"
       ]}
     ],
-    tierWord: { emergency: "EMERGENCY · 120", high: "HIGH · ER Tonight", medium: "MEDIUM · 24–48h", low: "LOW · Monitor", insufficient_info: "INSUFFICIENT INFO" },
+    tierWord: { emergency: "Emergency", high: "High risk", medium: "Medium risk", low: "Low risk", insufficient_info: "Not enough info" },
     tierNav: {
-      emergency: "EMERGENCY · Call 120 immediately",
-      high: "HIGH RISK · Visit Quzhou People's Hospital ER tonight",
-      medium: "MEDIUM RISK · Visit Community Health Center or Yang Jizhou TCM Hospital within 24–48h",
-      low: "LOW RISK · Online consult or self-monitor",
-      insufficient_info: "INSUFFICIENT INFO · Call 12320 or ER triage desk"
+      emergency: "Call 120 now. Do not drive yourself",
+      high: "Go to Quzhou People's Hospital ER tonight",
+      medium: "Visit a community health center or Yang Jizhou TCM Hospital within 24–48h",
+      low: "Online consult, or monitor at home",
+      insufficient_info: "Call the 12320 health hotline or an ER triage desk"
     },
     bring: "Bring: National ID / Passport, medical insurance card, all pill boxes, allergy list.",
     escalate: "If symptoms worsen, confusion, vomiting, trouble breathing, seizure, or collapse — call 120 immediately.",
@@ -484,14 +467,14 @@ const I18N = {
     emergencyNow: "Call 120 now! Do not drive — ambulance pre-hospital care is safer.",
     emergencyDo: "Unlock the door for paramedics and stay beside the patient.",
     allergyStop: "[SAFETY BLOCK] Allergy conflict with planned medicine! STOP immediately.",
-    bridgeTag: "🌿 Safe Follow-Up · Quzhou Wellness Academy (Non-Prescription)",
+    bridgeTag: "No emergency red flags",
     bridgeText: "No emergency red flags detected. Explore Quzhou's Confucian health & Yang Jizhou heritage.",
-    goWellnessBtn: "Open Quzhou Wellness Academy →",
+    goWellnessBtn: "Open Quzhou Wellness",
     disclaimer: "Disclaimer: Triage & safe home-care guidance only — not a medical diagnosis or prescription.",
     consentBody: [
-      ["1. PIPL Minimization", "Only symptoms, age, companion status, allergies, and optional planned medication are processed."],
-      ["2. Deterministic Rules + DeepSeek Chat", "Every turn is re-scored by CN-QZ-RULES v1.1 (escalate-only) while DeepSeek provides detailed home-care & follow-up Q&A."],
-      ["3. Zero-Commercial Emergency & Memory Only", "Emergency results stay pure; all session data stays in memory only."]
+      ["Only what is needed", "Only symptoms, age, companion status, allergies, and optional planned medication are processed."],
+      ["Rules decide, the model explains", "Every turn is re-scored by CN-QZ-RULES v1.1 (escalate-only) while DeepSeek provides detailed home-care & follow-up Q&A."],
+      ["No ads in emergencies, nothing stored", "Emergency results stay pure; all session data stays in memory only."]
     ]
   }
 };
@@ -514,7 +497,7 @@ const runtimeCfg = { apiKey: '', apiBase: 'https://api.deepseek.com/v1', model: 
 const FAMILY_PROFILES = [
   {
     id: 'zhang',
-    label: '👴 张大伯（72岁 · 慢病/术后）',
+    label: '张大伯 72 岁',
     persona: 'elder',
     age: '72',
     livesAlone: true,
@@ -526,7 +509,7 @@ const FAMILY_PROFILES = [
   },
   {
     id: 'lele',
-    label: '👶 乐乐（4岁 · 婴幼儿）',
+    label: '乐乐 4 岁',
     persona: 'child',
     age: '4',
     livesAlone: false,
@@ -538,7 +521,7 @@ const FAMILY_PROFILES = [
   },
   {
     id: 'lin',
-    label: '🧳 林女士（35岁 · 来衢游客）',
+    label: '林女士 35 岁（游客）',
     persona: 'tourist',
     age: '35',
     livesAlone: false,
@@ -554,10 +537,10 @@ let memEnabled = true;
 
 // 水凝胶柔性传感体征预设（太原理工大学张虎林教授实验室硬件接口模拟流）
 const HW_PRESETS = [
-  { id: 'normal', label: '✅ 平稳基线', temp_c: 36.6, hr_bpm: 72, sweat_alert: false, danger: false, autoMsg: '' },
-  { id: 'elder_crisis', label: '🚨 老人心率飙升+冷汗', temp_c: 36.1, hr_bpm: 132, sweat_alert: true, danger: true, autoMsg: '今晚觉得有点累，没太大劲' },
-  { id: 'child_fever', label: '🌡 幼儿高热 39.6℃', temp_c: 39.6, hr_bpm: 128, sweat_alert: false, danger: true, autoMsg: '宝宝睡着了有点烫' },
-  { id: 'postop', label: '⚠ 术后体温/体液异常', temp_c: 38.9, hr_bpm: 108, sweat_alert: true, danger: true, autoMsg: '术后在家里休息，感觉身上有点发冷' }
+  { id: 'normal', label: '平稳基线', temp_c: 36.6, hr_bpm: 72, sweat_alert: false, danger: false, autoMsg: '' },
+  { id: 'elder_crisis', label: '老人心率飙升＋冷汗', temp_c: 36.1, hr_bpm: 132, sweat_alert: true, danger: true, autoMsg: '今晚觉得有点累，没太大劲' },
+  { id: 'child_fever', label: '幼儿高热 39.6℃', temp_c: 39.6, hr_bpm: 128, sweat_alert: false, danger: true, autoMsg: '宝宝睡着了有点烫' },
+  { id: 'postop', label: '术后发热＋冷汗', temp_c: 38.9, hr_bpm: 108, sweat_alert: true, danger: true, autoMsg: '术后在家里休息，感觉身上有点发冷' }
 ];
 const hwState = {
   connected: true,
@@ -614,7 +597,8 @@ function renderHwPanel(){
   $('devBandBtn').classList.toggle('active', hwState.device_label === '柔性智能头巾');
   $('hwTempVal').textContent = hwState.temp_c.toFixed(1) + '℃';
   $('hwHrVal').textContent = hwState.hr_bpm + ' bpm';
-  $('hwSweatVal').textContent = hwState.sweat_alert ? '异常(冷汗↑)' : '平稳';
+  if ($('hwEcgRate')) $('hwEcgRate').textContent = hwState.hr_bpm + ' 次/分';
+  $('hwSweatVal').textContent = hwState.sweat_alert ? '异常' : '平稳';
   $('hwTempBox').classList.toggle('alert', hwState.temp_c >= 38.5);
   $('hwHrBox').classList.toggle('alert', hwState.hr_bpm >= 115 || hwState.hr_bpm <= 45);
   $('hwSweatBox').classList.toggle('alert', hwState.sweat_alert);
@@ -656,16 +640,16 @@ async function checkBackendHealth(){
     serverModelName = data.llm_model || 'deepseek-chat';
     if (data.evolution) updateEvolutionUI(data.evolution);
     if (serverLlmConfigured) {
-      $('llmConfigBtn').textContent = '🟢 DeepSeek 已连接';
-      $('llmStatusDesc').textContent = '已连接真实大模型：' + serverModelName + '（端-边-云三源融合：水凝胶体征 + 确定性引擎底线 + 家庭长期记忆 + DeepSeek 多轮追问）。';
+      $('llmConfigBtn').textContent = 'DeepSeek 已连接';
+      $('llmStatusDesc').textContent = '已连接 ' + serverModelName + '。贴片体征、家庭档案和规则引擎的结论会一起交给模型，由它把护理要点讲清楚。';
     } else {
-      $('llmConfigBtn').textContent = '⚙ 配置 DeepSeek Key';
-      $('llmStatusDesc').textContent = '本地后端 server.py 已就绪，暂未配置 DEEPSEEK_API_KEY。当前启用「精细临床场景追问引擎」兜底；点击「配置 Key」填入 DeepSeek Key 即可秒切真实大模型！';
+      $('llmConfigBtn').textContent = '模型设置';
+      $('llmStatusDesc').textContent = '本地后端已就绪，尚未配置 DeepSeek Key，当前由内置的场景化追问引擎回答。点「配置 Key」即可切换到 DeepSeek。';
     }
   } catch (e) {
     serverHealthy = false;
-    $('llmConfigBtn').textContent = '⚙ 需启动 server.py';
-    $('llmStatusDesc').textContent = '当前未检测到 server.py 后端（可能通过纯静态服务器打开）。请在终端运行 python server.py 以启用 DeepSeek 大模型与多轮动态重评。';
+    $('llmConfigBtn').textContent = '后端未启动';
+    $('llmStatusDesc').textContent = '没有检测到本地后端。在项目目录运行 python server.py 后刷新，即可启用多轮追问。';
   }
 }
 
@@ -707,13 +691,11 @@ function applyLang(){
 function renderConsentBody(){
   const box = $('consentBody'); box.textContent = '';
   t('consentBody').forEach(([h, b]) => {
-    const item = el('div', null);
-    item.style.cssText = 'padding:12px 14px;border-radius:10px;background:var(--n-50);border:1px solid var(--line);';
-    const title = el('div', null, h);
-    title.style.cssText = 'font-weight:700;font-size:14px;color:var(--b-700);margin-bottom:4px;';
-    const body = el('div', null, b);
-    body.style.cssText = 'font-size:13.5px;color:var(--text-2);';
-    item.appendChild(title); item.appendChild(body); box.appendChild(item);
+    const item = el('div', 'consent-item');
+    const wrap = el('div');
+    wrap.appendChild(el('b', null, h));
+    wrap.appendChild(el('span', null, b));
+    item.appendChild(wrap); box.appendChild(item);
   });
 }
 
@@ -759,9 +741,7 @@ function show(id){
 function updateHistoryUI(){
   const box = $('historyList'); box.textContent = '';
   if (!sessionHistory.length) {
-    const empty = el('div', null, '暂无评估记录。刷新页面或点击“撤回并清空”将即刻销毁全部内存数据。');
-    empty.style.cssText = 'font-size:12.5px;color:var(--text-3);';
-    box.appendChild(empty);
+    box.appendChild(el('div', 'rail-note', '暂无评估记录。'));
     return;
   }
   sessionHistory.slice(0, 6).forEach(h => {
@@ -774,11 +754,12 @@ function updateHistoryUI(){
 
 function resetBand(){
   $('resultBand').setAttribute('data-tier', 'idle');
-  $('rbIcon').textContent = '🛡';
+  document.body.dataset.tier = 'idle';
+  $('rbIcon').textContent = '守';
   $('rbWord').textContent = '分诊引擎就绪';
-  $('rbSub').textContent = TriageEngine.version + ' · 等待输入症状';
-  $('rbMain').textContent = '输入或语音口述症状，毫秒级定级并进入多轮细致护理追问';
-  $('rbMeta').textContent = '命中规则：— · 审计号：—';
+  $('rbSub').textContent = TriageEngine.version;
+  $('rbMain').textContent = '说出或写下哪里不舒服，毫秒内分出轻重';
+  $('rbMeta').textContent = '命中规则：—　审计号：—';
   $('rbLatency').textContent = '0.06 ms';
   $('auTier').textContent = '待评估';
   $('auTrack').textContent = '—';
@@ -822,25 +803,28 @@ async function callBackendChat(endpoint, prevTier){
 }
 
 function renderActionCard(engineRes, escalated){
-  const icons = { emergency: '🚨', high: '⚠', medium: '🩺', low: '✓', insufficient_info: 'ℹ' };
+  const icons = { emergency: '急', high: '高', medium: '中', low: '安', insufficient_info: '询' };
   const ruleIds = engineRes.triggered_rules.map(h => h.rule_id).join(', ');
   const navLabel = t('tierNav')[engineRes.tier] || engineRes.tier;
 
   $('escalationBanner').classList.toggle('hidden', !escalated);
 
+  const tierChanged = $('resultBand').getAttribute('data-tier') !== engineRes.tier;
   $('resultBand').setAttribute('data-tier', engineRes.tier);
-  $('rbIcon').textContent = icons[engineRes.tier] || '🛡';
+  document.body.dataset.tier = engineRes.tier;
+  $('rbIcon').textContent = icons[engineRes.tier] || '守';
+  if (tierChanged && window.YX) YX.restart($('rbIcon'), 'stamp');
   $('rbWord').textContent = t('tierWord')[engineRes.tier] || engineRes.tier;
-  $('rbSub').textContent = engineRes.rules_version + (escalated ? ' · 🚨 已动态升级' : '');
+  $('rbSub').textContent = engineRes.rules_version + (escalated ? '　已动态升级' : '');
   $('rbMain').textContent = navLabel;
-  $('rbMeta').textContent = '命中规则：' + ruleIds + ' · 审计号：' + engineRes.audit_id + ' · 指纹：' + TriageEngine.build;
+  $('rbMeta').textContent = '命中规则：' + ruleIds + '　审计号：' + engineRes.audit_id;
   $('rbLatency').textContent = (engineRes.latency_ms != null ? engineRes.latency_ms : '0.06') + ' ms';
 
   $('auTier').textContent = engineRes.tier.toUpperCase();
   $('auTrack').textContent = tierTrack.map(x => x.toUpperCase()).join(' → ');
   $('auRules').textContent = ruleIds;
-  $('auAllergy').textContent = engineRes.allergy_conflict ? '⚠ 已拦截过敏冲突' : '无冲突';
-  $('auAllergy').style.color = engineRes.allergy_conflict ? 'var(--r-600)' : 'var(--g-700)';
+  $('auAllergy').textContent = engineRes.allergy_conflict ? '已拦截过敏冲突' : '无冲突';
+  $('auAllergy').style.color = engineRes.allergy_conflict ? 'var(--red-ink)' : 'var(--olive)';
   $('auId').textContent = engineRes.audit_id;
 
   $('resultHeadline').textContent = navLabel;
@@ -855,22 +839,22 @@ function renderActionCard(engineRes, escalated){
   }
   if (engineRes.tier === 'high'){
     L.push(['now', '1', t('high')]);
-    if (isChild) L.push(['warn', '👶', t('childNote')]);
+    if (isChild) L.push(['warn', '童', t('childNote')]);
     if (/blood pressure|降压|amlodipine|氨氯地平|硝苯地平/i.test((engineRes.combined_symptom_text || '') + JSON.stringify(engineRes.triggered_rules))) {
       L.push(['', '✓', t('highBP')]);
     }
   }
   if (engineRes.tier === 'medium'){
     L.push(['', '1', t('medium1')]);
-    if (isChild) L.push(['warn', '👶', t('childNote')]);
+    if (isChild) L.push(['warn', '童', t('childNote')]);
   }
   if (engineRes.tier === 'low') L.push(['', '1', t('low')]);
   if (engineRes.tier === 'insufficient_info') L.push(['warn', '!', t('insufficient')]);
   if (engineRes.allergy_conflict) L.push(['now', '!', t('allergyStop')]);
-  if (activePersona === 'tourist') L.push(['', '🧳', t('touristNote')]);
+  if (activePersona === 'tourist') L.push(['', '客', t('touristNote')]);
   L.push(['', '✓', t('bring')]);
-  if (livesAlone === true) L.push(['warn', '📞', t('familyCall')]);
-  L.push(['warn', '⚠', t('escalate')]);
+  if (livesAlone === true) L.push(['warn', '人', t('familyCall')]);
+  L.push(['warn', '!', t('escalate')]);
 
   const list = $('actionList'); list.textContent = '';
   L.forEach(([cls, ic, text]) => {
@@ -897,25 +881,34 @@ function appendAssistantBubble(advisor, meta){
   const card = el('div', 'chat-msg assistant' + (meta.escalated ? ' escalated' : ''));
   const speakParts = [];
 
+  const C = window.YX ? YX.clean : (x => x);
+  advisor = Object.assign({}, advisor, {
+    reply_summary: C(advisor.reply_summary),
+    care_steps: (advisor.care_steps || []).map(C),
+    watch_signs: (advisor.watch_signs || []).map(C),
+    follow_up_questions: (advisor.follow_up_questions || []).map(C),
+    quick_replies: (advisor.quick_replies || []).map(C),
+    local_tip: advisor.local_tip ? C(advisor.local_tip) : advisor.local_tip
+  });
   if (advisor.reply_summary) {
     card.appendChild(el('div', 'msg-summary', advisor.reply_summary));
     speakParts.push(advisor.reply_summary);
   }
   if (advisor.care_steps && advisor.care_steps.length) {
-    card.appendChild(el('div', 'msg-sec-title', '🩺 具体居家护理与排查要点'));
+    card.appendChild(el('div', 'msg-sec-title', '现在可以做的'));
     const ul = el('ul', 'msg-bullets');
     advisor.care_steps.forEach(s => { ul.appendChild(el('li', null, s)); speakParts.push(s); });
     card.appendChild(ul);
   }
   if (advisor.watch_signs && advisor.watch_signs.length) {
-    card.appendChild(el('div', 'msg-sec-title warn', '⚠ 必须立刻升级去医院 / 拨打 120 的警示信号'));
+    card.appendChild(el('div', 'msg-sec-title warn', '出现这些情况，立刻去医院或拨打 120'));
     const ul = el('ul', 'msg-bullets');
     advisor.watch_signs.forEach(s => { ul.appendChild(el('li', null, s)); speakParts.push(s); });
     card.appendChild(ul);
   }
   if (advisor.follow_up_questions && advisor.follow_up_questions.length) {
     const qBox = el('div', 'msg-questions');
-    qBox.appendChild(el('strong', null, '为了帮您更准确判断，请继续告诉我：'));
+    qBox.appendChild(el('strong', null, '为了判断得更准，请告诉我：'));
     advisor.follow_up_questions.forEach((q, i) => {
       qBox.appendChild(el('div', null, (i + 1) + '. ' + q));
       speakParts.push(q);
@@ -923,7 +916,7 @@ function appendAssistantBubble(advisor, meta){
     card.appendChild(qBox);
   }
   if (advisor.local_tip) {
-    card.appendChild(el('div', 'msg-tip', '🌿 衢州康养贴士：' + advisor.local_tip));
+    card.appendChild(el('div', 'msg-tip', '衢州康养贴士：' + advisor.local_tip));
   }
 
   const fullText = speakParts.join('。');
@@ -931,17 +924,17 @@ function appendAssistantBubble(advisor, meta){
   $('railReadBtn').disabled = false;
 
   const foot = el('div', 'msg-foot');
-  const src = meta.llm_used ? ('🤖 ' + meta.llm_provider + ' 深度协同 · 引擎底线 ' + meta.tier.toUpperCase()) : ('🛡 精细临床场景引擎 · 引擎底线 ' + meta.tier.toUpperCase());
+  const src = (meta.llm_used ? (meta.llm_provider + ' 生成') : '内置追问引擎生成') + '　规则底线 ' + meta.tier.toUpperCase();
   foot.appendChild(el('span', null, src));
 
   const actWrap = el('div', 'fb-actions');
-  const okBtn = el('button', 'fb-btn', '👍 准确有用');
+  const okBtn = el('button', 'fb-btn', '有用');
   okBtn.type = 'button';
   okBtn.onclick = () => submitEvolutionFeedback('helpful', okBtn, flagBtn, meta);
-  const flagBtn = el('button', 'fb-btn', '🚩 标记难例(脱敏入进化池)');
+  const flagBtn = el('button', 'fb-btn', '标记难例');
   flagBtn.type = 'button';
   flagBtn.onclick = () => submitEvolutionFeedback('flag_hard_case', flagBtn, okBtn, meta);
-  const spBtn = el('button', 'btn btn-ghost btn-sm', '🔊 朗读');
+  const spBtn = el('button', 'fb-btn', '朗读');
   spBtn.type = 'button';
   spBtn.onclick = () => speak(fullText);
   actWrap.appendChild(okBtn);
@@ -956,7 +949,7 @@ function appendAssistantBubble(advisor, meta){
   // Render clickable quick replies
   const qr = $('quickReplyRow'); qr.textContent = '';
   (advisor.quick_replies || []).forEach(txt => {
-    const b = el('button', 'qr-chip', '💬 ' + txt);
+    const b = el('button', 'qr-chip', txt);
     b.type = 'button';
     b.onclick = () => sendFollowUp(txt);
     qr.appendChild(b);
@@ -983,7 +976,7 @@ async function submitEvolutionFeedback(fbType, clickedBtn, otherBtn, meta){
       const data = await res.json();
       if (data.evolution) updateEvolutionUI(data.evolution);
       clickedBtn.classList.add('done');
-      clickedBtn.textContent = fbType === 'flag_hard_case' ? '✓ 已脱敏入进化池' : '✓ 已记录正向样本';
+      clickedBtn.textContent = fbType === 'flag_hard_case' ? '已去标识化，进入难例池' : '已记录，谢谢';
       otherBtn.disabled = true;
     }
   } catch (e) {
@@ -1001,7 +994,7 @@ async function runFirstAssess(){
   $('erSummaryBox').classList.add('hidden');
   appendUserBubble(main);
 
-  const loading = el('div', 'chat-msg assistant', '⏳ 正在融合水凝胶实时体征 + 家庭长期健康记忆 + 确定性安全引擎，生成细致指引…');
+  const loading = el('div', 'chat-msg assistant is-loading', '正在结合贴片体征、家庭档案和规则引擎生成指引');
   $('chatThread').appendChild(loading);
   show('result');
 
@@ -1012,7 +1005,7 @@ async function runFirstAssess(){
     tierTrack.push(data.engine.tier);
     renderActionCard(data.engine, false);
     const badge = $('chatModelBadge');
-    badge.textContent = data.llm_used ? ('● DeepSeek (' + data.llm_provider + ')') : '● 本地精细临床追问引擎（可配置 DeepSeek）';
+    badge.textContent = data.llm_used ? ('DeepSeek 已接入（' + data.llm_provider + '）') : '内置追问引擎';
     badge.classList.toggle('live', !!data.llm_used);
     appendAssistantBubble(data.advisor, { llm_used: data.llm_used, llm_provider: data.llm_provider, tier: data.engine.tier, escalated: false });
     chatMessages.push({ role: 'assistant', content: data.advisor.reply_summary + ' ' + (data.advisor.care_steps || []).join(' ') });
@@ -1031,7 +1024,7 @@ async function runFirstAssess(){
     lastResult = r;
     tierTrack.push(r.tier);
     renderActionCard(r, false);
-    $('chatModelBadge').textContent = '⚠ 离线纯前端模式（请运行 python server.py 开启多轮 LLM）';
+    $('chatModelBadge').textContent = '离线模式：仅规则引擎';
     appendAssistantBubble({
       reply_summary: '当前处于离线静态页面模式，已完成确定性规则分级。',
       care_steps: ['请在项目根目录运行 python server.py 并访问 http://localhost:8000/patient_ui/triage.html，即可启用 DeepSeek 大模型细致居家护理与多轮语音追问！'],
@@ -1050,7 +1043,7 @@ async function sendFollowUp(text){
   appendUserBubble(msg);
   chatMessages.push({ role: 'user', content: msg });
 
-  const loading = el('div', 'chat-msg assistant', '⏳ 确定性引擎正在结合新情况实时重评风险并生成针对性回复…');
+  const loading = el('div', 'chat-msg assistant is-loading', '正在结合新情况重新评估风险');
   $('chatThread').appendChild(loading);
   $('chatThread').scrollTop = $('chatThread').scrollHeight;
 
@@ -1062,14 +1055,14 @@ async function sendFollowUp(text){
     if (tierTrack[tierTrack.length - 1] !== data.engine.tier) tierTrack.push(data.engine.tier);
     renderActionCard(data.engine, !!data.escalated);
     const badge = $('chatModelBadge');
-    badge.textContent = data.llm_used ? ('● DeepSeek (' + data.llm_provider + ')') : '● 本地精细临床追问引擎（可配置 DeepSeek）';
+    badge.textContent = data.llm_used ? ('DeepSeek 已接入（' + data.llm_provider + '）') : '内置追问引擎';
     badge.classList.toggle('live', !!data.llm_used);
     appendAssistantBubble(data.advisor, { llm_used: data.llm_used, llm_provider: data.llm_provider, tier: data.engine.tier, escalated: !!data.escalated });
     chatMessages.push({ role: 'assistant', content: data.advisor.reply_summary + ' ' + (data.advisor.care_steps || []).join(' ') });
     sessionHistory.unshift({ text: '[追问] ' + msg, tier: data.engine.tier });
     updateHistoryUI();
   } catch (err) {
-    loading.textContent = '⚠ 无法连接后端 /api/chat，请确认已在终端运行 python server.py。';
+    loading.textContent = '连不上本地后端（/api/chat）。请在项目目录运行 python server.py 后重试。';
   } finally {
     $('chatSendBtn').disabled = false;
   }
@@ -1081,7 +1074,7 @@ function speak(text){
   const u = new SpeechSynthesisUtterance(text);
   u.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
   u.rate = 0.90;
-  u.onstart = () => { $('voiceStatus').textContent = '🔊 正在 0.9x 慢速清晰朗读…'; };
+  u.onstart = () => { $('voiceStatus').textContent = '正在以 0.9 倍速朗读…'; };
   u.onend = () => { $('voiceStatus').textContent = '朗读已完成，可随时点击重播。'; };
   TTS.speak(u);
 }
@@ -1094,7 +1087,7 @@ function bindSpeech(btnId, inputEl, autoSend){
     rec.lang = (lang === 'en') ? 'en-US' : 'zh-CN';
     rec.interimResults = false;
     const oldText = $(btnId).textContent;
-    $(btnId).textContent = '🔴 正在倾听…';
+    $(btnId).textContent = t('micListening');
     rec.onresult = e => {
       const spoken = e.results[0][0].transcript;
       inputEl.value = spoken;
@@ -1139,7 +1132,7 @@ $('withdrawBtn').onclick = () => {
 $('chatSendBtn').onclick = () => sendFollowUp();
 $('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendFollowUp(); });
 $('railReadBtn').onclick = () => speak(lastSpeakText);
-$('railStopBtn').onclick = () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); $('voiceStatus').textContent = '已停止播报。'; };
+$('railStopBtn').onclick = () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); $('voiceStatus').textContent = '已停止朗读。'; };
 bindSpeech('micBtn', $('complaint'), false);
 bindSpeech('chatMicBtn', $('chatInput'), true);
 
@@ -1196,6 +1189,18 @@ $('summaryBtn').onclick = () => {
 applyLang();
 renderMemoryBar();
 renderHwPanel();
+
+// 贴片数据流：显示层轻微抖动，模拟实时读数（不改变送入引擎的数值）
+if (window.YX && !YX.reduce) {
+  setInterval(() => {
+    const hr = hwState.hr_bpm + Math.round((Math.random() - 0.5) * (hwState.hr_bpm > 110 ? 4 : 2));
+    const tc = hwState.temp_c + (Math.random() - 0.5) * 0.1;
+    $('hwHrVal').textContent = hr + ' bpm';
+    $('hwTempVal').textContent = tc.toFixed(1) + '℃';
+    $('hwEcgRate').textContent = hr + ' 次/分';
+  }, 1200);
+}
+if (window.YX) YX.ecg($('hwEcg'), () => hwState.hr_bpm, () => hwState.hr_bpm >= 115 || hwState.hr_bpm <= 45);
 resetBand();
 show('consent');
 checkBackendHealth();

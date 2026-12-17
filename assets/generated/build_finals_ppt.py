@@ -660,7 +660,7 @@ def build_s09_live_demo(slide, bg):
     shots = [
         (
             "① 深夜急救分诊（患者端 · 零商业）",
-            UI_SHOT_DIR / "ui_triage_live.png",
+            UI_SHOT_DIR / "ui_triage_crop.png",
             "· 实拍：72岁长辈胸闷 + 水凝胶 132bpm 冷汗\n"
             "· 1.01ms 锁死 EMERGENCY 直通 120（不可降级）\n"
             "· 同步输出 DeepSeek 护理要点与 10 秒病史摘要",
