@@ -175,10 +175,10 @@ def add_header(slide, kicker, title, subtitle, accent=TEAL):
     add_rect(slide, 2.06, 1.84, 0.65, 0.035, GOLD, 0.0)
 
 
-def add_footer(slide, idx: int):
+def add_footer(slide, idx: int, total: int = 13):
     add_rect(slide, 0, 7.16, 13.333, 0.34, RGBColor(3, 15, 28), 0.08)
     add_text(slide, FOOTER, 0.42, 7.24, 10.6, 0.18, size=7.8, color=DIM)
-    add_text(slide, f"{idx:02d} / 12", 12.10, 7.23, 0.85, 0.18, size=8.2, color=TEAL, bold=True, align=PP_ALIGN.RIGHT)
+    add_text(slide, f"{idx:02d} / {total:02d}", 12.10, 7.23, 0.85, 0.18, size=8.2, color=TEAL, bold=True, align=PP_ALIGN.RIGHT)
 
 
 def add_chip(slide, text, x, y, w, color=GOLD):
@@ -465,8 +465,8 @@ def build_s05_academic_papers(slide, bg):
     add_text(
         slide,
         "代表顶刊：Nature Communications (2026, 24k 访问/93 引用) · Adv. Funct. Mater. (2026) · Adv. Sci. (2025)\n"
-        "核心技术：自供电水凝胶电子皮肤，多模态信号解耦，无创同步监测体温、脉搏心率与汗液体液。",
-        0.74, 5.60, 5.64, 0.56, size=8.5, color=MUTED, line_spacing=1.24
+        "核心原理：PVA 双离子通道水凝胶集成压电/摩擦电/塞贝克热电自供能，可直驱端侧单片机并同步传感。",
+        0.74, 5.60, 5.64, 0.56, size=8.4, color=MUTED, line_spacing=1.24
     )
     add_round(slide, 0.74, 6.22, 5.64, 0.64, RGBColor(26, 36, 18), 0.10, GOLD, 0.22)
     add_text(
@@ -512,11 +512,82 @@ def build_s05_academic_papers(slide, bg):
     add_footer(slide, 5)
 
 
+def build_s05b_hydrogel_mechanism(slide, bg):
+    """新增硬核技术专页：讲透 PVA 双离子通道自供能水凝胶传感原理 vs 市面普通手环（拒绝“贴牌物理 AI”）"""
+    add_full_bg(slide, bg)
+    add_header(
+        slide,
+        "05 原创硬件护城河 · PVA 双离子通道自供能水凝胶机理",
+        "绝非通用手环拼装：压电 + 摩擦电 + 塞贝克热电三合一自供能直驱单片机",
+        "源自张虎林教授课题组顶刊机理论证——从分子级双离子通道到端侧低功耗单片机自供能，彻底破解老人忘充电漏测痛点。",
+        GOLD
+    )
+
+    # 左栏：三大核心物理与材料创新（通俗易懂又极具学术厚度）
+    pillars = [
+        (
+            "01  高生物相容性 · PVA 柔顺水凝胶基底",
+            "对比传统刚性电极与其他水凝胶，聚乙烯醇（PVA）水凝胶具备优异生物相容性、柔顺亲肤与低致敏特性，让银发长辈与术后康复人群整夜无感佩戴、不易闷痒脱落。",
+            TEAL
+        ),
+        (
+            "02  双离子通道 × Fe³⁺/Fe²⁺ 氧化还原电位差 × 电荷中心偏移",
+            "水凝胶内部构建双离子传导通道，利用铁离子（Fe³⁺）与亚铁离子（Fe²⁺）之间的电势差，以及受力形变时的正负电荷中心偏移，高效收集人体微弱生物电信号。",
+            SKY
+        ),
+        (
+            "03  三重发电机制集成 · 自供能直驱端侧单片机（MCU）",
+            "单块 PVA 水凝胶集成「压电效应（脉搏/微动）+ 摩擦电效应（贴合摩擦）+ 热电/塞贝克效应（体表温差）」，实现自发电即自传感，直接为端侧小型算力单片机供能！",
+            GOLD
+        ),
+    ]
+    for i, (pt, pb, col) in enumerate(pillars):
+        py = 2.02 + i * 1.32
+        add_round(slide, 0.58, py, 6.85, 1.18, PANEL_DARK, 0.10, col, 0.28, line_w=1.4)
+        add_rect(slide, 0.58, py, 0.08, 1.18, col, 0.0)
+        add_text(slide, pt, 0.80, py + 0.12, 6.45, 0.30, size=11.8, color=col, bold=True)
+        add_text(slide, pb, 0.80, py + 0.46, 6.45, 0.64, size=9.2, color=MUTED, line_spacing=1.24)
+
+    # 右栏：降维打击对比矩阵（为什么别人抄不走）
+    add_round(slide, 7.64, 2.02, 5.10, 3.82, PANEL, 0.10, TEAL, 0.28, line_w=1.4)
+    add_text(slide, "核心壁垒对比：原创传感底座 vs 市面普通设备", 7.84, 2.18, 4.70, 0.30, size=11.6, color=WHITE, bold=True)
+
+    rows = [
+        ("供电模式", "压电+摩擦电+塞贝克热电自供能，直驱端侧单片机", "依赖电池频繁充电，老人忘充即失效"),
+        ("传感维度", "自发电即自传感：体温 / 脉搏心率 / 汗液体液解耦", "多为单一光学心率，缺体液冷汗信号"),
+        ("贴肤体验", "PVA 高生物相容性柔性电子皮肤，整夜无感佩戴", "硬质表带或金属电极，夜间易闷痒摘除"),
+        ("技术壁垒", "Nature Comm. 顶刊课题实证，具备原创专利护城河", "采购通用消费手环拼装，极易同质化"),
+    ]
+    # 表头
+    add_round(slide, 7.82, 2.56, 4.74, 0.34, RGBColor(10, 42, 66), 0.06, SKY, 0.20)
+    add_text(slide, "维度", 7.90, 2.62, 0.78, 0.22, size=8.6, color=SKY, bold=True)
+    add_text(slide, "南孔医晓 · PVA 自供能水凝胶", 8.70, 2.62, 2.08, 0.22, size=8.6, color=GOLD, bold=True)
+    add_text(slide, "市面通用穿戴/贴片", 10.82, 2.62, 1.66, 0.22, size=8.6, color=DIM, bold=True)
+
+    for i, (dim, ours, other) in enumerate(rows):
+        ry = 2.98 + i * 0.70
+        add_round(slide, 7.82, ry, 4.74, 0.62, PANEL_DARK, 0.08, SKY, 0.18)
+        add_text(slide, dim, 7.90, ry + 0.18, 0.78, 0.26, size=8.8, color=TEAL, bold=True)
+        add_text(slide, ours, 8.70, ry + 0.08, 2.08, 0.48, size=8.1, color=WHITE, line_spacing=1.18)
+        add_text(slide, other, 10.82, ry + 0.08, 1.66, 0.48, size=8.0, color=DIM, line_spacing=1.18)
+
+    # 底部全宽震撼总结条
+    add_round(slide, 0.58, 6.04, 12.16, 0.86, RGBColor(26, 36, 18), 0.10, GOLD, 0.25, line_w=1.4)
+    add_text(
+        slide,
+        "⚡ 物理 AI 的真正门槛在于底层材料与信号链路：PVA 双离子通道自供能水凝胶 + 端侧单片机 + 0.06ms 确定性规则引擎，\n"
+        "     将“科研级前沿材料创新”直接转化为守护 3 亿银发群体深夜安全的不可替代护城河！（半年 MVP · 一年小试报告）",
+        0.80, 6.18, 11.72, 0.60, size=10.2, color=GOLD, bold=True, line_spacing=1.30
+    )
+
+    add_footer(slide, 6)
+
+
 def build_s06_safety_engine(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "05 确定性护栏 × Safety Gate 真实驳回权",
+        "06 确定性护栏 × Safety Gate 真实驳回权",
         "安全不是提示，是流程：0.06ms 前置直判 + 结论前强制驳回修订",
         "前端确定性引擎 CN-QZ-RULES v1.1 与临床协同端 Safety Gate 双重锁死，杜绝急症降级与致命用药冲突。",
         TEAL
@@ -544,14 +615,14 @@ def build_s06_safety_engine(slide, bg):
         "🔒 llm_override_allowed = false  ｜  105/105 跨端零误差（0.06ms）  ｜  Safety Gate 实测：第 1 轮 REJECTED → 修订 → 第 2 轮 APPROVED",
         0.72, 6.38, 11.90, 0.32, size=10.9, color=WHITE, bold=True, align=PP_ALIGN.CENTER
     )
-    add_footer(slide, 6)
+    add_footer(slide, 7)
 
 
 def build_s07_dual_flywheel(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "06 护城河 · 双飞轮持续进化架构",
+        "07 护城河 · 双飞轮持续进化架构",
         "越用越懂全家（长期健康记忆） × 越用越准不漂移（临床受控自进化）",
         "医疗 AI 严禁黑盒在线乱微调；我们通过“个体纵向记忆 + 临床专家在环（HITL）进化池”实现安全可控进化。",
         GREEN
@@ -589,14 +660,14 @@ def build_s07_dual_flywheel(slide, bg):
         add_text(slide, ft, 7.16, fy + 0.09, 1.72, 0.24, size=9.4, color=GOLD, bold=True)
         add_text(slide, fb, 8.92, fy + 0.08, 3.46, 0.62, size=8.9, color=MUTED, line_spacing=1.20)
 
-    add_footer(slide, 7)
+    add_footer(slide, 8)
 
 
 def build_s08_isolation_and_path(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "07 双库物理隔离与“急症零商业”红线",
+        "08 双库物理隔离与“急症零商业”红线",
         "584 疾病临床库物理隔离，精准对齐衢州分级医疗地标",
         "治疗方案与处方剂量严禁流入患者链路；高危急症页面硬隐藏全部文化与消费入口，敬畏生命。",
         SKY
@@ -644,14 +715,14 @@ def build_s08_isolation_and_path(slide, bg):
         add_text(slide, tpath, 7.74, ty + 0.08, 4.65, 0.26, size=9.6, color=WHITE, bold=True)
         add_text(slide, tcom, 7.74, ty + 0.36, 4.65, 0.24, size=8.4, color=MUTED)
 
-    add_footer(slide, 8)
+    add_footer(slide, 9)
 
 
 def build_s09_live_demo(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "08 实机运行界面全景 · 一核双端真实 DeepSeek 实拍",
+        "09 实机运行界面全景 · 一核双端真实 DeepSeek 实拍",
         "非概念图！全部界面已接入真实 DeepSeek 与 0.06ms 规则引擎实机跑通",
         "单命令 python server.py 一键启动（零第三方依赖），涵盖深夜急救分诊、三衢康养智能顾问与 8-Agent 临床推理三大实景界面。",
         TEAL
@@ -701,14 +772,14 @@ def build_s09_live_demo(slide, bg):
         add_round(slide, dx + 0.14, 6.30, 3.70, 0.52, RGBColor(7, 32, 52), 0.06, col, 0.25)
         add_text(slide, shl, dx + 0.22, 6.42, 3.54, 0.28, size=8.6, color=col, bold=True, align=PP_ALIGN.CENTER)
 
-    add_footer(slide, 9)
+    add_footer(slide, 10)
 
 
 def build_s10_economy(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "09 地方经济闭环 · 银发经济与农文旅康养融合",
+        "10 地方经济闭环 · 银发经济与农文旅康养融合",
         "“公益生命守护 → 信任沉淀 → 三衢康养消费”四步增长飞轮",
         "立足衢州真实文化与地标产业，让每一张免费铺设的夜间守护码，成为带动本地消费的温暖入口。",
         GOLD
@@ -740,14 +811,14 @@ def build_s10_economy(slide, bg):
         add_text(slide, wt, wx + 0.20, 5.04, 3.54, 0.32, size=12.5, color=wc, bold=True)
         add_text(slide, wb, wx + 0.20, 5.44, 3.54, 1.28, size=9.8, color=MUTED, line_spacing=1.30)
 
-    add_footer(slide, 10)
+    add_footer(slide, 11)
 
 
 def build_s11_verification(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "10 工程实测验证与 PIPL 隐私合规",
+        "11 工程实测验证与 PIPL 隐私合规",
         "105/105 跨端零误差实测 + 端到端全链路验证 + 零第三方依赖",
         "如实区分“已实测完成模块”与“硬件/临床转化规划”，绝不虚假宣称临床认证。",
         GREEN
@@ -784,14 +855,14 @@ def build_s11_verification(slide, bg):
         add_text(slide, pt, 7.42, py + 0.10, 4.92, 0.26, size=10.4, color=GOLD, bold=True)
         add_text(slide, pb, 7.42, py + 0.40, 4.92, 0.42, size=8.9, color=MUTED, line_spacing=1.20)
 
-    add_footer(slide, 11)
+    add_footer(slide, 12)
 
 
 def build_s12_team_roadmap(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "11 团队阵容、产学研路线图与致谢",
+        "12 团队阵容、产学研路线图与致谢",
         "太原理工大学 · 团队 DeX —— 从可运行软硬原型走向衢州康养落地",
         "双学院顶级学者学术护航 + 核心实战团队高效交付，半年冲刺硬件 MVP、一年取得小试报告。",
         GOLD
@@ -857,7 +928,7 @@ def build_s12_team_roadmap(slide, bg):
         6.94, 6.42, 5.56, 0.28, size=10.2, color=GOLD, bold=True
     )
 
-    add_footer(slide, 12)
+    add_footer(slide, 13)
 
 
 def main() -> None:
@@ -868,6 +939,7 @@ def main() -> None:
         ("safety", "full_dark"),
         ("agents", "full_dark"),
         ("knowledge", "full_dark"),
+        ("paper", "full_dark"),
         ("safety", "full_dark"),
         ("roadmap", "full_dark"),
         ("knowledge", "full_dark"),
@@ -893,6 +965,7 @@ def main() -> None:
         build_s03_pain_points,
         build_s04_architecture,
         build_s05_academic_papers,
+        build_s05b_hydrogel_mechanism,
         build_s06_safety_engine,
         build_s07_dual_flywheel,
         build_s08_isolation_and_path,
