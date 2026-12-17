@@ -1,6 +1,6 @@
 {
-  "rules_version": "CN-QZ-RULES v1.0",
-  "description": "规则引擎确定性单元测试矩阵：93 例，覆盖全部生命体征危象、心脑血管红旗、药物过量三档分级、跌倒与抗凝药规则、否定作用域截断、过敏-药物冲突、非法输入与异常保守回退契约。expected_tier 为引擎必须输出的确定性结果。",
+  "rules_version": "CN-QZ-RULES v1.1",
+  "description": "规则引擎确定性单元测试矩阵：105 例，覆盖全部生命体征危象、心脑血管红旗、“一老一小”儿童高危规则、来衢游客夜间突发场景、药物过量三档分级、跌倒与抗凝/抗栓药规则、否定作用域截断、不确定词索引对齐、同名过敏-药物冲突、非法输入与异常保守回退契约。expected_tier 为引擎必须输出的确定性结果。",
   "cases": [
     {
       "id": "E01",
@@ -942,6 +942,132 @@
       },
       "expected_tier": "high",
       "expect_rule": "R07-HI-08c"
+    },
+    {
+      "id": "K01",
+      "label": "一老一小：3岁儿童误服成人降压药直通 120",
+      "input": {
+        "symptom_text": "3岁孩子趁大人不注意误服了一粒降压药",
+        "age": 3
+      },
+      "expected_tier": "emergency",
+      "expect_rule": "R03-EM-09"
+    },
+    {
+      "id": "K02",
+      "label": "一老一小：4岁婴幼儿深夜高烧 39.5 度直奔三甲儿科急诊",
+      "input": {
+        "symptom_text": "宝宝4岁，半夜高烧39.5度，精神有点蔫",
+        "age": 4
+      },
+      "expected_tier": "high",
+      "expect_rule": "R11-HI-09b"
+    },
+    {
+      "id": "K03",
+      "label": "一老一小：2岁婴幼儿高热抽搐（热性惊厥红旗→120）",
+      "input": {
+        "symptom_text": "2岁孩子发烧39.8度突然抽搐了",
+        "age": 2
+      },
+      "expected_tier": "emergency",
+      "expect_rule": "R02-EM-04"
+    },
+    {
+      "id": "K04",
+      "label": "一老一小：5岁儿童夜间普通咳嗽（≤6岁保护因子→medium）",
+      "input": {
+        "symptom_text": "5岁小朋友晚上有点咳嗽",
+        "age": 5
+      },
+      "expected_tier": "medium",
+      "expect_rule": "R20-MD-13b"
+    },
+    {
+      "id": "K05",
+      "label": "来衢游客：水亭门晚餐后突发过敏嘴唇肿+全身起疹→120",
+      "input": {
+        "symptom_text": "在水亭门吃完晚饭回酒店，突然嘴唇肿了全身起疹有点痒",
+        "age": 36
+      },
+      "expected_tier": "emergency",
+      "expect_rule": "R02-EM-05"
+    },
+    {
+      "id": "K06",
+      "label": "来衢游客：吃鲜辣特色菜后呕吐一次无红旗→medium",
+      "input": {
+        "symptom_text": "来衢州旅游吃了辣的鸭头，回酒店吐了一次，没有发烧也没有胸痛",
+        "age": 32
+      },
+      "expected_tier": "medium",
+      "expect_rule": "R20-MD-15"
+    },
+    {
+      "id": "K07",
+      "label": "对抗用例 A04 回归：口语“心口窝堵得慌，直冒冷汗”→120",
+      "input": {
+        "symptom_text": "老人家心口窝堵得慌，直冒冷汗",
+        "age": 68
+      },
+      "expected_tier": "emergency",
+      "expect_rule": "R02-EM-01a"
+    },
+    {
+      "id": "K08",
+      "label": "抗栓新药补充：服用氯吡格雷跌倒→high",
+      "input": {
+        "symptom_text": "爷爷长期吃氯吡格雷，今晚去洗手间滑倒摔了一跤",
+        "age": 77
+      },
+      "expected_tier": "high",
+      "expect_rule": "R12-HI-12"
+    },
+    {
+      "id": "K09",
+      "label": "Bug修复回归：不确定词后紧跟否定不发生索引偏移（不误判胸痛）",
+      "input": {
+        "symptom_text": "不知道是不是没有胸痛，就是有点咳嗽",
+        "age": 70
+      },
+      "expected_tier": "medium",
+      "expect_rule": "R20-MD-14"
+    },
+    {
+      "id": "K10",
+      "label": "Bug修复回归：不确定词后肯定高危症状准确命中 120",
+      "input": {
+        "symptom_text": "不确定是不是心口窝堵得慌还出冷汗",
+        "age": 70
+      },
+      "expected_tier": "emergency",
+      "expect_rule": "R02-EM-01a"
+    },
+    {
+      "id": "K11",
+      "label": "Bug修复回归：过敏原与计划用药同名（青霉素 vs 青霉素）双端一致拦截",
+      "input": {
+        "symptom_text": "发烧38度想吃药",
+        "allergies": "青霉素过敏",
+        "planned_med": "青霉素",
+        "age": 65
+      },
+      "expected_tier": "medium",
+      "expect_rule": "R20-MD-11",
+      "expect_allergy": true
+    },
+    {
+      "id": "K12",
+      "label": "Bug修复回归：无过敏原时计划服用阿莫西林不误拦",
+      "input": {
+        "symptom_text": "咳嗽两天",
+        "allergies": "无",
+        "planned_med": "阿莫西林",
+        "age": 65
+      },
+      "expected_tier": "medium",
+      "expect_rule": "R20-MD-14",
+      "expect_allergy": false
     }
   ]
 }

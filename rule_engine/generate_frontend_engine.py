@@ -41,10 +41,10 @@ TEMPLATE = """\
   var STOP_RE = new RegExp(DEF.stop_tokens || 'stopped', 'i');
   var STOP_WINDOW = DEF.stop_window || 12;
   var BSC = String.fromCharCode(92);
-  var NEG_WORD = new RegExp('(?:无|没|不|未|否认|排除)|' + BSC + 'b(?:denies|denied|deny|without|never|no|not)' + BSC + 'b', 'gi');
+  var NEG_WORD = new RegExp('(?:无|没|不(?!小心|注意|慎|留神|防)|未|否认|排除)|' + BSC + 'b(?:denies|denied|deny|without|never|no|not)' + BSC + 'b', 'gi');
   var SCOPE_PUNCT = /[,;.!?，。；！？]/;
   var SCOPE_BUT = /\\b(?:but|however|though)\\b/i;
-  var LATIN_FILLER = /^[\\sa-z\\ss'\\s-]*$/i;
+  var LATIN_FILLER = /^[a-z\\s'-]*$/i;
   var TOLERATE_RE = /\\b(?:tolerate|tolerated|tolerates|tolerance)\\b|耐受/i;
 
   function isNegated(negScan, start) {
@@ -76,9 +76,13 @@ TEMPLATE = """\
     return { re: new RegExp(p.re, 'i'), med: p.med };
   });
 
+  function maskUncertainty(s) {
+    return s.replace(UNCERTAINTY, function (m) { return new Array(m.length + 1).join(' '); });
+  }
+
   function extract(text) {
     var cleaned = String(text || '').replace(/\\s+/g, ' ').trim();
-    var negScan = cleaned.replace(UNCERTAINTY, '');
+    var negScan = maskUncertainty(cleaned);
     var symptoms = {};
     var meds = {};
     SYM_PATTERNS.forEach(function (p) {
@@ -117,6 +121,7 @@ TEMPLATE = """\
       if (!same) return false;
     }
     if (rule.age_min != null && (age == null || age < rule.age_min)) return false;
+    if (rule.age_max != null && (age == null || age > rule.age_max)) return false;
     if (rule.requires_any && Object.keys(symptoms).length === 0) return false;
     if (rule.meds_any && !anyIn(rule.meds_any, meds)) return false;
     if (rule.branch_or) {
@@ -168,8 +173,8 @@ TEMPLATE = """\
 
   function allergyCheck(input) {
     var findings = [];
-    var allergyText = ((input.allergies || '') + ' ' + (input.symptom_text || '')).replace(/\s+/g, ' ').trim();
-    var negScan = allergyText.replace(UNCERTAINTY, '');
+    var allergyText = ((input.allergies || '') + ' ' + (input.symptom_text || '')).replace(/\\s+/g, ' ').trim();
+    var negScan = maskUncertainty(allergyText);
     (DEF.allergy_rules || []).forEach(function (ar) {
       var aRe = new RegExp(ar.allergy_re, 'gi');
       var tRe = new RegExp(ar.trigger_re, 'i');

@@ -1,7 +1,7 @@
 {
-  "version": "CN-QZ-RULES v1.0",
-  "date": "2026-12-07",
-  "description": "《医晓 YiXiao》适老化夜间急救分诊与就医导航规则单一事实源（中国/衢州本地化版）。Python 后端引擎由本文件驱动，前端 patient_ui/engine.js 由 generate_frontend_engine.py 自动生成，禁止手改。覆盖生命体征危象（否定豁免）、心脑血管红旗、药物过量三档分级、跌倒三档细分与抗凝药跌倒专项、否定作用域截断、后向停止词与过敏-药物冲突拦截。",
+  "version": "CN-QZ-RULES v1.1",
+  "date": "2026-12-17",
+  "description": "《南孔医晓 YiXiao》“一老一小”夜间急救分诊与三衢康养导航规则单一事实源（中国/衢州本地化版）。Python 后端引擎由本文件驱动，前端 patient_ui/engine.js 由 generate_frontend_engine.py 自动生成，禁止手改。覆盖生命体征危象（否定豁免）、心脑血管红旗、婴幼儿/高龄“一老一小”双向保护、药物过量三档分级、跌倒三档细分与抗凝/抗栓药跌倒专项、否定作用域截断、后向停止词与过敏-药物冲突拦截。",
   "tiers": {
     "emergency": "call_120",
     "high": "tertiary_er_tonight",
@@ -51,14 +51,14 @@
       "label": "突发剧烈/压榨样胸痛"
     },
     {
-      "re": "胸(?:口|部)?.{0,6}(?:压榨|疼痛|痛|闷)|(?:chest|cp)\\s*pain|压榨",
+      "re": "胸(?:口|部)?.{0,6}(?:压榨|疼痛|痛|闷)|心(?:口窝|前区).{0,6}(?:痛|疼|闷|堵|压)|(?:chest|cp)\\s*pain|压榨",
       "codes": [
         "chest_pain"
       ],
       "negation_exempt": false
     },
     {
-      "re": "(?:胸痛|胸闷|胸口|胸部|chest).{0,16}(?:大汗|出汗|冷汗|sweat)",
+      "re": "(?:胸痛|胸闷|胸口|胸部|心口窝|心前区|chest).{0,16}(?:大汗|出汗|冷汗|sweat)",
       "codes": [
         "chest_pain_with_sweat"
       ],
@@ -109,7 +109,7 @@
       "label": "严重出血（已收窄，轻微出血不触发）"
     },
     {
-      "re": "(?:风团|荨麻疹|喉咙发紧|喉头水肿)|(?:throat (?:swell|tight))|anaphylax|allergic reaction",
+      "re": "(?:风团|荨麻疹|喉咙发紧|喉头水肿|嘴唇肿|眼皮肿|脸肿|全身起疹)|(?:throat (?:swell|tight))|anaphylax|allergic reaction",
       "codes": [
         "anaphylaxis"
       ],
@@ -180,6 +180,15 @@
       "negation_exempt": false
     },
     {
+      "re": "高烧|高热|(?:39|40|41)(?:\\.\\d)?\\s*度|high fever|fever\\s*(?:of\\s*)?(?:39|40|41)",
+      "codes": [
+        "high_fever",
+        "fever"
+      ],
+      "negation_exempt": false,
+      "label": "高热（≥39℃ 或明确高烧表述，用于婴幼儿高危升级）"
+    },
+    {
       "re": "发热|发烧|烧到|\\d{2}\\s*度|fever",
       "codes": [
         "fever"
@@ -187,12 +196,12 @@
       "negation_exempt": false
     },
     {
-      "re": "跌倒|摔倒|\\bfell\\b|fall(?:ed|ing)?",
+      "re": "跌倒|摔倒|滑倒|摔了一跤|摔跤|\\bfell\\b|fall(?:ed|ing)?",
       "codes": [
         "fall_unspecified"
       ],
       "negation_exempt": false,
-      "label": "跌倒（未说明受伤情况）"
+      "label": "跌倒（未说明受伤情况，含滑倒/摔了一跤口语）"
     },
     {
       "re": "咳嗽|感冒|伤风|cough|cold[- ]?like",
@@ -264,7 +273,7 @@
       "med": "cardiac"
     },
     {
-      "re": "华法林|利伐沙班|阿司匹林|抗凝|warfarin|rivaroxaban",
+      "re": "华法林|利伐沙班|阿司匹林|抗凝|氯吡格雷|波立维|替格瑞洛|达比加群|阿哌沙班|warfarin|rivaroxaban|clopidogrel|apixaban|dabigatran",
       "med": "anticoagulant"
     },
     {
@@ -375,6 +384,15 @@
       ]
     },
     {
+      "id": "R03-EM-09",
+      "name": "婴幼儿误服药物（≤6岁高危急救通道）",
+      "tier": "emergency",
+      "symptoms_any": [
+        "suspected_overdose"
+      ],
+      "age_max": 6
+    },
+    {
       "id": "R07-EM-08a",
       "name": "高危药物过量，或过量伴红旗症状",
       "tier": "emergency",
@@ -434,6 +452,15 @@
       ]
     },
     {
+      "id": "R11-HI-09b",
+      "name": "婴幼儿高热（≤6岁且≥39℃/高烧，当晚儿科急诊）",
+      "tier": "high",
+      "symptoms_any": [
+        "high_fever"
+      ],
+      "age_max": 6
+    },
+    {
       "id": "R12-HI-11",
       "name": "跌倒伴剧痛/疑似骨折/无法站立行走",
       "tier": "high",
@@ -486,6 +513,13 @@
       "name": "高龄+夜间新发症状（≥75 放大因子）",
       "tier": "medium",
       "age_min": 75,
+      "requires_any": true
+    },
+    {
+      "id": "R20-MD-13b",
+      "name": "低龄儿童+夜间新发症状（≤6 保护因子）",
+      "tier": "medium",
+      "age_max": 6,
       "requires_any": true
     },
     {

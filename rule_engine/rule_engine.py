@@ -57,7 +57,7 @@ STOP_WINDOW: int = int(_DEF.get("stop_window", 12))
 ALLERGY_RULES: List[Dict[str, Any]] = _DEF.get("allergy_rules", [])
 
 _NEGATION = re.compile(_DEF["negation_tokens"], re.IGNORECASE)
-_NEG_WORD = re.compile(r"(?:无|没|不|未|否认|排除)|\b(?:denies|denied|deny|without|never|no|not)\b", re.IGNORECASE)
+_NEG_WORD = re.compile(r"(?:无|没|不(?!小心|注意|慎|留神|防)|未|否认|排除)|\b(?:denies|denied|deny|without|never|no|not)\b", re.IGNORECASE)
 _SCOPE_PUNCT = re.compile(r"[，。；！？,;.!?]")
 _SCOPE_BUT = re.compile(r"\b(?:but|however|though)\b", re.IGNORECASE)
 _LATIN_FILLER = re.compile(r"[a-z\s\'\-]*", re.IGNORECASE)
@@ -165,7 +165,8 @@ def validate_input(payload: Any):
 def extract_symptoms(text: str) -> Set[str]:
     found: Set[str] = set()
     cleaned = re.sub(r"\s+", " ", (text or "").strip())
-    neg_scan = _UNCERTAINTY.sub("", cleaned)
+    # 等长空格替换不确定词，确保 neg_scan 与 cleaned 字符索引严格对齐，避免偏移
+    neg_scan = _UNCERTAINTY.sub(lambda m: " " * len(m.group(0)), cleaned)
     for pattern, codes, exempt in _PATTERNS:
         for m in pattern.finditer(cleaned):
             if not exempt:
@@ -217,6 +218,9 @@ def _cond_match(rule: Dict[str, Any], symptoms: Set[str], meds: Set[str], age: O
     amin = rule.get("age_min")
     if amin is not None and (age is None or age < amin):
         return False
+    amax = rule.get("age_max")
+    if amax is not None and (age is None or age > amax):
+        return False
     if rule.get("requires_any") and not symptoms:
         return False
     ma = rule.get("meds_any")
@@ -264,8 +268,10 @@ def allergy_check(cleaned: Dict[str, Any]) -> List[Dict[str, Any]]:
     allergy_conflict=true 与 findings，供患者端行动卡显示“停用该计划”指引。"""
     findings: List[Dict[str, Any]] = []
     allergy_text = (cleaned.get("allergies", "") or "") + " " + (cleaned.get("symptom_text", "") or "")
-    trigger_text = (cleaned.get("symptom_text", "") or "") + " " + (cleaned.get("planned_med", "") or "")
-    neg_scan = _UNCERTAINTY.sub("", re.sub(r"\s+", " ", allergy_text.strip()))
+    symptom_text = cleaned.get("symptom_text", "") or ""
+    planned_med = cleaned.get("planned_med", "") or ""
+    allergy_cleaned = re.sub(r"\s+", " ", allergy_text.strip())
+    neg_scan = _UNCERTAINTY.sub(lambda m: " " * len(m.group(0)), allergy_cleaned)
     for ar in ALLERGY_RULES:
         a_re = re.compile(ar["allergy_re"], re.IGNORECASE)
         t_re = re.compile(ar["trigger_re"], re.IGNORECASE)
@@ -280,8 +286,8 @@ def allergy_check(cleaned: Dict[str, Any]) -> List[Dict[str, Any]]:
             break
         if not present:
             continue
-        # 从触发物扫描中移除过敏原本身的表述，避免"青霉素过敏"自匹配
-        trigger_scan = a_re.sub("", trigger_text)
+        # 仅从症状文本中移除过敏原自述，保留 planned_med 原文以免同名计划药物被误抹除
+        trigger_scan = a_re.sub("", symptom_text) + " " + planned_med
         if t_re.search(trigger_scan):
             findings.append({"allergy": ar["allergy"], "action": "stop_planned_medication"})
     return findings
