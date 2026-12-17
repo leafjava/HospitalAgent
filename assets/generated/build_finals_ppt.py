@@ -217,10 +217,10 @@ def build_s01_cover(slide, bg):
 
     add_text(
         slide,
-        "依托太原理工大学集成电路学院（张虎林教授 · 顾问）柔性水凝胶多模态传感硬件底座\n"
-        "与人工智能学院（刘雪宇副教授 · 指导老师）AI 视觉与医学数据分析技术指导，\n"
-        "以“0.06ms 确定性安全引擎 + DeepSeek 多轮动态升级 + 急症零商业 / 康养促消费”双引擎，\n"
-        "守护独居老人、≤6岁婴幼儿与来衢文旅宾客的深夜安全，助力三衢银发康养与农文旅消费。",
+        "依托太原理工大学集成电路学院（张虎林教授 · 顾问）柔性水凝胶传感硬件底座\n"
+        "与人工智能学院（刘雪宇副教授 · 指导老师）顶会 AI 医学算法技术指导，\n"
+        "构建“患者端夜间分诊与三衢康养 + 医生协同端 8-Agent 临床推理”一核双端架构，\n"
+        "以 0.06ms 确定性护栏与 Safety Gate 真实驳回权，守护衢州一老一小与文旅宾客。",
         0.62, 3.04, 7.35, 1.42, size=11.4, color=MUTED, line_spacing=1.35
     )
 
@@ -234,8 +234,8 @@ def build_s01_cover(slide, bg):
 
     # 4 枚核心硬核指标卡
     metrics = [
-        ("0.06 ms", "确定性规则直判"),
-        ("105 / 105", "Python/JS 零漂移"),
+        ("8-Agent", "19科室·584病·837检"),
+        ("0.06 ms", "105/105 确定性护栏"),
         ("Nature Comm.", "顶刊水凝胶硬件底座"),
         ("CVPR 2025", "顶会 AI 算法指导"),
     ]
@@ -363,58 +363,69 @@ def build_s04_architecture(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "03 端—边—云一体化软硬协同架构",
-        "水凝胶传感感知 × 0.06ms 确定性护栏 × DeepSeek 多轮协同 × 网易智企生态",
-        "标准 JSON 契约与 Python 零依赖后端（server.py）已实测跑通，1:1 原生映射网易智企全家桶。",
+        "03 一核双端架构 × 8-Agent 临床推理协同平台",
+        "患者端分诊康养 × 临床协同端 8-Agent 接力（19科室 / 584病 / 837检）",
+        "统一 CaseState 中心病例状态 + 0.06ms 确定性引擎 + 水凝胶体征接入，1:1 映射网易智企全家桶。",
         TEAL
     )
 
-    layers = [
-        (
-            "端侧 · 柔性无感感知",
-            TEAL,
-            [
-                ("水凝胶腕贴 / 柔性头巾", "太原理工大学张虎林教授课题组硬件底座，无创连续采集体温、心率与汗液体液"),
-                ("适老化多模态交互端", "首页门户 + 分诊工作台 + 三衢康养学堂；中文语音输入、0.9x 慢速朗读、常驻 120"),
-            ]
-        ),
-        (
-            "边侧 · 确定性安全护栏",
-            RED,
-            [
-                ("CN-QZ-RULES v1.1 引擎", "纯代码 0.06ms 直判 16 组红旗、一老一小规则、硬件体征 R08-HW 与过敏拦截，不可降级"),
-                ("双库隔离 + 长期记忆", "584 疾病临床库物理隔离；PIPL 授权家庭健康档案，多轮对话单调只升不降"),
-            ]
-        ),
-        (
-            "云侧 · 大模型与自进化",
-            GOLD,
-            [
-                ("DeepSeek 细致护理与追问", "扮演经验丰富的急诊预检护士，输出具体居家物理护理、警示信号与多轮精准追问"),
-                ("HITL 临床受控自进化", "脱敏难例入 evolution_pool.jsonl → 临床专家签核 → 回流规则基线与 100% 回归锁死"),
-            ]
-        ),
-    ]
-    for idx, (ltitle, lcol, items) in enumerate(layers):
-        ly = 2.04 + idx * 1.24
-        add_round(slide, 0.58, ly, 2.45, 1.08, PANEL_DARK, 0.10, lcol, 0.25, line_w=1.4)
-        add_rect(slide, 0.58, ly, 0.08, 1.08, lcol, 0.0)
-        add_text(slide, f"LAYER 0{idx+1}", 0.78, ly + 0.18, 2.0, 0.22, size=8.5, color=lcol, bold=True)
-        add_text(slide, ltitle, 0.78, ly + 0.44, 2.10, 0.44, size=13.5, color=WHITE, bold=True)
+    # 顶部：一核双端架构双卡对比
+    add_round(slide, 0.58, 2.00, 5.96, 1.48, PANEL_DARK, 0.10, TEAL, 0.28, line_w=1.4)
+    add_rect(slide, 0.58, 2.00, 5.96, 0.06, TEAL, 0.0)
+    add_text(slide, "端 A · 面向公众/家庭「患者端分诊与康养」", 0.78, 2.14, 5.56, 0.28, size=12.0, color=TEAL, bold=True)
+    add_text(
+        slide,
+        "· 入口：门户主页 + 深夜急救分诊（triage.html）+ 三衢康养学堂（wellness.html）\n"
+        "· 能力：水凝胶腕贴/头巾体征接入 + 0.06ms 红旗直通 120 + DeepSeek 多轮细致追问\n"
+        "· 边界：严守不诊断/不开药，仅挂载安全科普库，高危急症零商业纯净救援",
+        0.78, 2.48, 5.56, 0.90, size=9.1, color=MUTED, line_spacing=1.28
+    )
 
-        for j, (it, ib) in enumerate(items):
-            ix = 3.22 + j * 4.82
-            add_round(slide, ix, ly, 4.66, 1.08, PANEL, 0.14, SKY, 0.30)
-            add_text(slide, it, ix + 0.18, ly + 0.14, 4.30, 0.28, size=11.4, color=lcol, bold=True)
-            add_text(slide, ib, ix + 0.18, ly + 0.46, 4.30, 0.54, size=9.2, color=MUTED, line_spacing=1.22)
+    add_round(slide, 6.78, 2.00, 5.96, 1.48, PANEL_DARK, 0.10, GOLD, 0.28, line_w=1.4)
+    add_rect(slide, 6.78, 2.00, 5.96, 0.06, GOLD, 0.0)
+    add_text(slide, "端 B · 面向执业医师「8-Agent 临床推理协同端」", 6.98, 2.14, 5.56, 0.28, size=12.0, color=GOLD, bold=True)
+    add_text(
+        slide,
+        "· 入口：8-Agent 临床推理工作台（clinical.html）+ 实时 SSE 审计事件流\n"
+        "· 能力：19 科室/584 疾病 Skill 鉴别 + 837 目录守门过滤 + 双专科并行 + Safety Gate 驳回权\n"
+        "· 边界：检查结果强制人工录入（绝不伪造），输出供执业医师复核的结构化临床报告",
+        6.98, 2.48, 5.56, 0.90, size=9.1, color=MUTED, line_spacing=1.28
+    )
+
+    # 中部：8-Agent 完整接力流水线可视化（核心亮点）
+    add_round(slide, 0.58, 3.64, 12.16, 2.02, PANEL, 0.10, SKY, 0.30, line_w=1.4)
+    add_text(
+        slide,
+        "核心引擎 · 8 个独立智能体围绕 CaseState 接力协作（已实机接入 DeepSeek + 后端 SSE 事件流）",
+        0.78, 3.76, 11.70, 0.26, size=11.0, color=WHITE, bold=True
+    )
+
+    agents_8 = [
+        ("① 分诊", "0.06ms 规则锁\n19 科室路由", TEAL),
+        ("② 问诊", "信息差驱动\n每轮 2–3 问", SKY),
+        ("③ 鉴别", "584 疾病 Skill\n鉴别矩阵", SKY),
+        ("④ 检查", "837 目录过滤\n人工录入结果", GOLD),
+        ("⑤ 双专科", "专科 A || B\n双线程并行", TEAL),
+        ("⑥ 主治", "一致项/冲突项\n综合处置草案", SKY),
+        ("⑦ 安全", "Safety Gate\n真驳回+修订", RED),
+        ("⑧ 审计", "SSE 全程留痕\n可复盘报告", GREEN),
+    ]
+    for i, (aname, adesc, acol) in enumerate(agents_8):
+        ax = 0.78 + i * 1.48
+        add_round(slide, ax, 4.12, 1.38, 1.36, RGBColor(7, 24, 44), 0.10, acol, 0.26, line_w=1.3)
+        add_rect(slide, ax, 4.12, 1.38, 0.055, acol, 0.0)
+        add_text(slide, aname, ax + 0.04, 4.24, 1.30, 0.28, size=11.0, color=acol, bold=True, align=PP_ALIGN.CENTER)
+        add_text(slide, adesc, ax + 0.05, 4.58, 1.28, 0.80, size=8.4, color=MUTED, line_spacing=1.24, align=PP_ALIGN.CENTER)
+        if i < 7:
+            add_text(slide, "→", ax + 1.37, 4.62, 0.14, 0.26, size=10.0, color=GOLD, bold=True, align=PP_ALIGN.CENTER)
 
     # 底部：网易智企全家桶 1:1 映射条
     add_round(slide, 0.58, 5.84, 12.16, 1.12, RGBColor(10, 26, 48), 0.08, GOLD, 0.28, line_w=1.4)
     add_text(slide, "网易智企产品矩阵 1:1 行业落地映射", 0.78, 5.94, 4.5, 0.26, size=11.0, color=GOLD, bold=True)
     ne_items = [
         ("网易智企 · 云信（帝王蟹）", "AI 网关低延迟语音接入 + 融合通信一键直呼 120 与家属通知", TEAL),
-        ("网易智企 · CodeWave", "可视化编排六智能体工作流 + 确定性规则代码节点 + 二次修订回环", SKY),
-        ("网易智企 · 易盾审核智能体", "协同第 6 节点七项安全硬约束，防幻觉、防越权荐药、防 Prompt 注入", GREEN),
+        ("网易智企 · CodeWave", "可视化编排 8-Agent 接力流 + 确定性规则节点 + Safety 驳回修订回环", SKY),
+        ("网易智企 · 易盾审核智能体", "协同 Safety Gate 核查过敏/禁忌/越权荐药，防幻觉与 Prompt 注入", GREEN),
     ]
     for i, (nt, nb, nc) in enumerate(ne_items):
         nx = 0.78 + i * 3.98
@@ -504,17 +515,17 @@ def build_s06_safety_engine(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "05 确定性安全护栏 · CN-QZ-RULES v1.1",
-        "0.06ms 纯代码引擎前置，大模型永远“只升不降”",
-        "所有红旗症状、儿童保护、硬件体征与过敏冲突由单一事实源 JSON 统一驱动，Python 与前端 JS 绑定同一 SHA-256 指纹。",
+        "05 确定性护栏 × Safety Gate 真实驳回权",
+        "安全不是提示，是流程：0.06ms 前置直判 + 结论前强制驳回修订",
+        "前端确定性引擎 CN-QZ-RULES v1.1 与临床协同端 Safety Gate 双重锁死，杜绝急症降级与致命用药冲突。",
         TEAL
     )
 
     cards = [
-        ("16 组红旗 + 否定作用域精控", "生命体征危象（如“不呼吸/无脉搏”）采用否定豁免；中文“不小心/不注意误服”防误杀；等长不确定词掩码杜绝索引偏移；“血已止住”后向停止词防误报。", RED),
-        ("“一老一小”双向年龄硬规则", "≥75 岁高龄新发症状自动放大保护（R20-MD-13）；新增 ≤6 岁儿童误服任何成人药物直通 120（R03-EM-09）、≤6 岁 ≥39℃ 高热直奔儿科急诊（R11-HI-09b）。", GOLD),
-        ("水凝胶体征融合 + 抗栓跌倒专项", "接入贴片心率/体温/冷汗流（R08-HW-01/02），破解“老人嘴上硬扛”；覆盖华法林、利伐沙班、阿司匹林、氯吡格雷跌倒升级与同名过敏药物冲突拦截。", TEAL),
-        ("多轮单调安全锁 + 异常保守回退", "多轮对话实行只升不降单调锁（R90-LOCK-01），防止用户诱导降级；信息不足禁判低（转 12320）；引擎 2.0s 超时或异常强制保守回退 HIGH。", GREEN),
+        ("16 组红旗 + 否定作用域精控", "生命体征危象采用否定豁免；中文“不小心/不注意误服”防误杀；等长不确定词掩码杜绝索引偏移；“血已止住”后向停止词防误报。", RED),
+        ("“一老一小”双向年龄 + 水凝胶融合", "≥75 岁高龄放大保护；≤6 岁误服成人药直通 120（R03-EM-09）、≥39℃ 高热直奔儿科急诊；融合贴片心率/体温/冷汗（R08-HW）破解老人硬扛。", GOLD),
+        ("837 目录守门 + 禁止伪造检验数据", "检查规划严格受 837 项标准目录约束（必要/鉴别/避免三清单），实时过滤目录外过度检查；强制等待人工录入检查结果，系统绝不编造指标。", TEAL),
+        ("Safety Gate 真实驳回权（Veto 闭环）", "核查用药前置禁忌（如硝酸酯类未排除 PDE-5 抑制剂 [precondition_0]）、过敏原冲突与急症降级：第 1 轮真驳回退回主治修订 → 第 2 轮复审通过。", GREEN),
     ]
     for i, (t_head, t_body, col) in enumerate(cards):
         col_i = i % 2
@@ -529,8 +540,8 @@ def build_s06_safety_engine(slide, bg):
     add_round(slide, 0.58, 6.14, 12.16, 0.78, RGBColor(46, 12, 22), 0.12, RED, 0.25, line_w=1.4)
     add_text(
         slide,
-        "🔒 硬契约锁定：llm_override_allowed = false  ｜  SHA-256 指纹：e12ca0319ee23a4b  ｜  Python & JS 105/105 全量跨端一致（0.06ms）",
-        0.82, 6.38, 11.70, 0.32, size=11.4, color=WHITE, bold=True, align=PP_ALIGN.CENTER
+        "🔒 llm_override_allowed = false  ｜  105/105 跨端零误差（0.06ms）  ｜  Safety Gate 实测：第 1 轮 REJECTED → 修订 → 第 2 轮 APPROVED",
+        0.72, 6.38, 11.90, 0.32, size=10.9, color=WHITE, bold=True, align=PP_ALIGN.CENTER
     )
     add_footer(slide, 6)
 
@@ -605,12 +616,12 @@ def build_s08_isolation_and_path(slide, bg):
     )
 
     add_round(slide, 0.82, 4.76, 4.72, 1.82, RGBColor(44, 14, 22), 0.08, RED, 0.25, line_w=1.3)
-    add_text(slide, "⛔ 后台临床参考库（物理隔离 · 严禁挂载）", 1.00, 4.90, 4.36, 0.28, size=11.0, color=RED, bold=True)
+    add_text(slide, "🩺 临床参考库（患者端隔离 · 专供 8-Agent 协同端）", 1.00, 4.90, 4.36, 0.28, size=10.6, color=RED, bold=True)
     add_text(
         slide,
         "· clinical_reference/：19 科室 / 584 疾病 / 837 检查项\n"
-        "· 含专业诊疗路径与用药细节，仅作后台证据核对\n"
-        "· 第 6 节点（易盾审核）强制拦截任何越库处方剂量输出",
+        "· 严禁流入面向患者的公开分诊对话链路\n"
+        "· 专供医生辅助 8-Agent 临床推理端与 Safety Gate 禁忌核对",
         1.00, 5.26, 4.36, 1.18, size=9.6, color=MUTED, line_spacing=1.35
     )
 
@@ -639,43 +650,44 @@ def build_s09_live_demo(slide, bg):
     add_full_bg(slide, bg)
     add_header(
         slide,
-        "08 现场实机演示路径（已连真实 DeepSeek）",
-        "三条高光交互闭环：硬件主动预警 × 多轮动态升级 × 非急症康养朗读",
-        "单命令 python server.py 一键启动（零第三方依赖），三页亮色旗舰前端开箱即用。",
+        "08 现场实机演示路径（一核双端 · 真实 DeepSeek）",
+        "前半段秀南孔分诊与康养，后半段切入 8-Agent 推理与驳回高光",
+        "单命令 python server.py 一键启动（零第三方依赖），4 页全栈界面（门户 / 深夜分诊 / 8-Agent 临床 / 康养学堂）实机可跑。",
         TEAL
     )
 
     demos = [
         (
-            "演示链路 01 · 软硬联动主动预警",
-            "👴 张大伯（72岁 · 冠心病术后 · 氯吡格雷 · 青霉素过敏）",
-            "1. 嘴上只说：“今晚觉得有点累，没太大劲”\n"
-            "2. 水凝胶腕贴监测：心率 132 bpm + 冷汗异常\n"
-            "3. 确定性引擎秒中 R08-HW-01 → 极高危 120\n"
-            "4. DeepSeek 结合贴片读数 + 术后/抗栓史给出处置要点\n"
-            "5. 一键展开「📋 急诊 10 秒病史摘要」交接医生",
-            "亮点：客观体征破解老人爱硬扛，零商业纯净救援",
+            "链路 01 · 患者端软硬联动 & 康养",
+            "👴 72岁张大伯（水凝胶腕贴）+ 🧳 游客吃辣非急症",
+            "1. 老人嘴上只说“有点累”，腕贴监测 132bpm+冷汗\n"
+            "2. 0.06ms 秒中 R08-HW-01 → 极高危直通 120（零商业）\n"
+            "3. 一键展开「📋 急诊 10 秒病史摘要」交接医生\n"
+            "4. 切换来衢游客吃辣呕吐无红旗 → MEDIUM 安全放行\n"
+            "5. 进入「三衢康养学堂」0.9x 慢速朗读针灸与胡柚食养",
+            "亮点：客观体征破解硬扛 + 急症零商业 / 康养促消费",
             RED
         ),
         (
-            "演示链路 02 · 多轮追问动态升级",
-            "🧳 林女士（35岁 · 来衢水亭门民宿游客）",
-            "1. 首轮主诉：“在民宿摔倒头磕桌角，人清醒” → HIGH\n"
-            "2. DeepSeek 给出细致的冷敷消肿忌揉搓 + 48h 观察要点与追问（绝不敷衍）\n"
-            "3. 语音/点击补充：“刚才开始有点头晕，而且有点想吐”\n"
-            "4. 引擎实时重评：HIGH → EMERGENCY（R07-EM-08b）\n"
-            "5. 点击「🚩 标记难例」→ 脱敏样本池实时 +1",
-            "亮点：多轮不敷衍 + 动态升级 + 脱敏自进化实测",
+            "链路 02 · 多轮追问升级 & 脱敏自进化",
+            "🧳 35岁林女士（水亭门民宿跌倒磕头）",
+            "1. 首轮主诉：“民宿滑倒磕到桌角，人清醒” → HIGH\n"
+            "2. DeepSeek 给出冷敷消肿忌揉搓 + 48h 警示与追问\n"
+            "3. 语音补充：“刚才开始有点头晕，而且有点想吐”\n"
+            "4. 引擎实时重评：HIGH → EMERGENCY（只升不降）\n"
+            "5. 点击「🚩 标记难例」→ 脱敏进化样本池实时 +1",
+            "亮点：绝不敷衍 + 多轮动态升级 + 受控自进化闭环",
             GOLD
         ),
         (
-            "演示链路 03 · 一老一小 & 康养学堂",
-            "👶 4岁乐乐高烧 / 🧳 游客吃辣呕吐一次",
-            "1. 3岁娃“趁大人不注意误服降压药” → 攻克“不注意”否定陷阱，直通 120（R03-EM-09）\n"
-            "2. 4岁高烧 39.5℃ → 导航衢州市人民医院儿科急诊\n"
-            "3. 吃辣吐一次无红旗 → MEDIUM 安全放行\n"
-            "4. 底部温和放行「🌿 三衢康养学堂」，0.9x 慢速朗读杨继洲针灸与常山胡柚食养",
-            "亮点：一老一小精准守护 + 安全放行促康养消费",
+            "链路 03 · 8-Agent 临床推理 + Veto 高光",
+            "🩺 56岁男 · 高血压 · 胸痛伴呼吸困难半小时",
+            "1. ①分诊锁 emergency（心内/呼吸）→ ②2轮追问\n"
+            "2. ③584病鉴别 → ④837目录过滤 + 人工录心超/Holter\n"
+            "3. ⑤心内科 || 呼吸内科双线程并行 → ⑥主治综合\n"
+            "4. ⑦Safety Gate 第1轮真驳回（未排 PDE-5）→ 修订通过\n"
+            "5. ⑧SSE 审计时间线逐步回放 + 可验收结构化报告",
+            "亮点：8-Agent 接力 + Safety Gate 真驳回，安全是流程",
             GREEN
         ),
     ]
@@ -746,11 +758,11 @@ def build_s11_verification(slide, bg):
     add_round(slide, 0.58, 2.08, 6.20, 4.78, PANEL_DARK, 0.10, GREEN, 0.28)
     add_text(slide, "本地可一键复现的实测证据（2026-12-17）", 0.82, 2.26, 5.72, 0.32, size=14.2, color=GREEN, bold=True)
     tests = [
-        ("✅ Python 确定性引擎 105/105", "passed=105 failed=0 contract_broken=0，均耗 0.06ms，超时/异常回退契约 OK"),
-        ("✅ Python vs JS 跨端 105/105 对拍", "node parity_test.js 100% 零误差，共享 SHA-256 指纹 e12ca0319ee23a4b"),
-        ("✅ 硬件体征 + 长期记忆 E2E 实测", "腕贴 132bpm+冷汗直判 emergency (R08-HW-01)；档案自动拦截同名青霉素过敏"),
-        ("✅ 多轮动态升级 + 进化池实测", "磕头清醒 HIGH → 补充头晕想吐动态升红 EMERGENCY；脱敏难例实测入池"),
-        ("✅ 极简部署与弱网兜底", "纯 Python 标准库零依赖，一条 python server.py 启动，断网自动切本地镜像"),
+        ("✅ Python & JS 确定性引擎 105/105 零误差", "passed=105 failed=0，均耗 0.06ms，共享 SHA-256 指纹 e12ca0319ee23a4b"),
+        ("✅ 8-Agent 临床推理 + Safety Gate 驳回实测", "19科室/584疾病/837目录过滤 + 双专科并行 + 第1轮 REJECTED→修订→第2轮 APPROVED"),
+        ("✅ 后端 SSE 审计流 & 结构化报告实测", "33 条结构化交接事件实时推送回放，完整生成可验收临床协作报告 RPT-QZ"),
+        ("✅ 硬件体征 + 长期记忆 + 动态升级 E2E", "腕贴 132bpm+冷汗直判 emergency；磕头 HIGH 动态升红 EMERGENCY；进化池入库"),
+        ("✅ 纯 Python 零依赖部署 + 弱网兜底", "一条 python server.py 启动 4 页全栈应用，断网/无 Key 自动切换本地精编引擎"),
     ]
     for i, (tt, tb) in enumerate(tests):
         ty = 2.72 + i * 0.78
@@ -782,7 +794,7 @@ def build_s12_team_roadmap(slide, bg):
         slide,
         "11 团队阵容、产学研路线图与致谢",
         "太原理工大学 · 团队 DeX —— 从可运行软硬原型走向衢州康养落地",
-        "双学院顶级学者学术护航 + 六人实战团队高效交付，半年冲刺硬件 MVP、一年取得小试报告。",
+        "双学院顶级学者学术护航 + 核心实战团队高效交付，半年冲刺硬件 MVP、一年取得小试报告。",
         GOLD
     )
 
@@ -803,23 +815,19 @@ def build_s12_team_roadmap(slide, bg):
     if avatar_p.exists():
         slide.shapes.add_picture(str(avatar_p), Inches(5.36), Inches(3.72), width=Inches(0.74), height=Inches(0.74))
 
-    # 团队 DeX 6人网格
+    # 团队 DeX 3人核心阵容卡片（宽行大气排布）
     add_text(slide, "核心研发与运营团队 · 团队 DeX", 0.82, 4.70, 5.40, 0.26, size=10.6, color=WHITE, bold=True)
     members = [
-        ("林昊翔", "负责人 · 协调与路演"),
-        ("刘雨轩", "产品 / 工程研发"),
-        ("高远博", "产品 / 工程研发"),
-        ("王泽宇", "运营与生态合作"),
-        ("吴佳庆", "运营与市场推广"),
-        ("叶明", "现场演讲与路演"),
+        ("刘宇轩", "项目负责人 · 产品与核心工程开发", GOLD),
+        ("林燊", "核心工程开发 · 现场演讲与决赛路演", TEAL),
+        ("张云策", "运营与生态合作 · 市场推广与文旅对接", SKY),
     ]
-    for i, (mn, mr) in enumerate(members):
-        col_i = i % 2
-        row_i = i // 2
-        mx = 0.82 + col_i * 2.75
-        my = 5.04 + row_i * 0.56
-        add_round(slide, mx, my, 2.64, 0.46, PANEL, 0.14, SKY, 0.35)
-        add_text(slide, f"{mn}  ·  {mr}", mx + 0.14, my + 0.12, 2.38, 0.24, size=9.2, color=WHITE, bold=True)
+    for i, (mn, mr, mc) in enumerate(members):
+        my = 5.04 + i * 0.56
+        add_round(slide, 0.82, my, 5.40, 0.46, PANEL, 0.14, mc, 0.35)
+        add_rect(slide, 0.82, my, 0.07, 0.46, mc, 0.0)
+        add_text(slide, mn, 1.02, my + 0.10, 1.10, 0.26, size=11.0, color=mc, bold=True)
+        add_text(slide, mr, 2.12, my + 0.11, 3.96, 0.24, size=9.6, color=WHITE, bold=False)
 
     # 右栏：三阶段清晰落地路线图 + 致谢金句
     add_round(slide, 6.70, 2.04, 6.04, 3.30, PANEL_DARK, 0.10, GOLD, 0.28)

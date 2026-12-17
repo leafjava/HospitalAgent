@@ -634,6 +634,222 @@ def build_smart_fallback_response(
 # ---------------------------------------------------------------------------
 # HTTP 服务处理器（静态文件 + /api/health + /api/assess + /api/chat）
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# 三衢康养学堂：智能问答引擎（前置 0.06ms 急症红旗熔断 + DeepSeek 康养科普）
+# ---------------------------------------------------------------------------
+def build_wellness_system_prompt(persona_tag: str) -> str:
+    return f"""你是「南孔医晓 YiXiao · 三衢康养学堂」的温暖、专业、适老化康养文化顾问（面向衢州本地银发长辈、家庭及来衢文旅宾客）。
+当前提问者关注画像：{persona_tag or '银发长辈 / 家庭日常康养'}。
+
+【必须严守的铁律与定位】
+1. 仅提供中医药文化科普、日常养生茶饮与食养建议、温和居家轻训练指导、以及衢州本土正规康养/文旅地标导览；绝不做疾病诊断、绝不开具处方药或中药煎服剂量。
+2. 必须自然融入衢州真实文化与地标资源：
+   - 南孔文化：《论语》“老者安之，朋友信之，少者怀之”、“有教无类”、“不时不食”；
+   - 三衢医脉：国家级非遗“针圣”杨继洲针灸（《针灸大成》）、衢州市中医医院（杨继洲医院）针灸推拿科/治未病中心、杨继洲针灸文化馆、清代雷丰《时病论》（雷氏医学顺时养生）；
+   - 健康食养与茶饮：常山胡柚（胡柚青果茶/双柚汁/胡柚膏）、“衢六味”（衢枳壳、覆盆子、三叶青、白及、黄精、玉竹）、开化清水鱼、龙游发糕、常山药膳基地；
+   - 银发轻训练与步道：八段锦、太极、扶椅防跌倒提踵/微蹲、“三个半分钟”、水亭门古城步道、信安湖环湖绿道、鹿鸣公园。
+3. 必须写出严谨实用的安全提醒（例如：服部分降压药/降脂他汀人群饮用胡柚制品需咨询医师以防食物药物相互作用；糖尿病长辈选无糖茶饮；高血压训练严禁憋气猛发力；针灸推拿请选正规中医院）。
+4. 语言亲切大白话、条理清晰、适合 0.9x 语音朗读给长辈听。
+
+严格输出如下 JSON（不要输出 Markdown 代码块以外的任何文字）：
+{{
+  "reply_summary": "2-3句温暖直观的核心回答",
+  "cultural_quote": "1句贴合本问题的南孔《论语》或杨继洲/雷氏医学文化引语",
+  "practical_tips": ["具体可执行的居家食养/茶饮/训练/穴位保健建议1", "建议2", "建议3"],
+  "quzhou_recommendations": [
+    {{"name": "衢州本地具体地标或特色风物名称", "category": "正规理疗|特色茶饮|康养步道|药膳美食", "desc": "25-45字推荐理由与体验方式"}}
+  ],
+  "safety_caution": "1-2句关键安全提醒与就医边界",
+  "follow_up_questions": ["老人可能还想顺便问的下一个问题1", "问题2", "问题3"]
+}}"""
+
+
+def build_wellness_fallback(question: str, persona_tag: str) -> Dict[str, Any]:
+    q = str(question or "")
+    # 1. 养生茶饮 / 胡柚 / 衢六味
+    if any(k in q for k in ("茶", "喝", "胡柚", "上火", "鸭头", "辣", "口干", "咽干", "解腻", "饮")):
+        return {
+            "reply_summary": "日常给长辈选养生茶，讲究“顺时清润、温和不寒凉”。在衢州，结合本地道地本草，首选常山胡柚青果淡茶或衢六味（如玉竹、覆盆子、衢枳壳）温润代茶饮，既解腻润喉又贴合四时养生。",
+            "cultural_quote": "《论语·乡党》言“不时不食”，清代衢州雷氏医学《时病论》亦强调顺应四时寒燥、温和调饮。",
+            "practical_tips": [
+                "秋冬季干燥或吃完衢州“三头一掌”鲜辣后：可用 2–3 片常山胡柚干/青果干配温水冲泡（怕酸可少许加温开水稀释），帮助清口解腻、舒缓咽喉干燥。",
+                "脾胃偏寒或容易腹胀的长辈：优先选温性淡茶（如少量陈皮配衢枳壳淡泡，或熟普/温红茶），饭后半小时温饮，避免空腹猛喝凉茶。",
+                "中老年日常润养：可将玉竹或枸杞覆盆子少量泡水（3–5 克即可），每日温饮 1–2 杯，重点是少量多次、不喝浓茶以免影响夜间睡眠。"
+            ],
+            "quzhou_recommendations": [
+                {"name": "常山胡柚“U系列”青果茶 / 低糖双柚汁", "category": "特色茶饮", "desc": "衢州地理标志特产，吃辣解腻、日常清润的本地优选伴手礼。"},
+                {"name": "“衢六味”道地本草体验（衢枳壳/覆盆子/玉竹）", "category": "道地风物", "desc": "新“浙八味”与衢州公用品牌，日常药食同源温和滋养。"},
+                {"name": "衢州市中医医院（杨继洲医院）治未病中心", "category": "正规理疗", "desc": "可根据长辈体质辨识定制四季养生膏方与代茶饮建议。"}
+            ],
+            "safety_caution": "重要提醒：糖尿病长辈请选无糖清泡，避开含糖胡柚膏/含糖果汁；正在服用部分降压药（如钙通道阻滞剂）或降脂药（他汀类）的长辈，饮用胡柚类制品前请先咨询主治医师或药师，避免食物-药物相互作用。",
+            "follow_up_questions": [
+                "高血压或吃降压药的老人，平时喝什么茶更稳妥？",
+                "衢州哪里可以体验正宗的杨继洲针灸和体质辨识？",
+                "老人吃完晚饭适合做哪些温和的居家拉伸？"
+            ]
+        }
+
+    # 2. 针灸 / 推拿 / 艾灸 / 中医理疗 / 穴位
+    if any(k in q for k in ("针灸", "艾灸", "推拿", "理疗", "中医", "肩颈", "腰", "膝盖", "穴位", "杨继洲")):
+        return {
+            "reply_summary": "衢州是明代“针圣”杨继洲故里，也是闻名海内外的“中国针灸城”。长辈如果想做肩颈腰背调理、古法艾灸或中医体质调理，强烈建议优先选择衢州本地正规中医医疗机构与非遗文化馆。",
+            "cultural_quote": "明代衢州太医杨继洲著成《针灸大成》，“针圣”绝学与国家级非遗杨继洲针灸传承四百余载。",
+            "practical_tips": [
+                "预约正规科室面诊：初次做针灸或拔罐前，先由执业中医师辨证评估血压、皮肤与基础慢病，切勿轻信街边无资质“包治百病”理疗馆。",
+                "居家温和穴位保健（替代自行针刺）：每天早晚用指腹轻揉「足三里」（膝眼下四横指，健脾助消化）或「合谷穴」（虎口处，缓解轻微头胀肩紧），每次 2–3 分钟，酸胀即可，严禁暴力按压。",
+                "艾灸后保暖守则：在医院或文化馆体验完艾灸/推拿后，2 小时内避免吹冷风和洗冷水澡，多喝一杯温开水帮助气血舒畅。"
+            ],
+            "quzhou_recommendations": [
+                {"name": "衢州市中医医院（杨继洲医院）针灸推拿科", "category": "正规理疗", "desc": "三甲中医专科，承袭国家级非遗杨继洲针灸流派，规范开展针灸、艾灸、推拿与膏方。"},
+                {"name": "杨继洲针灸文化馆 & 针灸特色街区", "category": "文化体验", "desc": "逛完孔氏南宗家庙与水亭门后，可沉浸式了解针圣历史并体验规范中医康养项目。"},
+                {"name": "社区卫生服务中心中医馆", "category": "就近康养", "desc": "衢州基层“中医阁”覆盖广，适合本地银发族就近复诊与慢病贴敷。"}
+            ],
+            "safety_caution": "安全边界：正在服用华法林、氯吡格雷等抗凝/抗栓药、装有心脏起搏器、皮肤破溃感染或突发急性剧痛/肢体麻木的长辈，切勿盲目针灸推拿，请先经正规医师评估或走急诊通道。",
+            "follow_up_questions": [
+                "老人平时在家怎么练可以缓解肩颈酸痛、预防跌倒？",
+                "衢州雷氏医学在换季时有哪些养生讲究？",
+                "老人去杨继洲医院做理疗前需要准备什么？"
+            ]
+        }
+
+    # 3. 训练 / 锻炼 / 运动 / 防跌倒 / 拉伸 / 八段锦
+    if any(k in q for k in ("训练", "锻炼", "运动", "跌倒", "腿", "拉伸", "八段锦", "太极", "散步", "走路", "肌力")):
+        return {
+            "reply_summary": "老年人调节身体最讲究“稳字当头、练腿先防跌、微汗不过劳”。推荐把居家「扶椅防跌倒三式 + 八段锦」与衢州古城/信安湖平缓步道慢走结合起来，安全又容易坚持。",
+            "cultural_quote": "《论语·公冶长》言“老者安之”；动静有节、筋骨和顺，方能让长辈步履稳健、安享晚年。",
+            "practical_tips": [
+                "防跌倒居家肌力三式（全程手扶稳固椅背）：① 扶椅提踵（慢踮脚尖停 2 秒再慢落，10 次/组，练小腿稳态）；② 扶椅微蹲（膝盖微曲不超过脚尖，8–10 次/组，练大腿力量）；③ 坐姿踝泵（勾脚背绷脚尖交替 20 次，促进下肢静脉回流防血栓）。",
+                "传统柔缓功法：每天上午 9–10 点阳光温和时，练 10–15 分钟简化八段锦（如“双手托天理三焦”“左右开弓似射雕”）或慢太极，配合鼻吸口呼腹式深呼吸，舒展胸背不伤膝盖。",
+                "安全强度口诀：运动时遵循“能轻松说话、微微出汗、绝不憋气”，高血压长辈避免低头倒立或清晨 5–6 点空腹顶寒风猛跑；佩戴水凝胶贴片时如提示心率过快应立即坐下休息。"
+            ],
+            "quzhou_recommendations": [
+                {"name": "信安湖环湖绿道 & 鹿鸣公园平缓步道", "category": "康养步道", "desc": "路面平坦、滨水负氧离子高，非常适合银发族餐后 30 分钟慢走与太极晨练。"},
+                {"name": "水亭门古城墙下 & 孔氏南宗家庙儒风慢游线", "category": "文旅慢行", "desc": "人文气息浓厚、步调舒缓，边走边赏古城儒风，实现“步履轻运动+文化滋养”。"},
+                {"name": "衢州市中医医院康复科 / 社区康养驿站", "category": "专业指导", "desc": "术后恢复或严重骨关节炎长辈，可先做一次专业康复评估再定制运动处方。"}
+            ],
+            "safety_caution": "安全边界：运动中一旦出现胸闷、心慌、头晕眼花、冷汗或关节锐痛，必须立即停止坐下休息；切忌硬撑，如休息 5 分钟不缓解立即使用「深夜急救分诊」或拨打 120。",
+            "follow_up_questions": [
+                "练完八段锦或散步回来，喝什么衢州养生茶补水最好？",
+                "高血压老人运动时心率控制在多少更安全？",
+                "长辈起夜防跌倒的“三个半分钟”具体怎么做？"
+            ]
+        }
+
+    # 4. 睡眠 / 换季 / 雷氏医学 / 食养综合
+    return {
+        "reply_summary": f"结合南孔“不时不食”与衢州雷氏医学《时病论》顺时养生智慧，日常调理建议从「温润食养 + 规律作息 + 舒缓微运动」三步入手，既安全温和，又能把衢州本土好山好水与非遗康养用起来。",
+        "cultural_quote": "清代衢州医家雷丰著《时病论》，主张“顺四时之气以养身”；《论语》亦云“老者安之，少者怀之”。",
+        "practical_tips": [
+            "顺时食养（不时不食）：晚餐宜清淡七分饱、睡前 2 小时不吃辛辣油腻；带老人小孩在衢州出游，可选开化清水鱼、龙游发糕或常山葛根猴头菇药膳等温和易消化菜式。",
+            "助眠泡脚与呼吸调息：睡前 1 小时可用 40℃ 左右温水泡脚 15 分钟（糖尿病长辈务必由家人先测水温防烫伤），随后轻揉脚底涌泉穴并做 5 分钟慢呼吸，帮助平稳入睡。",
+            "换季防外感：三衢春秋昼夜温差大，牢记“洋葱式穿衣”护住颈背与脚踝，卧室保持通风湿润；如有持续慢病困扰，次日预约社区卫生服务中心或衢州市中医医院面诊最安心。"
+        ],
+        "quzhou_recommendations": [
+            {"name": "衢州市中医医院（杨继洲医院）", "category": "正规理疗", "desc": "提供正规中医体质辨识、杨继洲针灸、失眠/慢病调理与四季膏方。"},
+            {"name": "常山药膳康养基地 & 衢州温和乡味", "category": "药膳美食", "desc": "融合“衢六味”与地道乡味，适合全家一老一小共享健康餐桌。"},
+            {"name": "常山胡柚青果茶 & 衢六味本草伴手礼", "category": "特色茶饮", "desc": "把衢州绿水青山的自然清润带回日常居家生活。"}
+        ],
+        "safety_caution": "温馨提示：本学堂内容为中医文化科普与日常康养参考，不替代执业医师面诊与药物治疗。如出现突发胸痛、呼吸困难、高热不退或跌倒头晕等急性不适，请立即切换「深夜急救分诊」或拨打 120。",
+        "follow_up_questions": [
+            "老人冬天适合喝哪些衢州特色养生茶？",
+            "我想在衢州体验正宗针灸理疗，推荐去哪儿？",
+            "老年人平时在家怎么练能防跌倒、调身体？"
+        ]
+    }
+
+
+def handle_wellness_chat(body: Dict[str, Any], cfg: Dict[str, str]) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+    question = str(body.get("question") or "").strip()
+    persona_tag = str(body.get("persona_tag") or "银发长辈 / 家庭日常康养").strip()
+    history = body.get("history") or []
+    age_hint = body.get("age")
+
+    # 1. 前置 0.06ms 确定性急症红旗熔断器（严防老人在康养栏问急症延误抢救！）
+    det = rule_engine.assess({
+        "symptom_text": question,
+        "age": age_hint,
+        "allergies": "",
+        "planned_med": "",
+        "lives_alone": False,
+    })
+    if det["tier"] in ("emergency", "high"):
+        rule_ids = [
+            str(r.get("rule_id") or r.get("id") or r) if isinstance(r, dict) else str(r)
+            for r in (det.get("triggered_rules") or [])
+        ] or [det["tier"]]
+        return {
+            "ok": True,
+            "emergency_intercept": True,
+            "engine": det,
+            "reply": {
+                "reply_summary": (
+                    "🚨 康养学堂安全熔断已触发！您描述的情况命中高危/急症红旗信号，此时绝不能靠喝养生茶、做针灸或居家锻炼拖延！"
+                    if det["tier"] == "emergency"
+                    else "⚠️ 康养学堂安全提醒：您提到的症状建议今晚先做医学安全评估，暂不建议自行采用食疗、针灸或运动调理。"
+                ),
+                "cultural_quote": "《南孔医晓》铁律：生命安全高于一切，高危急症 0 商业、0 拖延，第一时间直通现代急救。",
+                "practical_tips": [
+                    "立即停止活动、保持安全坐位或卧位休息，切勿自行驾车或勉强运动。",
+                    "如为极高危（如胸痛冷汗、呼吸困难、意识不清、婴幼误服），请立刻拨打 120 急救！",
+                    "请点击下方按钮一键转入「深夜急救分诊工作台」，由确定性规则引擎与急诊预检指引为您护航。"
+                ],
+                "quzhou_recommendations": [
+                    {"name": "120 院前急救 / 衢州市人民医院（四省边际中心医院）急诊", "category": "急救通道", "desc": "急危重症唯一优先通道，本页面已自动隐藏全部商业与康养推荐。"}
+                ],
+                "safety_caution": f"0.06ms 确定性引擎命中规则：{', '.join(rule_ids)}（llm_override_allowed=false）。",
+                "follow_up_questions": []
+            },
+            "llm_used": False,
+            "llm_provider": "CN-QZ-RULES-FUSE",
+            "total_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    # 2. 非急症安全放行 -> 调用 DeepSeek 康养文化顾问
+    msgs = []
+    for h in history[-6:]:
+        if isinstance(h, dict) and h.get("role") in ("user", "assistant") and h.get("content"):
+            msgs.append({"role": h["role"], "content": str(h["content"])[:500]})
+    msgs.append({"role": "user", "content": question})
+
+    sys_prompt = build_wellness_system_prompt(persona_tag)
+    llm_data, llm_err = call_deepseek_llm(cfg, sys_prompt, msgs)
+    if llm_data and isinstance(llm_data, dict) and llm_data.get("reply_summary"):
+        recs = []
+        for r in (llm_data.get("quzhou_recommendations") or [])[:4]:
+            if isinstance(r, dict) and r.get("name"):
+                recs.append({
+                    "name": str(r.get("name")),
+                    "category": str(r.get("category") or "衢州康养"),
+                    "desc": str(r.get("desc") or ""),
+                })
+        reply = {
+            "reply_summary": str(llm_data.get("reply_summary") or ""),
+            "cultural_quote": str(llm_data.get("cultural_quote") or "《论语·乡党》：“不时不食。”"),
+            "practical_tips": [str(x) for x in (llm_data.get("practical_tips") or []) if x][:5],
+            "quzhou_recommendations": recs,
+            "safety_caution": str(llm_data.get("safety_caution") or "本回答仅作中医文化科普与日常康养参考，不替代执业医师面诊。"),
+            "follow_up_questions": [str(x) for x in (llm_data.get("follow_up_questions") or []) if x][:3],
+        }
+        llm_used = True
+        provider = cfg.get("model") or "deepseek-chat"
+    else:
+        reply = build_wellness_fallback(question, persona_tag)
+        llm_used = False
+        provider = "sanqu_wellness_kb"
+
+    return {
+        "ok": True,
+        "emergency_intercept": False,
+        "engine": {"tier": det["tier"], "latency_ms": det.get("engine_latency_ms", 0.06)},
+        "reply": reply,
+        "llm_used": llm_used,
+        "llm_provider": provider,
+        "llm_error": llm_err if not llm_used else None,
+        "total_ms": round((time.perf_counter() - t0) * 1000, 1),
+    }
+
+
 class YiXiaoHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -767,6 +983,14 @@ class YiXiaoHandler(SimpleHTTPRequestHandler):
             cfg = get_llm_config(self.headers)
             res = clinical_engine.ORCHESTRATOR.submit_exam_results(case, body.get("results") or {}, cfg)
             self._send_json({"ok": "error" not in res, **res, "case": case.snapshot()})
+            return
+
+        if path == "/api/wellness/chat":
+            if not str(body.get("question") or "").strip():
+                self._send_json({"error": "question_required"}, status=400)
+                return
+            cfg = get_llm_config(self.headers)
+            self._send_json(handle_wellness_chat(body, cfg))
             return
 
         if path not in ("/api/assess", "/api/chat", "/api/feedback"):
