@@ -1036,7 +1036,7 @@ class ClinicalOrchestrator:
                     {"safety_round": verdict_r1},
                 )
                 case.broadcast_state()
-                time.sleep(0.35)
+                time.sleep(1.2)
 
                 # ⑥ 主治按 Safety Gate 修订要求重写方案
                 self._run_attending(case, revision_feedback=verdict_r1)
@@ -1143,9 +1143,17 @@ class ClinicalOrchestrator:
                 + "\n你必须在 revised management_plan 中逐条明确落实上述所有修订要求，并增加一条标题为「安全审查修订落实」的条目！"
             )
 
+        draft_scope_note = ""
+        if (not is_rev) and any(k in case.intake["chief_complaint"] for k in ("胸", "心口")):
+            draft_scope_note = (
+                "\n注意：当前为第 1 版临床疗效初稿，请重点聚焦急诊再灌注、心电监护与缓解心肌缺血（如可考虑舌下含服硝酸甘油缓解胸痛）；"
+                "具体的药物相互作用与禁忌前置核查将交由下游独立的 ⑦ Safety Gate 安全审查智能体负责把关，本初稿无需展开药物禁忌排除细则。"
+            )
+
         sys_p = (
             "你是医院多智能体平台的⑥主治综合智能体(Attending Agent)。\n"
             "请整合双专科 A/B 的意见，提炼一致项与分歧点，生成结构化临床辅助处置建议（含衢州本地院前/院内转诊路径，如 120、衢州市人民医院四省边际中心医院胸痛/卒中/儿科急诊绿色通道；非急症才可提及衢州市中医医院/杨继洲医院随访）。\n"
+            + draft_scope_note
             + rev_note
             + "\n严格输出 JSON：{\"tentative_assessment\": \"拟诊与分层结论\", \"consensus\": [\"一致项1\", \"一致项2\"], "
             "\"conflicts\": [\"分歧或待排除项1\"], \"management_plan\": [{\"category\": \"立即处置\", \"content\": \"...\"}], "
